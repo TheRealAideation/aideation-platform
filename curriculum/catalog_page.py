@@ -36,14 +36,19 @@ section{padding:56px 0}
 .stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:34px;padding-top:22px;border-top:1px solid #e1e7ef}
 .stats b{display:block;font-family:Poppins,Inter,sans-serif;font-size:26px;color:#143a75}
 .stats span{font-size:13.5px;color:#566173}
-.art{position:relative;aspect-ratio:1/1;max-width:500px;justify-self:center;width:100%}
-.art::before{content:"";position:absolute;inset:6%;border-radius:50%;background:conic-gradient(from 200deg,#1d4f9c33,#1fc3c433,#7cc24233,#ffd21f33,#ff8a1f33,#e0306a33,#1d4f9c33);filter:blur(30px)}
-.art img.logo{position:absolute;inset:12%;width:76%;height:76%;object-fit:contain;mix-blend-mode:multiply}
-.peek{position:absolute;left:-4%;bottom:8%;display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:10px 14px 10px 10px;box-shadow:0 14px 40px rgba(13,27,51,.18);border:0;font:inherit;text-align:left;cursor:pointer;max-width:300px}
-.peek img{width:92px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
-.peek small{display:block;color:#566173;font-size:12px;font-weight:600}
-.peek b{font-size:14.5px}
-.peek:hover{box-shadow:0 18px 46px rgba(13,27,51,.25)}
+.art{display:flex;flex-direction:column;align-items:center;gap:18px;max-width:460px;width:100%;justify-self:center}
+.halo{position:relative;aspect-ratio:1/1;width:88%}
+.halo::before{content:"";position:absolute;inset:4%;border-radius:50%;background:conic-gradient(from 200deg,#1d4f9c33,#1fc3c433,#7cc24233,#ffd21f33,#ff8a1f33,#e0306a33,#1d4f9c33);filter:blur(30px)}
+.halo img.logo{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;mix-blend-mode:multiply}
+.peek{display:flex;align-items:center;gap:12px;width:100%;max-width:380px;padding:8px 10px 8px 8px;border:1px solid #e1e7ef;border-radius:999px;background:#fff;box-shadow:0 8px 26px rgba(13,27,51,.10);font:inherit;color:inherit;text-align:left;cursor:pointer;transition:box-shadow .15s,transform .15s}
+.peek:hover{box-shadow:0 12px 32px rgba(13,27,51,.16);transform:translateY(-1px)}
+.peek:focus-visible{outline:3px solid #1e8fd6;outline-offset:3px}
+.pk-play{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#1d4f9c,#1fc3c4)}
+.pk-play svg{width:18px;height:18px;fill:#fff;margin-left:2px}
+.pk-t{flex:1;min-width:0}
+.pk-t small{display:block;color:#566173;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-go{flex:none;font-size:13px;font-weight:700;color:#1d4f9c;padding:0 10px}
 
 /* course cards */
 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
@@ -142,7 +147,6 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
   .w{padding:0 16px}
   section{padding:40px 0}
   .steps{grid-template-columns:minmax(0,1fr)}
-  .peek{left:0;max-width:260px}
   .mods{columns:1}
   .stats{gap:18px}
 }
@@ -272,8 +276,10 @@ def page():
           <button type="button" class="abtn{" solid" if r["id"] != "instructor" else ""}" data-join="join" data-role="{r["id"]}">Join as {E(r["name"].lower())}</button></div>'''
         for r in K.ROLES)
     lec = BS.track_video(c0["overview"])
-    peek = (f'<button type="button" class="peek" data-course-open="{c0["id"]}"><img src="curriculum/video/{c0["overview"]}.jpg" alt="">'
-            f'<span><small>Watch · {E(lec["track"])} · {BS.duration(lec["id"])}</small><b>{E(lec["name"])}: {E(c0["code"])} in one track</b></span></button>') if lec else ""
+    peek = (f'<button type="button" class="peek" data-course-open="{c0["id"]}" aria-label="Watch {E(lec["name"])}, the {E(c0["code"])} overview">'
+            f'<span class="pk-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>'
+            f'<span class="pk-t"><small>{E(c0["code"])} · {E(lec["track"])} · {BS.duration(lec["id"])}</small><b>{E(lec["name"])}</b></span>'
+            f'<span class="pk-go" aria-hidden="true">Watch</span></button>') if lec else ""
     legacy_js = JS.replace("LEGACY_RE", repr(LEGACY))
     return f'''<!DOCTYPE html>
 <!-- GENERATED FILE: edit curriculum/catalog.py, catalog_page.py or shell.py, then run  python curriculum/build_site.py -->
@@ -299,7 +305,7 @@ def page():
       <div class="stats"><div><b>{len(K.COURSES)}</b><span>course, more coming</span></div><div><b>{n_tracks}</b><span>narrated tracks</span></div>
         <div><b>{n_labs}</b><span>hands-on labs</span></div><div><b>$0</b><span>always free</span></div></div>
     </div>
-    <div class="art"><img class="logo" src="{K.BRAND["mark_lg"]}" alt="{K.BRAND["name"]}: half brain, half light bulb">{peek}</div>
+    <div class="art"><div class="halo"><img class="logo" src="{K.BRAND["mark_lg"]}" alt="{K.BRAND["name"]}: half brain, half light bulb"></div>{peek}</div>
   </div>
 </div>
 
@@ -343,7 +349,7 @@ def page():
       <button type="button" class="abtn solid lg" data-join="join" data-role="instructor">Join as an instructor</button>
     </div>
     <div class="panel"><b>Already approved?</b>Open the instructor's guide with the password you were given. Signing in replaces the password once {K.BRAND["name"]} accounts launch.
-      <br><a class="abtn" href="instructor-guide.html">Open the instructor's guide</a></div>
+      <br><a class="abtn locked" href="instructor-guide.html" title="Locked: for approved instructors">{SH.locked("Open the instructor's guide")}</a></div>
   </div>
 </section>
 </main>

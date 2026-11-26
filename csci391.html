@@ -492,6 +492,9 @@ body.docked{padding-bottom:110px}
 @media (prefers-reduced-motion:reduce){.pl-num .eqz b{animation:none}}
 
 
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+svg.lock{width:1em;height:1em;vertical-align:-.14em;margin-right:.35em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;flex:none}
+a.locked,.locked{display:inline-flex;align-items:center;gap:0}
 :root{
   --navy:#143a75; --a-blue:#1d4f9c; --sky:#1e8fd6; --teal:#1fc3c4; --lime:#7cc242;
   --sun:#ffd21f; --orange:#ff8a1f; --flame:#f2522e; --pink:#e0306a;
@@ -609,18 +612,18 @@ dialog.join::backdrop{background:rgba(13,27,51,.55)}
   <div class="wrap">
     <a class="brand" href="#"><b>CSCI 391</b><span>Agentic AI Curriculum</span></a>
     <nav aria-label="Primary">
-      <a href="#modules">Modules</a><a href="#projects">Projects</a><a href="#textbook">Textbook</a><a href="#adopt">Adopt</a><a href="instructor-guide.html">Instructor's guide</a>
+      <a href="#modules">Modules</a><a href="#projects">Projects</a><a href="#textbook">Textbook</a><a href="#adopt">Adopt</a><a class="locked" href="instructor-guide.html" title="Locked: for approved instructors"><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg>Instructor&#x27;s guide<span class="sr"> (locked)</span></a>
     </nav>
     <a class="btn primary sm" href="#m01">Start Module 1</a>
   </div>
 </header>
 
 <div class="hero">
-  <div class="wrap"><div class="crumbs"><a href="index.html">Courses</a> › <a href="index.html#courses">Computer Science</a> › <a href="index.html#courses">Artificial Intelligence</a> › Agentic AI</div></div>
+  <div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Aideation</a> › <a href="index.html#courses">Courses</a> › <span aria-current="page">CSCI 391 · Agentic Artificial Intelligence</span></nav></div>
   <div class="wrap">
     <section class="pl" id="playlist" aria-label="Course playlist">
   <div class="pl-head">
-    <div class="pl-cover" aria-hidden="true"><img src="curriculum/img/encore-ensemble-cover.webp" alt=""><span class="pl-label"><b>CSCI 391</b>Agentic AI</span></div>
+    <div class="pl-cover" aria-hidden="true"><img src="brand/course-placeholder.webp" alt=""><span class="pl-label"><b>CSCI 391</b>Agentic AI</span></div>
     <div class="pl-meta">
       <small>Playlist · Course</small>
       <h1>Agentic Artificial Intelligence</h1>
@@ -693,7 +696,7 @@ dialog.join::backdrop{background:rgba(13,27,51,.55)}
 <div class="enroll">
   <button type="button" class="abtn warm lg" data-join="join" data-course="csci391">Enroll for free</button>
   <a class="btn ghost" href="#overview-video">Watch the overview</a>
-  <a class="btn ghost" href="instructor-guide.html">Instructor's guide</a>
+  <a class="btn ghost locked" href="instructor-guide.html" title="Locked: for approved instructors"><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg>Instructor&#x27;s guide<span class="sr"> (locked)</span></a>
   <small>Piloted at the University of Montana, Autumn 2026 · free and open · semester- and instructor-neutral</small>
 </div>
 <div class="keyfacts">
@@ -1244,9 +1247,9 @@ dialog.join::backdrop{background:rgba(13,27,51,.55)}
     <div class="who"><img src="brand/aideation-mark.png" alt=""><div><b style="color:#fff;font-size:16px">Aideation</b><br>A Boyer company<br><span style="color:#93a3bb">Learn to build AI that acts — and that you can trust.</span></div></div>
     <div><h4>Courses</h4><a href="csci391.html">CSCI 391 · Agentic Artificial Intelligence</a></div>
     <div><h4>Learn</h4><a href="index.html#paths">How it works</a><a href="index.html#courses">Explore courses</a><button type="button" class="linklike" data-join="join" style="all:unset;cursor:pointer;display:block;margin:6px 0">Join for free</button></div>
-    <div><h4>Teach</h4><a href="index.html#instructors">For instructors</a><a href="instructor-guide.html">Instructor's guide</a><a href="https://github.com/addiboyer24/CSCI391_ST_AgenticAI_Autumn2026" target="_blank" rel="noopener">Course repository</a></div>
+    <div><h4>Teach</h4><a href="index.html#instructors">For instructors</a><a class="locked" href="instructor-guide.html" title="Locked: for approved instructors"><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg>Instructor&#x27;s guide<span class="sr"> (locked)</span></a><a href="https://github.com/addiboyer24/CSCI391_ST_AgenticAI_Autumn2026" target="_blank" rel="noopener">Course repository</a></div>
   </div>
-  <div class="fine">© Aideation, a Boyer company. Course content is free and open. Logos and course names belong to their owners; no university endorsement is implied.</div>
+  <div class="fine">© Boyer, LLC. Aideation is a Boyer company. Course content is free and open. Logos and course names belong to their owners; no university endorsement is implied.</div>
 </footer>
 <dialog class="join" id="join" aria-labelledby="join-title">
   <div class="hd"><small id="join-kicker">Join Aideation</small><h2 id="join-title">Who are you joining as?</h2>

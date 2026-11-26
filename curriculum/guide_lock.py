@@ -79,17 +79,21 @@ h1{font-size:24px;margin:14px 0 6px}
 p{margin:0 0 18px;color:var(--muted);font-size:15px;line-height:1.5}
 label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
 input{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:8px}
-input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(112,0,46,.12)}
+input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(29,79,156,.15)}
 button{margin-top:14px;width:100%;font:inherit;font-weight:700;font-size:15px;color:#fff;background:var(--brand);border:0;border-radius:8px;padding:12px;cursor:pointer}
 button:hover{background:var(--brand-d)}
 button[disabled]{opacity:.6;cursor:progress}
 .err{color:#b3261e;font-size:14px;margin:10px 0 0;min-height:1.2em}
+.padlock{float:right;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#1d4f9c,#1fc3c4)}
+.padlock svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+.tag{display:inline-flex;align-items:center;gap:5px;margin-left:8px;font-size:12px;font-weight:700;color:var(--brand);background:#e8f0fb;border-radius:999px;padding:4px 9px}
 .back{display:block;margin-top:18px;font-size:14px;color:var(--brand)}
 </style>
 </head>
 <body>
 <form class="card" id="gate" autocomplete="off">
-  <span class="brand">CSCI 391</span>
+  <span class="padlock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg></span>
+  <span class="brand">CSCI 391</span><span class="tag">Locked content</span>
   <h1>Instructor's guide</h1>
   <p>This guide holds quiz questions and answer keys, so it's for instructors only. Enter the password to open it.</p>
   <label for="pw">Password</label>

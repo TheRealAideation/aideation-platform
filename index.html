@@ -8,6 +8,9 @@
 <meta name="description" content="Learn to build AI that acts — and that you can trust. Free courses from Aideation, a boyer company.">
 <link rel="icon" type="image/png" href="brand/favicon.png"><meta name="aideation-api" content=""><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
 <style>
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+svg.lock{width:1em;height:1em;vertical-align:-.14em;margin-right:.35em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;flex:none}
+a.locked,.locked{display:inline-flex;align-items:center;gap:0}
 :root{
   --navy:#143a75; --a-blue:#1d4f9c; --sky:#1e8fd6; --teal:#1fc3c4; --lime:#7cc242;
   --sun:#ffd21f; --orange:#ff8a1f; --flame:#f2522e; --pink:#e0306a;
@@ -126,14 +129,19 @@ section{padding:56px 0}
 .stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:34px;padding-top:22px;border-top:1px solid #e1e7ef}
 .stats b{display:block;font-family:Poppins,Inter,sans-serif;font-size:26px;color:#143a75}
 .stats span{font-size:13.5px;color:#566173}
-.art{position:relative;aspect-ratio:1/1;max-width:500px;justify-self:center;width:100%}
-.art::before{content:"";position:absolute;inset:6%;border-radius:50%;background:conic-gradient(from 200deg,#1d4f9c33,#1fc3c433,#7cc24233,#ffd21f33,#ff8a1f33,#e0306a33,#1d4f9c33);filter:blur(30px)}
-.art img.logo{position:absolute;inset:12%;width:76%;height:76%;object-fit:contain;mix-blend-mode:multiply}
-.peek{position:absolute;left:-4%;bottom:8%;display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:10px 14px 10px 10px;box-shadow:0 14px 40px rgba(13,27,51,.18);border:0;font:inherit;text-align:left;cursor:pointer;max-width:300px}
-.peek img{width:92px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
-.peek small{display:block;color:#566173;font-size:12px;font-weight:600}
-.peek b{font-size:14.5px}
-.peek:hover{box-shadow:0 18px 46px rgba(13,27,51,.25)}
+.art{display:flex;flex-direction:column;align-items:center;gap:18px;max-width:460px;width:100%;justify-self:center}
+.halo{position:relative;aspect-ratio:1/1;width:88%}
+.halo::before{content:"";position:absolute;inset:4%;border-radius:50%;background:conic-gradient(from 200deg,#1d4f9c33,#1fc3c433,#7cc24233,#ffd21f33,#ff8a1f33,#e0306a33,#1d4f9c33);filter:blur(30px)}
+.halo img.logo{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;mix-blend-mode:multiply}
+.peek{display:flex;align-items:center;gap:12px;width:100%;max-width:380px;padding:8px 10px 8px 8px;border:1px solid #e1e7ef;border-radius:999px;background:#fff;box-shadow:0 8px 26px rgba(13,27,51,.10);font:inherit;color:inherit;text-align:left;cursor:pointer;transition:box-shadow .15s,transform .15s}
+.peek:hover{box-shadow:0 12px 32px rgba(13,27,51,.16);transform:translateY(-1px)}
+.peek:focus-visible{outline:3px solid #1e8fd6;outline-offset:3px}
+.pk-play{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#1d4f9c,#1fc3c4)}
+.pk-play svg{width:18px;height:18px;fill:#fff;margin-left:2px}
+.pk-t{flex:1;min-width:0}
+.pk-t small{display:block;color:#566173;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-go{flex:none;font-size:13px;font-weight:700;color:#1d4f9c;padding:0 10px}
 
 /* course cards */
 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
@@ -232,7 +240,6 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
   .w{padding:0 16px}
   section{padding:40px 0}
   .steps{grid-template-columns:minmax(0,1fr)}
-  .peek{left:0;max-width:260px}
   .mods{columns:1}
   .stats{gap:18px}
 }
@@ -263,7 +270,7 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
       <div class="stats"><div><b>1</b><span>course, more coming</span></div><div><b>22</b><span>narrated tracks</span></div>
         <div><b>5</b><span>hands-on labs</span></div><div><b>$0</b><span>always free</span></div></div>
     </div>
-    <div class="art"><img class="logo" src="brand/aideation-mark-lg.webp" alt="Aideation: half brain, half light bulb"><button type="button" class="peek" data-course-open="csci391"><img src="curriculum/video/overview.jpg" alt=""><span><small>Watch · Track 00 · 4 min</small><b>The Whole Tour: CSCI 391 in one track</b></span></button></div>
+    <div class="art"><div class="halo"><img class="logo" src="brand/aideation-mark-lg.webp" alt="Aideation: half brain, half light bulb"></div><button type="button" class="peek" data-course-open="csci391" aria-label="Watch The Whole Tour, the CSCI 391 overview"><span class="pk-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="pk-t"><small>CSCI 391 · Track 00 · 4 min</small><b>The Whole Tour</b></span><span class="pk-go" aria-hidden="true">Watch</span></button></div>
   </div>
 </div>
 
@@ -271,7 +278,7 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
   <div class="w">
     <div class="head"><div><span class="kick">Explore</span><h2>Courses</h2></div><span class="count" id="count">1 course</span></div>
     <div class="grid"><button type="button" class="card" data-course-open="csci391" data-text="csci 391 agentic artificial intelligence design, build, and operate ai agents that reason, plan, use tools, remember, and know when to stop. computer science · artificial intelligence ai agents tool use agent memory planning mcp multi-agent systems human oversight evaluation guardrails" aria-haspopup="dialog">
-      <span class="cv"><img src="curriculum/img/encore-ensemble-cover.webp" alt="" loading="lazy"><span class="badges"><span>Free</span><span>New</span></span><span class="play">Preview · Track 00</span></span>
+      <span class="cv"><img src="brand/course-placeholder.webp" alt="" loading="lazy"><span class="badges"><span>Free</span><span>New</span></span><span class="play">Preview · Track 00</span></span>
       <span class="bd">
         <span class="partner"><img src="brand/aideation-mark.png" alt="">Aideation · Piloted at the University of Montana</span>
         <h3>CSCI 391 · Agentic Artificial Intelligence</h3>
@@ -321,7 +328,7 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
       <button type="button" class="abtn solid lg" data-join="join" data-role="instructor">Join as an instructor</button>
     </div>
     <div class="panel"><b>Already approved?</b>Open the instructor's guide with the password you were given. Signing in replaces the password once Aideation accounts launch.
-      <br><a class="abtn" href="instructor-guide.html">Open the instructor's guide</a></div>
+      <br><a class="abtn locked" href="instructor-guide.html" title="Locked: for approved instructors"><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg>Open the instructor&#x27;s guide<span class="sr"> (locked)</span></a></div>
   </div>
 </section>
 </main>
@@ -330,9 +337,9 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
     <div class="who"><img src="brand/aideation-mark.png" alt=""><div><b style="color:#fff;font-size:16px">Aideation</b><br>A Boyer company<br><span style="color:#93a3bb">Learn to build AI that acts — and that you can trust.</span></div></div>
     <div><h4>Courses</h4><a href="csci391.html">CSCI 391 · Agentic Artificial Intelligence</a></div>
     <div><h4>Learn</h4><a href="index.html#paths">How it works</a><a href="index.html#courses">Explore courses</a><button type="button" class="linklike" data-join="join" style="all:unset;cursor:pointer;display:block;margin:6px 0">Join for free</button></div>
-    <div><h4>Teach</h4><a href="index.html#instructors">For instructors</a><a href="instructor-guide.html">Instructor's guide</a><a href="https://github.com/addiboyer24/CSCI391_ST_AgenticAI_Autumn2026" target="_blank" rel="noopener">Course repository</a></div>
+    <div><h4>Teach</h4><a href="index.html#instructors">For instructors</a><a class="locked" href="instructor-guide.html" title="Locked: for approved instructors"><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg>Instructor&#x27;s guide<span class="sr"> (locked)</span></a><a href="https://github.com/addiboyer24/CSCI391_ST_AgenticAI_Autumn2026" target="_blank" rel="noopener">Course repository</a></div>
   </div>
-  <div class="fine">© Aideation, a Boyer company. Course content is free and open. Logos and course names belong to their owners; no university endorsement is implied.</div>
+  <div class="fine">© Boyer, LLC. Aideation is a Boyer company. Course content is free and open. Logos and course names belong to their owners; no university endorsement is implied.</div>
 </footer>
 <dialog class="cmodal" id="course-csci391" aria-labelledby="cm-csci391-t">
   <div class="cm-top"><div><small>Aideation · Piloted at the University of Montana</small><h2 id="cm-csci391-t">CSCI 391 · Agentic Artificial Intelligence</h2></div>

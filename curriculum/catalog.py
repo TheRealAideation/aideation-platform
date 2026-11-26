@@ -6,6 +6,8 @@ One course today. A new course is one more entry here (and, later, its own repos
 BRAND = {
     "name": "Aideation",
     "parent": "A Boyer company",
+    "legal": "Boyer, LLC",
+    "placeholder": "brand/course-placeholder.webp",  # one shared artwork for every course until each has its own
     "tagline": "Learn to build AI that acts — and that you can trust.",
     "logo": "brand/aideation-logo.webp",
     "mark_lg": "brand/aideation-mark-lg.webp",
@@ -35,7 +37,7 @@ COURSES = [
         "blurb": "Design, build, and operate AI agents that reason, plan, use tools, remember, and know when to stop.",
         "kind": "Course", "level": "Intermediate", "length": "15 weeks", "subject": "Computer science · Artificial intelligence",
         "partner": "Piloted at the University of Montana",
-        "cover": "curriculum/img/encore-ensemble-cover.webp",
+        "cover": BRAND["placeholder"],
         "overview": "overview",          # the course-level overview track
         "map": "curriculum/img/overview-board.pdf",
         "skills": ["AI agents", "Tool use", "Agent memory", "Planning", "MCP", "Multi-agent systems", "Human oversight", "Evaluation", "Guardrails"],

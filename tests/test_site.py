@@ -245,3 +245,28 @@ def test_every_player_has_one_narrator_picker(course_html, catalog_html):
         players = html.count('<figure class="player"') + html.count('id="dock"')
         assert html.count('class="vpick') == players, f"{name}: every player needs exactly one narrator picker"
         assert html.count("More personas coming soon") == players
+
+
+def test_instructor_guide_links_show_a_lock(course_html, catalog_html):
+    """Every link to the instructor's guide is marked as locked content (icon plus screen-reader text)."""
+    for html in (course_html, catalog_html):
+        links = re.findall(r'<a[^>]*href="instructor-guide\.html"[^>]*>.*?</a>', html, re.S)
+        assert links, "no link to the instructor's guide"
+        for a in links:
+            assert 'class="lock"' in a and "(locked)" in a, a[:160]
+
+
+def test_guide_gate_says_it_is_locked():
+    gate = open(os.path.join(ROOT, "instructor-guide.html"), encoding="utf8").read()
+    assert 'class="padlock"' in gate and "Locked content" in gate
+
+
+def test_breadcrumb_follows_the_real_path(course_html):
+    crumb = re.search(r'<nav class="crumbs".*?</nav>', course_html, re.S).group(0)
+    assert re.findall(r'href="([^"]+)"', crumb) == ["index.html", "index.html#courses"]
+    assert "Computer Science" not in crumb and 'aria-current="page"' in crumb
+
+
+def test_every_course_uses_the_shared_placeholder():
+    import catalog as K
+    assert all(c["cover"] == K.BRAND["placeholder"] for c in K.COURSES)

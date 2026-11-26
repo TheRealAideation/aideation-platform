@@ -21,6 +21,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import course_data as D  # noqa: E402
+import catalog as K  # noqa: E402
+import shell as SH  # noqa: E402
 
 try:
     import video_scripts as VS  # noqa: E402
@@ -229,6 +231,18 @@ def stage_html(guide):
     return screen, f'<nav class="setlist" id="setlist" aria-label="Setlist: every track in the course">{"".join(sets)}</nav>'
 
 
+GUIDE_LABEL = "Instructor's guide"
+
+
+def crumbs(guide):
+    """The real path: the catalog, then this course (then the guide, on the guide)."""
+    c = next(c for c in K.COURSES if c["id"] == CATALOG_ID)
+    here = f'{E(c["code"])} · {E(c["title"])}'
+    tail = (f'<a href="{c["page"]}">{here}</a> › <span aria-current="page">{E(GUIDE_LABEL)}</span>' if guide
+            else f'<span aria-current="page">{here}</span>')
+    return f'<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">{K.BRAND["name"]}</a> › <a href="index.html#courses">Courses</a> › {tail}</nav>'
+
+
 def hero_html(guide):
     """The site opens on the course as a playlist; the guide keeps the title card and the setlist stage of scripts."""
     if not guide:
@@ -243,7 +257,7 @@ def playlist_parts():
     import playlist as PL
     acts = {a.get("href"): m["id"] for m in D.MODULES for a in m["activities"] if a.get("href")}
     module_of = lambda lec: lec["id"] if lec["id"] in {m["id"] for m in D.MODULES} else acts.get(lec.get("for"))  # noqa: E731
-    cover = [COVER["ensemble"]]
+    cover = [next(c["cover"] for c in K.COURSES if c["id"] == CATALOG_ID)]
     return PL.html_block(setlist(False), SETS, D.COURSE, HERE, getattr(VS, "VOICES", []), VS.media_stem, cover, module_of, dict(SETS).get)
 
 
@@ -576,8 +590,9 @@ def page(guide=False):
         ensemble_video=track_block(track_video("ensemble"), "Project walkthrough", guide, "ensemble-proj") if track_video("ensemble") else "",
         kind="Instructor's guide" if guide else "Agentic AI Curriculum",
         label="Instructor's guide" if guide else "Course collection",
-        switch='<a href="csci391.html">Student site</a>' if guide else '<a href="instructor-guide.html">Instructor\'s guide</a>',
-        cta2='<a class="btn ghost" href="csci391.html">Open the student site</a>' if guide else '<a class="btn ghost" href="instructor-guide.html">Instructor\'s guide</a>',
+        switch='<a href="csci391.html">Student site</a>' if guide else f'<a class="locked" href="instructor-guide.html" title="Locked: for approved instructors">{SH.locked(GUIDE_LABEL)}</a>',
+        cta2='<a class="btn ghost" href="csci391.html">Open the student site</a>' if guide else f'<a class="btn ghost locked" href="instructor-guide.html" title="Locked: for approved instructors">{SH.locked(GUIDE_LABEL)}</a>',
+        crumbs=crumbs(guide),
         intro=E(GUIDE_INTRO if guide else SITE_INTRO), mod_intro=E(GUIDE_MODS if guide else SITE_MODS),
     )
     for k, v in {"$ICON_PERSON": icon("person"), "$ICON_BOOK": icon("book"), "$ICON_CHEV": icon("chev", "chev")}.items():
