@@ -29,11 +29,23 @@
   var items = [];
   function ease(p) { p = Math.max(0, Math.min(1, p)); return p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
   function back(p) { p = Math.max(0, Math.min(1, p)); var c = 1.7; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); }
+  // optional theme (the course tracks have none): {paper, font, grain, vignette}; text keeps its own fill colour
+  function applyTheme(th) {
+    document.body.style.background = th.paper;
+    document.querySelector('#paper rect').setAttribute('fill', th.paper);
+    var st = document.createElement('style');
+    st.textContent = 'text{font-family:' + th.font + '}';
+    document.head.appendChild(st);
+    document.getElementById('grain').style.opacity = th.grain;
+    document.getElementById('vignette').style.background = 'radial-gradient(ellipse at center,transparent 60%,' + th.vignette + ')';
+  }
   window.setup = function (tl) {
     window.TL = tl;
+    if (tl.theme) applyTheme(tl.theme);
     tl.items.forEach(function (it) {
       var g = document.createElementNS(NS, 'g');
       g.innerHTML = it.svg;
+      if (tl.theme) g.querySelectorAll('text[fill]').forEach(function (tx) { tx.style.fill = tx.getAttribute('fill'); });
       g.setAttribute('opacity', '0');
       world.appendChild(g);
       var rec = { it: it, g: g, strokes: [], texts: [] };

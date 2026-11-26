@@ -274,8 +274,13 @@ class Board:
         """After the last word, pull back to show the whole board (the module's map)."""
         self.overview(t=self.cues[-1][1] + 0.3)
 
+    theme = None   # optional engine theme (paper, font, grain, vignette); the course tracks use the default
+
     def timeline(self):
-        return {"items": self.items, "cam": sorted(self.cam, key=lambda k: k["t"])}
+        tl = {"items": self.items, "cam": sorted(self.cam, key=lambda k: k["t"])}
+        if self.theme:
+            tl["theme"] = self.theme
+        return tl
 
 
 def grid(n, cols=None, cw=2000, ch=1150):

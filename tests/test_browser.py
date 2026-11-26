@@ -266,3 +266,37 @@ def test_dock_switches_voice_and_expands(open_page):
     assert "big" in page.locator("#dock").get_attribute("class")
     page.locator('[data-dk="close"]').click()
     assert not page.locator("#dock").is_visible()
+
+
+@pytest.mark.parametrize("path", ["index.html", "csci391.html"])
+def test_book_a_conversation_from_any_page(open_page, path):
+    """The footer's Book a conversation opens the partner form; with no API, booking page or inbox set, it says so honestly."""
+    page = open_page(path)
+    page.locator('.afoot [data-talk]').click()
+    dlg = page.locator("#talk")
+    assert dlg.is_visible()
+    form = page.locator("#talk-form")
+    form.locator('input[name="name"]').fill("Test Person")
+    form.locator('input[name="email"]').fill("test@example.test")
+    meta = page.evaluate("['aideation-api','aideation-booking','aideation-contact'].map(n => document.querySelector('meta[name='+n+']').content)")
+    if not any(meta):
+        form.locator('button[type="submit"]').click()
+        assert page.locator("#talk-done").is_visible() and "opens soon" in page.locator("#talk-done").inner_text()
+
+
+def test_partner_cards_preselect_who_is_asking(open_page):
+    page = open_page("index.html")
+    page.locator('#partners [data-talk="author"]').click()
+    assert page.locator('#talk input[name="aud"][value="author"]').is_checked()
+
+
+def test_home_player_opens_the_company_video(open_page):
+    page = open_page("index.html")
+    peek = page.locator(".peek")
+    if not peek.count():
+        pytest.skip("company track not rendered")
+    peek.click()
+    about = page.locator("#about")
+    assert about.is_visible() and about.locator("video").count() == 1
+    about.locator("[data-talk]").click()
+    assert page.locator("#talk").is_visible() and not about.is_visible()

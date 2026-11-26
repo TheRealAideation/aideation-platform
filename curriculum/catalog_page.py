@@ -50,6 +50,24 @@ section{padding:56px 0}
 .pk-t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk-go{flex:none;font-size:13px;font-weight:700;color:#1d4f9c;padding:0 10px}
 
+/* partners */
+#partners .lede{color:#3b4658;max-width:640px;margin:6px 0 22px}
+.pcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.pcard{background:#fff;border:1px solid #e1e7ef;border-top:6px solid var(--c);border-radius:14px;padding:18px 18px 20px;display:flex;flex-direction:column;gap:8px}
+.pcard h3{margin:0;color:var(--c);font-size:19px}
+.pcard p{margin:0 0 6px;color:#3b4658;font-size:14.5px;flex:1}
+.pcard .abtn{align-self:flex-start;border-color:var(--c);color:var(--c)}
+.pcard .abtn:hover{background:var(--t)}
+.engage{margin-top:22px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:24px;align-items:center;background:#f2f6fc;border-radius:16px;padding:22px 24px}
+.engage b{font-family:Poppins,Inter,sans-serif;font-size:18px;color:#143a75}
+.engage ul{margin:8px 0 0;padding-left:20px;color:#1b2533;font-size:14.5px}
+.engage li{margin:5px 0}
+.engage .cta{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.engage .cta span{color:#3b4658;font-size:14.5px}
+.audl{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
+.audl li{border-left:5px solid var(--c);background:var(--t);border-radius:8px;padding:8px 12px;font-size:14px;color:#1b2533}
+.audl b{display:block;color:var(--c)}
+
 /* course cards */
 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
 .head h2{font-size:clamp(26px,3vw,34px)}
@@ -57,10 +75,11 @@ section{padding:56px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px;margin-top:26px}
 .card{display:flex;flex-direction:column;text-align:left;background:#fff;border:1px solid #e1e7ef;border-radius:14px;overflow:hidden;padding:0;font:inherit;color:inherit;cursor:pointer;transition:box-shadow .2s,transform .2s}
 .card:hover{box-shadow:0 16px 36px rgba(13,27,51,.14);transform:translateY(-2px)}
+.card{border-top:5px solid var(--ca,#1d4f9c)}
 .card .cv{position:relative;aspect-ratio:16/9;background:#0d1b33}
 .card .cv img{width:100%;height:100%;object-fit:cover}
-.card .cv .play{position:absolute;right:12px;bottom:12px;background:rgba(255,255,255,.95);border-radius:999px;padding:5px 12px 5px 9px;font-size:12.5px;font-weight:700;display:flex;gap:6px;align-items:center;color:#143a75}
-.card .cv .play::before{content:"";border-left:9px solid #1d4f9c;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.card .cv .play{position:absolute;right:12px;bottom:12px;background:rgba(255,255,255,.95);border-radius:999px;padding:5px 12px 5px 9px;font-size:12.5px;font-weight:700;display:flex;gap:6px;align-items:center;color:var(--ci,#143a75)}
+.card .cv .play::before{content:"";border-left:9px solid var(--ca,#1d4f9c);border-top:6px solid transparent;border-bottom:6px solid transparent}
 .badges{position:absolute;left:12px;top:12px;display:flex;gap:6px}
 .badges span{background:#fff;color:#143a75;font-size:11.5px;font-weight:800;border-radius:6px;padding:3px 8px;letter-spacing:.03em}
 .badges span:nth-child(2){background:var(--grad-warm);color:#fff}
@@ -109,6 +128,8 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
 .cm-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:20px 24px 14px;border-bottom:1px solid #e1e7ef;position:sticky;top:0;background:#fff;z-index:2}
 .cm-top small{color:#566173;font-weight:600;font-size:13px}
 .cm-top h2{font-size:24px;margin-top:2px}
+.cmodal.course .cm-top{border-top:6px solid var(--ca);background:linear-gradient(180deg,color-mix(in srgb,var(--ca) 7%,#fff),#fff)}
+.cmodal.course .cm-top h2{color:var(--ci)}
 .cm-x{border:0;background:#eef4fb;width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer;color:#143a75;flex:none}
 .cm-body{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px;padding:20px 24px 26px}
 .player{margin:0}
@@ -143,6 +164,8 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
   .steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .cm-body,.cm-more{grid-template-columns:minmax(0,1fr)}
 }
+@media (max-width:900px){.pcards{grid-template-columns:repeat(2,minmax(0,1fr))}.engage{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.pcards{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){
   .w{padding:0 16px}
   section{padding:40px 0}
@@ -163,6 +186,8 @@ JS = r"""
   document.addEventListener('click', function (e) {
     var c = e.target.closest('[data-course-open]');
     if (c) { openCourse(c.dataset.courseOpen); return; }
+    var o = e.target.closest('[data-dialog-open]');
+    if (o) { var od = document.getElementById(o.dataset.dialogOpen); if (od && !od.open) od.showModal(); return; }
     var x = e.target.closest('[data-cm-close]');
     if (x) x.closest('dialog').close();
   });
@@ -176,6 +201,7 @@ JS = r"""
   });
   var m = location.hash.match(/^#course-([\w-]+)$/);
   if (m) openCourse(m[1]);
+  if (location.hash === '#about' && document.getElementById('about')) document.getElementById('about').showModal();
 
   // search filters the course cards
   var q = document.getElementById('asearch'), cards = document.querySelectorAll('.grid .card[data-text]');
@@ -212,13 +238,14 @@ JS = r"""
 def course_card(c, n_tracks):
     text = " ".join([c["code"], c["title"], c["blurb"], c["subject"], " ".join(c["skills"])]).lower()
     badges = "".join(f"<span>{E(b)}</span>" for b in c["badges"])
-    return f'''<button type="button" class="card" data-course-open="{c["id"]}" data-text="{E(text)}" aria-haspopup="dialog">
-      <span class="cv"><img src="{c["cover"]}" alt="" loading="lazy"><span class="badges">{badges}</span><span class="play">Preview · Track 00</span></span>
+    th = c["theme"]
+    return f'''<button type="button" class="card" style="--ca:{th["accent"]};--cb:{th["accent2"]};--ci:{th["ink"]}" data-course-open="{c["id"]}" data-text="{E(text)}" aria-haspopup="dialog">
+      <span class="cv"><img src="{c["cover"]}" alt="" loading="lazy"><span class="badges">{badges}</span><span class="play">Preview</span></span>
       <span class="bd">
         <span class="partner"><img src="{K.BRAND["mark"]}" alt="">{K.BRAND["name"]} · {E(c["partner"])}</span>
         <h3>{E(c["code"])} · {E(c["title"])}</h3>
         <span class="sk"><b>Skills you'll gain:</b> {E(", ".join(c["skills"][:6]))}</span>
-        <span class="mt">{E(c["level"])} · {E(c["kind"])} · {E(c["length"])} · {n_tracks} tracks</span>
+        <span class="mt">{E(c["level"])} · {E(c["kind"])} · {E(c["length"])} · {n_tracks} video lessons</span>
       </span>
     </button>'''
 
@@ -236,7 +263,7 @@ def course_modal(c, n_tracks):
     learn = "".join(f"<li>{E(o)}</li>" for o in D.OUTCOMES[:5])
     chips = "".join(f"<span>{E(s)}</span>" for s in c["skills"])
     n_labs = sum(1 for m in D.MODULES for a in m["activities"] if a["kind"] == "lab")
-    return f'''<dialog class="cmodal" id="course-{c["id"]}" aria-labelledby="cm-{c["id"]}-t">
+    return f'''<dialog class="cmodal course" style="--ca:{c["theme"]["accent"]};--cb:{c["theme"]["accent2"]};--ci:{c["theme"]["ink"]}" id="course-{c["id"]}" aria-labelledby="cm-{c["id"]}-t">
   <div class="cm-top"><div><small>{K.BRAND["name"]} · {E(c["partner"])}</small><h2 id="cm-{c["id"]}-t">{E(c["code"])} · {E(c["title"])}</h2></div>
     <button type="button" class="cm-x" data-cm-close aria-label="Close">×</button></div>
   <div class="cm-body">
@@ -245,7 +272,8 @@ def course_modal(c, n_tracks):
       <ul class="facts">
         <li><b>Level</b>{E(c["level"])} · {E(D.COURSE["level"])}</li>
         <li><b>Length</b>{E(D.COURSE["length"])}</li>
-        <li><b>Includes</b>{len(D.MODULES)} modules · {n_tracks} narrated tracks · {n_labs} labs · 2 projects</li>
+        <li><b>Includes</b>{len(D.MODULES)} modules · {n_tracks} video lessons · {n_labs} assignments · 2 projects</li>
+        <li><b>Built around</b>{E(c["book"])} by {E(c["author"])}</li>
         <li><b>Prerequisite</b>{E(D.COURSE["prereq"])}</li>
         <li><b>Cost</b>Free and open</li>
       </ul>
@@ -263,6 +291,52 @@ def course_modal(c, n_tracks):
 </dialog>'''
 
 
+def company_track():
+    """The Aideation company track, if it has been rendered (python curriculum/build_explainer.py aideation)."""
+    import explainer_company as XC
+    return XC.TRACK if os.path.exists(os.path.join(BS.HERE, "video", XC.TRACK["id"] + ".mp4")) else None
+
+
+def about_modal():
+    co = company_track()
+    if not co:
+        return ""
+    aud = "".join(f'<li style="--c:{a["color"]};--t:{a["tint"]}"><b>{E(a["name"])}</b>{E(a["pitch"])}</li>' for a in K.AUDIENCES)
+    return f'''<dialog class="cmodal" id="about" aria-labelledby="about-t">
+  <div class="cm-top"><div><small>{K.BRAND["name"]} · {E(K.BRAND["parent"])}</small><h2 id="about-t">{E(co["name"])}</h2></div>
+    <button type="button" class="cm-x" data-cm-close aria-label="Close">×</button></div>
+  <div class="cm-body">
+    <div>{BS.player_for(co, K.BRAND["name"], "about")}</div>
+    <div>
+      <p style="margin:0 0 12px;color:#3b4658">We pilot courses at universities, each built around a book; credit the authors whose work deserves a course;
+        and share those courses with professors everywhere, so ideas move between academia and industry in a semester, not a decade.</p>
+      <ul class="audl">{aud}</ul>
+      <div class="cm-ctas"><button type="button" class="abtn solid lg" data-talk>Book a conversation</button><a class="abtn lg" href="#courses" data-cm-close>Explore courses</a></div>
+    </div>
+  </div>
+</dialog>'''
+
+
+def partners_section():
+    cards = "".join(f'''<div class="pcard" style="--c:{a["color"]};--t:{a["tint"]}"><h3>{E(a["name"])}</h3><p>{E(a["pitch"])}</p>
+        <button type="button" class="abtn" data-talk="{a["id"]}">Book a conversation</button></div>''' for a in K.AUDIENCES)
+    return f'''<section id="partners">
+  <div class="w">
+    <span class="kick">Partner with {K.BRAND["name"]}</span><h2 style="font-size:clamp(26px,3vw,34px)">Bring a course to your university</h2>
+    <p class="lede">Courses built around great books, piloted in real classrooms, and shared with professors everywhere.</p>
+    <div class="pcards">{cards}</div>
+    <div class="engage">
+      <div><b>How it works with a university</b>
+        <ul><li>The instructor who teaches the course is paid the usual adjunct fees, set by the university.</li>
+          <li>One flat curriculum curation fee covers producing the course and sharing it on the platform.</li>
+          <li>The department keeps the teaching curriculum, so someone else can teach it next time, and the content, for instructors and students.</li></ul></div>
+      <div class="cta"><span>Every program is different, so it starts with a conversation.</span><button type="button" class="abtn warm lg" data-talk>Book a conversation</button>
+        {'<button type="button" class="abtn lg" data-dialog-open="about">Watch: what we do</button>' if company_track() else ""}</div>
+    </div>
+  </div>
+</section>'''
+
+
 def page():
     n_tracks = len(BS.setlist(False))
     c0 = K.COURSES[0]
@@ -275,11 +349,11 @@ def page():
           <ul>{"".join(f"<li>{E(g)}</li>" for g in r["gets"])}</ul>{f'<em>{E(r["note"])}</em>' if r.get("note") else ""}
           <button type="button" class="abtn{" solid" if r["id"] != "instructor" else ""}" data-join="join" data-role="{r["id"]}">Join as {E(r["name"].lower())}</button></div>'''
         for r in K.ROLES)
-    lec = BS.track_video(c0["overview"])
-    peek = (f'<button type="button" class="peek" data-course-open="{c0["id"]}" aria-label="Watch {E(lec["name"])}, the {E(c0["code"])} overview">'
+    co = company_track()
+    peek = (f'<button type="button" class="peek" data-dialog-open="about" aria-label="Watch {E(co["name"])}">'
             f'<span class="pk-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>'
-            f'<span class="pk-t"><small>{E(c0["code"])} · {E(lec["track"])} · {BS.duration(lec["id"])}</small><b>{E(lec["name"])}</b></span>'
-            f'<span class="pk-go" aria-hidden="true">Watch</span></button>') if lec else ""
+            f'<span class="pk-t"><small>{K.BRAND["name"]} · {E(co["track"])} · {BS.duration(co["id"])}</small><b>{E(co["name"])}</b></span>'
+            f'<span class="pk-go" aria-hidden="true">Watch</span></button>') if co else ""
     legacy_js = JS.replace("LEGACY_RE", repr(LEGACY))
     return f'''<!DOCTYPE html>
 <!-- GENERATED FILE: edit curriculum/catalog.py, catalog_page.py or shell.py, then run  python curriculum/build_site.py -->
@@ -287,7 +361,7 @@ def page():
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{K.BRAND["name"]} · Courses in agentic AI</title>
+<title>{K.BRAND["name"]} · Courses built around great books</title>
 <meta name="description" content="{E(K.BRAND["tagline"])} Free courses from {K.BRAND["name"]}, {E(K.BRAND["parent"].lower())}.">
 {SH.HEAD}
 <style>{SH.SHELL_CSS}{CSS}</style>
@@ -298,12 +372,13 @@ def page():
 <div class="hero">
   <div class="w">
     <div>
-      <span class="kick">Free courses · open to everyone</span>
-      <h1>Learn to build AI that <span class="g">acts</span> — and that you can trust.</h1>
-      <p>Illustrated, narrated courses on agentic AI: how agents reason, use tools, remember, and plan, and how to keep them reliable, observable, and safe in production.</p>
+      <span class="kick">Free courses · built with universities and authors</span>
+      <h1>Great books, turned into <span class="g">courses</span> anyone can take.</h1>
+      <p>{K.BRAND["name"]} builds each course around a book whose ideas deserve a classroom, pilots it at a university, and shares it with professors and learners everywhere.</p>
       <div class="ctas"><button type="button" class="abtn warm lg" data-join="join">Join for free</button><a class="abtn lg" href="#courses">Explore courses</a></div>
-      <div class="stats"><div><b>{len(K.COURSES)}</b><span>course, more coming</span></div><div><b>{n_tracks}</b><span>narrated tracks</span></div>
-        <div><b>{n_labs}</b><span>hands-on labs</span></div><div><b>$0</b><span>always free</span></div></div>
+      <div class="stats"><div><b>{len(K.COURSES)}</b><span>course{"s" if len(K.COURSES) != 1 else ""}, more coming</span></div>
+        <div><b>{len({c["pilot_at"] for c in K.COURSES})}</b><span>universit{"ies" if len({c["pilot_at"] for c in K.COURSES}) != 1 else "y"} piloting</span></div>
+        <div><b>{len({c["book"] for c in K.COURSES})}</b><span>book{"s" if len({c["book"] for c in K.COURSES}) != 1 else ""} at the core</span></div><div><b>$0</b><span>to learn</span></div></div>
     </div>
     <div class="art"><div class="halo"><img class="logo" src="{K.BRAND["mark_lg"]}" alt="{K.BRAND["name"]}: half brain, half light bulb"></div>{peek}</div>
   </div>
@@ -313,7 +388,7 @@ def page():
   <div class="w">
     <div class="head"><div><span class="kick">Explore</span><h2>Courses</h2></div><span class="count" id="count">{len(K.COURSES)} course{"s" if len(K.COURSES) != 1 else ""}</span></div>
     <div class="grid">{cards}{soon}</div>
-    <p class="empty" id="empty" hidden>No course matches that yet. Try “agents”, “MCP”, or “memory”.</p>
+    <p class="empty" id="empty" hidden>No course matches that yet. Try a subject, a skill, or a course code.</p>
   </div>
 </section>
 
@@ -327,12 +402,13 @@ def page():
 
 <section>
   <div class="w">
-    <span class="kick">How it works</span><h2 style="font-size:clamp(26px,3vw,34px)">Four steps, every week</h2>
+    <span class="kick">How it works</span><h2 style="font-size:clamp(26px,3vw,34px)">Every course, module by module</h2>
+    <p class="sub">Each course has its own look and rhythm. These are the parts they all share.</p>
     <div class="steps">
-      <div class="step"><b>Track</b><span>An illustrated, narrated lecture, captioned, in your choice of voice — plus its printable map.</span></div>
-      <div class="step"><b>Reading</b><span>The matching chapter of the textbook, with hand-picked extras.</span></div>
-      <div class="step"><b>Quiz</b><span>A practice check you can retake until it clicks.</span></div>
-      <div class="step"><b>Application</b><span>That week's lab or project: build it, break it, fix it.</span></div>
+      <div class="step"><b>Lessons</b><span>Short video lessons, captioned, with notes to keep.</span></div>
+      <div class="step"><b>Readings</b><span>Chapters from the book the course is built around.</span></div>
+      <div class="step"><b>Quizzes</b><span>Practice quizzes you can retake until it clicks.</span></div>
+      <div class="step"><b>Assignments</b><span>Hands-on assignments and projects that put it to work.</span></div>
     </div>
   </div>
 </section>
@@ -342,19 +418,21 @@ def page():
     <div>
       <span class="kick">For instructors</span><h2 style="font-size:clamp(26px,3vw,34px)">Teach it as your own</h2>
       <ul>
-        <li>The full instructor's guide: every track script, reading outlines, lab scripts, and question banks</li>
+        <li>Each course's instructor's guide: lesson scripts, reading outlines, assignment notes, and question banks</li>
         <li>Semester- and instructor-neutral: swap in your dates, your quizzes, your style</li>
-        <li>Course repository access for adopting instructors, after a quick approval</li>
+        <li>Course materials access for adopting instructors, after a quick approval</li>
       </ul>
       <button type="button" class="abtn solid lg" data-join="join" data-role="instructor">Join as an instructor</button>
     </div>
     <div class="panel"><b>Already approved?</b>Open the instructor's guide with the password you were given. Signing in replaces the password once {K.BRAND["name"]} accounts launch.
-      <br><a class="abtn locked" href="instructor-guide.html" title="Locked: for approved instructors">{SH.locked("Open the instructor's guide")}</a></div>
+      <br><a class="abtn locked" href="instructor-guide.html" title="Locked: for approved instructors">{SH.locked(f"{c0['code']} instructor's guide")}</a></div>
   </div>
 </section>
+{partners_section()}
 </main>
 {SH.footer()}
 {modals}
+{about_modal()}
 {SH.join_dialog()}
 <script>{legacy_js}</script>
 <script>{SH.SHELL_JS}</script>

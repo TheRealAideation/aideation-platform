@@ -4,9 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Aideation · Courses in agentic AI</title>
-<meta name="description" content="Learn to build AI that acts — and that you can trust. Free courses from Aideation, a boyer company.">
-<link rel="icon" type="image/png" href="brand/favicon.png"><meta name="aideation-api" content=""><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<title>Aideation · Courses built around great books</title>
+<meta name="description" content="Courses built around great books, piloted in real classrooms. Free courses from Aideation, a boyer company.">
+<link rel="icon" type="image/png" href="brand/favicon.png"><meta name="aideation-api" content=""><meta name="aideation-booking" content=""><meta name="aideation-contact" content=""><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
 <style>
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 svg.lock{width:1em;height:1em;vertical-align:-.14em;margin-right:.35em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;flex:none}
@@ -102,6 +102,23 @@ dialog.join::backdrop{background:rgba(13,27,51,.55)}
 .prov svg{width:20px;height:20px}
 .join .fine{font-size:12.5px;color:#566173;margin:8px 0 0}
 .join .row-btns{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+dialog.talk .hd{background:linear-gradient(120deg,#143a75,#1d4f9c 45%,#119c9d)}
+.aud{border:0;padding:0;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px}
+.aud legend{font-weight:700;font-size:14px;margin-bottom:8px;padding:0}
+.aud label{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--c);color:var(--c);background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;font-size:14px;cursor:pointer;position:relative}
+.aud label::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.aud input{position:absolute;opacity:0;pointer-events:none}
+.aud label:has(input:checked){background:var(--t);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+.aud label:has(input:focus-visible){outline:3px solid #1e8fd6;outline-offset:2px}
+.tf{display:grid;gap:12px}
+.tf[hidden]{display:none}
+.tf .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.tf label.f{display:grid;gap:5px;font-weight:600;font-size:14px}
+.tf input,.tf textarea{font:inherit;font-size:15px;padding:10px 12px;border:1.5px solid #c9d4e2;border-radius:9px;width:100%;box-sizing:border-box}
+.tf input:focus,.tf textarea:focus{outline:none;border-color:#1d4f9c;box-shadow:0 0 0 3px rgba(29,79,156,.15)}
+.talk .done{border-radius:12px;padding:14px 16px;background:#eef7e6;color:#24451a;font-size:14.5px}
+.talk .done[hidden]{display:none}
+@media (max-width:560px){.tf .two{grid-template-columns:minmax(0,1fr)}}
 .join .back{background:none;border:0;color:#1d4f9c;font:inherit;font-weight:700;cursor:pointer;padding:6px 0}
 .join .soon{background:#fff8e6;border:1px solid #ffe2a3;border-radius:10px;padding:12px 14px;font-size:14px;margin-top:10px}
 .join .soon[hidden]{display:none}
@@ -143,6 +160,24 @@ section{padding:56px 0}
 .pk-t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk-go{flex:none;font-size:13px;font-weight:700;color:#1d4f9c;padding:0 10px}
 
+/* partners */
+#partners .lede{color:#3b4658;max-width:640px;margin:6px 0 22px}
+.pcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.pcard{background:#fff;border:1px solid #e1e7ef;border-top:6px solid var(--c);border-radius:14px;padding:18px 18px 20px;display:flex;flex-direction:column;gap:8px}
+.pcard h3{margin:0;color:var(--c);font-size:19px}
+.pcard p{margin:0 0 6px;color:#3b4658;font-size:14.5px;flex:1}
+.pcard .abtn{align-self:flex-start;border-color:var(--c);color:var(--c)}
+.pcard .abtn:hover{background:var(--t)}
+.engage{margin-top:22px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:24px;align-items:center;background:#f2f6fc;border-radius:16px;padding:22px 24px}
+.engage b{font-family:Poppins,Inter,sans-serif;font-size:18px;color:#143a75}
+.engage ul{margin:8px 0 0;padding-left:20px;color:#1b2533;font-size:14.5px}
+.engage li{margin:5px 0}
+.engage .cta{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.engage .cta span{color:#3b4658;font-size:14.5px}
+.audl{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
+.audl li{border-left:5px solid var(--c);background:var(--t);border-radius:8px;padding:8px 12px;font-size:14px;color:#1b2533}
+.audl b{display:block;color:var(--c)}
+
 /* course cards */
 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
 .head h2{font-size:clamp(26px,3vw,34px)}
@@ -150,10 +185,11 @@ section{padding:56px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px;margin-top:26px}
 .card{display:flex;flex-direction:column;text-align:left;background:#fff;border:1px solid #e1e7ef;border-radius:14px;overflow:hidden;padding:0;font:inherit;color:inherit;cursor:pointer;transition:box-shadow .2s,transform .2s}
 .card:hover{box-shadow:0 16px 36px rgba(13,27,51,.14);transform:translateY(-2px)}
+.card{border-top:5px solid var(--ca,#1d4f9c)}
 .card .cv{position:relative;aspect-ratio:16/9;background:#0d1b33}
 .card .cv img{width:100%;height:100%;object-fit:cover}
-.card .cv .play{position:absolute;right:12px;bottom:12px;background:rgba(255,255,255,.95);border-radius:999px;padding:5px 12px 5px 9px;font-size:12.5px;font-weight:700;display:flex;gap:6px;align-items:center;color:#143a75}
-.card .cv .play::before{content:"";border-left:9px solid #1d4f9c;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.card .cv .play{position:absolute;right:12px;bottom:12px;background:rgba(255,255,255,.95);border-radius:999px;padding:5px 12px 5px 9px;font-size:12.5px;font-weight:700;display:flex;gap:6px;align-items:center;color:var(--ci,#143a75)}
+.card .cv .play::before{content:"";border-left:9px solid var(--ca,#1d4f9c);border-top:6px solid transparent;border-bottom:6px solid transparent}
 .badges{position:absolute;left:12px;top:12px;display:flex;gap:6px}
 .badges span{background:#fff;color:#143a75;font-size:11.5px;font-weight:800;border-radius:6px;padding:3px 8px;letter-spacing:.03em}
 .badges span:nth-child(2){background:var(--grad-warm);color:#fff}
@@ -202,6 +238,8 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
 .cm-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:20px 24px 14px;border-bottom:1px solid #e1e7ef;position:sticky;top:0;background:#fff;z-index:2}
 .cm-top small{color:#566173;font-weight:600;font-size:13px}
 .cm-top h2{font-size:24px;margin-top:2px}
+.cmodal.course .cm-top{border-top:6px solid var(--ca);background:linear-gradient(180deg,color-mix(in srgb,var(--ca) 7%,#fff),#fff)}
+.cmodal.course .cm-top h2{color:var(--ci)}
 .cm-x{border:0;background:#eef4fb;width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer;color:#143a75;flex:none}
 .cm-body{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px;padding:20px 24px 26px}
 .player{margin:0}
@@ -236,6 +274,8 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
   .steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .cm-body,.cm-more{grid-template-columns:minmax(0,1fr)}
 }
+@media (max-width:900px){.pcards{grid-template-columns:repeat(2,minmax(0,1fr))}.engage{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.pcards{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){
   .w{padding:0 16px}
   section{padding:40px 0}
@@ -254,6 +294,7 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
     <nav class="anav" aria-label="Account">
       <a class="hide-sm" href="#paths">How it works</a>
       <a class="hide-sm" href="#instructors">For instructors</a>
+      <a class="hide-sm" href="#partners">Partners</a>
       <button type="button" class="abtn" data-join="login">Log in</button>
       <button type="button" class="abtn warm" data-join="join">Join for free</button>
     </nav>
@@ -263,30 +304,31 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
 <div class="hero">
   <div class="w">
     <div>
-      <span class="kick">Free courses · open to everyone</span>
-      <h1>Learn to build AI that <span class="g">acts</span> — and that you can trust.</h1>
-      <p>Illustrated, narrated courses on agentic AI: how agents reason, use tools, remember, and plan, and how to keep them reliable, observable, and safe in production.</p>
+      <span class="kick">Free courses · built with universities and authors</span>
+      <h1>Great books, turned into <span class="g">courses</span> anyone can take.</h1>
+      <p>Aideation builds each course around a book whose ideas deserve a classroom, pilots it at a university, and shares it with professors and learners everywhere.</p>
       <div class="ctas"><button type="button" class="abtn warm lg" data-join="join">Join for free</button><a class="abtn lg" href="#courses">Explore courses</a></div>
-      <div class="stats"><div><b>1</b><span>course, more coming</span></div><div><b>22</b><span>narrated tracks</span></div>
-        <div><b>5</b><span>hands-on labs</span></div><div><b>$0</b><span>always free</span></div></div>
+      <div class="stats"><div><b>1</b><span>course, more coming</span></div>
+        <div><b>1</b><span>university piloting</span></div>
+        <div><b>1</b><span>book at the core</span></div><div><b>$0</b><span>to learn</span></div></div>
     </div>
-    <div class="art"><div class="halo"><img class="logo" src="brand/aideation-mark-lg.webp" alt="Aideation: half brain, half light bulb"></div><button type="button" class="peek" data-course-open="csci391" aria-label="Watch The Whole Tour, the CSCI 391 overview"><span class="pk-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="pk-t"><small>CSCI 391 · Track 00 · 4 min</small><b>The Whole Tour</b></span><span class="pk-go" aria-hidden="true">Watch</span></button></div>
+    <div class="art"><div class="halo"><img class="logo" src="brand/aideation-mark-lg.webp" alt="Aideation: half brain, half light bulb"></div><button type="button" class="peek" data-dialog-open="about" aria-label="Watch What Aideation Does"><span class="pk-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="pk-t"><small>Aideation · About · 3 min</small><b>What Aideation Does</b></span><span class="pk-go" aria-hidden="true">Watch</span></button></div>
   </div>
 </div>
 
 <section id="courses">
   <div class="w">
     <div class="head"><div><span class="kick">Explore</span><h2>Courses</h2></div><span class="count" id="count">1 course</span></div>
-    <div class="grid"><button type="button" class="card" data-course-open="csci391" data-text="csci 391 agentic artificial intelligence design, build, and operate ai agents that reason, plan, use tools, remember, and know when to stop. computer science · artificial intelligence ai agents tool use agent memory planning mcp multi-agent systems human oversight evaluation guardrails" aria-haspopup="dialog">
-      <span class="cv"><img src="brand/course-placeholder.webp" alt="" loading="lazy"><span class="badges"><span>Free</span><span>New</span></span><span class="play">Preview · Track 00</span></span>
+    <div class="grid"><button type="button" class="card" style="--ca:#1d4f9c;--cb:#ff8a1f;--ci:#143a75" data-course-open="csci391" data-text="csci 391 agentic artificial intelligence design, build, and operate ai agents that reason, plan, use tools, remember, and know when to stop. computer science · artificial intelligence ai agents tool use agent memory planning mcp multi-agent systems human oversight evaluation guardrails" aria-haspopup="dialog">
+      <span class="cv"><img src="brand/course-placeholder.webp" alt="" loading="lazy"><span class="badges"><span>Free</span><span>New</span></span><span class="play">Preview</span></span>
       <span class="bd">
         <span class="partner"><img src="brand/aideation-mark.png" alt="">Aideation · Piloted at the University of Montana</span>
         <h3>CSCI 391 · Agentic Artificial Intelligence</h3>
         <span class="sk"><b>Skills you'll gain:</b> AI agents, Tool use, Agent memory, Planning, MCP, Multi-agent systems</span>
-        <span class="mt">Intermediate · Course · 15 weeks · 22 tracks</span>
+        <span class="mt">Intermediate · Course · 15 weeks · 22 video lessons</span>
       </span>
     </button><div class="card soon" aria-hidden="false"><span><b>More courses on the way</b>Join for free to hear when the next one opens.</span></div></div>
-    <p class="empty" id="empty" hidden>No course matches that yet. Try “agents”, “MCP”, or “memory”.</p>
+    <p class="empty" id="empty" hidden>No course matches that yet. Try a subject, a skill, or a course code.</p>
   </div>
 </section>
 
@@ -295,23 +337,24 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
     <span class="kick">Learn your way</span><h2 style="font-size:clamp(26px,3vw,34px)">Join as who you are</h2>
     <p class="sub">When you join, you pick a role. It decides what you can open — and you can ask to change it later.</p>
     <div class="paths"><div class="path"><h3>Student</h3><span class="who">I&#x27;m taking the course for credit</span>
-          <ul><li>Every track, reading, and practice check</li><li>Progress saved across devices</li><li>Lab and project briefs</li></ul>
+          <ul><li>Every lesson, reading, and quiz</li><li>Progress saved across devices</li><li>Assignment and project briefs</li></ul>
           <button type="button" class="abtn solid" data-join="join" data-role="student">Join as student</button></div><div class="path"><h3>Explorer</h3><span class="who">I&#x27;m learning on my own</span>
-          <ul><li>Every track, reading, and practice check</li><li>Progress saved across devices</li><li>No deadlines, no grades</li></ul>
+          <ul><li>Every lesson, reading, and quiz</li><li>Progress saved across devices</li><li>No deadlines, no grades</li></ul>
           <button type="button" class="abtn solid" data-join="join" data-role="explorer">Join as explorer</button></div><div class="path"><h3>Instructor</h3><span class="who">I want to teach or adopt the course</span>
-          <ul><li>Everything students see</li><li>The instructor&#x27;s guide: scripts, outlines, question banks</li><li>Course repository access, after approval</li></ul><em>Approved by hand · passkey or authenticator app required</em>
+          <ul><li>Everything students see</li><li>The instructor&#x27;s guide: lesson scripts, outlines, question banks</li><li>Course materials access, after approval</li></ul><em>Approved by hand · passkey or authenticator app required</em>
           <button type="button" class="abtn" data-join="join" data-role="instructor">Join as instructor</button></div></div>
   </div>
 </section>
 
 <section>
   <div class="w">
-    <span class="kick">How it works</span><h2 style="font-size:clamp(26px,3vw,34px)">Four steps, every week</h2>
+    <span class="kick">How it works</span><h2 style="font-size:clamp(26px,3vw,34px)">Every course, module by module</h2>
+    <p class="sub">Each course has its own look and rhythm. These are the parts they all share.</p>
     <div class="steps">
-      <div class="step"><b>Track</b><span>An illustrated, narrated lecture, captioned, in your choice of voice — plus its printable map.</span></div>
-      <div class="step"><b>Reading</b><span>The matching chapter of the textbook, with hand-picked extras.</span></div>
-      <div class="step"><b>Quiz</b><span>A practice check you can retake until it clicks.</span></div>
-      <div class="step"><b>Application</b><span>That week's lab or project: build it, break it, fix it.</span></div>
+      <div class="step"><b>Lessons</b><span>Short video lessons, captioned, with notes to keep.</span></div>
+      <div class="step"><b>Readings</b><span>Chapters from the book the course is built around.</span></div>
+      <div class="step"><b>Quizzes</b><span>Practice quizzes you can retake until it clicks.</span></div>
+      <div class="step"><b>Assignments</b><span>Hands-on assignments and projects that put it to work.</span></div>
     </div>
   </div>
 </section>
@@ -321,27 +364,46 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
     <div>
       <span class="kick">For instructors</span><h2 style="font-size:clamp(26px,3vw,34px)">Teach it as your own</h2>
       <ul>
-        <li>The full instructor's guide: every track script, reading outlines, lab scripts, and question banks</li>
+        <li>Each course's instructor's guide: lesson scripts, reading outlines, assignment notes, and question banks</li>
         <li>Semester- and instructor-neutral: swap in your dates, your quizzes, your style</li>
-        <li>Course repository access for adopting instructors, after a quick approval</li>
+        <li>Course materials access for adopting instructors, after a quick approval</li>
       </ul>
       <button type="button" class="abtn solid lg" data-join="join" data-role="instructor">Join as an instructor</button>
     </div>
     <div class="panel"><b>Already approved?</b>Open the instructor's guide with the password you were given. Signing in replaces the password once Aideation accounts launch.
-      <br><a class="abtn locked" href="instructor-guide.html" title="Locked: for approved instructors"><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg>Open the instructor&#x27;s guide<span class="sr"> (locked)</span></a></div>
+      <br><a class="abtn locked" href="instructor-guide.html" title="Locked: for approved instructors"><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg>CSCI 391 instructor&#x27;s guide<span class="sr"> (locked)</span></a></div>
+  </div>
+</section>
+<section id="partners">
+  <div class="w">
+    <span class="kick">Partner with Aideation</span><h2 style="font-size:clamp(26px,3vw,34px)">Bring a course to your university</h2>
+    <p class="lede">Courses built around great books, piloted in real classrooms, and shared with professors everywhere.</p>
+    <div class="pcards"><div class="pcard" style="--c:#1d4f9c;--t:#e6eefa"><h3>Universities</h3><p>Pilot a course built around a book, taught by your instructor and kept by your department.</p>
+        <button type="button" class="abtn" data-talk="university">Book a conversation</button></div><div class="pcard" style="--c:#c25e00;--t:#fff0e0"><h3>Authors</h3><p>See a full course built around your book, with your name on every track and map.</p>
+        <button type="button" class="abtn" data-talk="author">Book a conversation</button></div><div class="pcard" style="--c:#0e8586;--t:#e0f6f6"><h3>Professors</h3><p>Adopt a ready course with the guide, maps and question banks, and teach it your way.</p>
+        <button type="button" class="abtn" data-talk="professor">Book a conversation</button></div><div class="pcard" style="--c:#c51f57;--t:#fde6ee"><h3>Industry</h3><p>Help shape what graduates learn, and meet them while they&#x27;re learning it.</p>
+        <button type="button" class="abtn" data-talk="industry">Book a conversation</button></div></div>
+    <div class="engage">
+      <div><b>How it works with a university</b>
+        <ul><li>The instructor who teaches the course is paid the usual adjunct fees, set by the university.</li>
+          <li>One flat curriculum curation fee covers producing the course and sharing it on the platform.</li>
+          <li>The department keeps the teaching curriculum, so someone else can teach it next time, and the content, for instructors and students.</li></ul></div>
+      <div class="cta"><span>Every program is different, so it starts with a conversation.</span><button type="button" class="abtn warm lg" data-talk>Book a conversation</button>
+        <button type="button" class="abtn lg" data-dialog-open="about">Watch: what we do</button></div>
+    </div>
   </div>
 </section>
 </main>
 <footer class="afoot">
   <div class="in">
-    <div class="who"><img src="brand/aideation-mark.png" alt=""><div><b style="color:#fff;font-size:16px">Aideation</b><br>A Boyer company<br><span style="color:#93a3bb">Learn to build AI that acts — and that you can trust.</span></div></div>
+    <div class="who"><img src="brand/aideation-mark.png" alt=""><div><b style="color:#fff;font-size:16px">Aideation</b><br>A Boyer company<br><span style="color:#93a3bb">Courses built around great books, piloted in real classrooms.</span></div></div>
     <div><h4>Courses</h4><a href="csci391.html">CSCI 391 · Agentic Artificial Intelligence</a></div>
     <div><h4>Learn</h4><a href="index.html#paths">How it works</a><a href="index.html#courses">Explore courses</a><button type="button" class="linklike" data-join="join" style="all:unset;cursor:pointer;display:block;margin:6px 0">Join for free</button></div>
-    <div><h4>Teach</h4><a href="index.html#instructors">For instructors</a><a class="locked" href="instructor-guide.html" title="Locked: for approved instructors"><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg>Instructor&#x27;s guide<span class="sr"> (locked)</span></a><a href="https://github.com/addiboyer24/CSCI391_ST_AgenticAI_Autumn2026" target="_blank" rel="noopener">Course repository</a></div>
+    <div><h4>Teach</h4><a href="index.html#instructors">For instructors</a><a href="index.html#partners">Partner with us</a><button type="button" data-talk style="all:unset;cursor:pointer;display:block;margin:6px 0">Book a conversation</button><a class="locked" href="instructor-guide.html" title="Locked: for approved instructors"><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg>Instructor&#x27;s guide<span class="sr"> (locked)</span></a><a href="https://github.com/addiboyer24/CSCI391_ST_AgenticAI_Autumn2026" target="_blank" rel="noopener">Course repository</a></div>
   </div>
   <div class="fine">© Boyer, LLC. Aideation is a Boyer company. Course content is free and open. Logos and course names belong to their owners; no university endorsement is implied.</div>
 </footer>
-<dialog class="cmodal" id="course-csci391" aria-labelledby="cm-csci391-t">
+<dialog class="cmodal course" style="--ca:#1d4f9c;--cb:#ff8a1f;--ci:#143a75" id="course-csci391" aria-labelledby="cm-csci391-t">
   <div class="cm-top"><div><small>Aideation · Piloted at the University of Montana</small><h2 id="cm-csci391-t">CSCI 391 · Agentic Artificial Intelligence</h2></div>
     <button type="button" class="cm-x" data-cm-close aria-label="Close">×</button></div>
   <div class="cm-body">
@@ -356,7 +418,8 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
       <ul class="facts">
         <li><b>Level</b>Intermediate · Upper-division undergraduate</li>
         <li><b>Length</b>15 weeks · 2 sessions per week</li>
-        <li><b>Includes</b>14 modules · 22 narrated tracks · 5 labs · 2 projects</li>
+        <li><b>Includes</b>14 modules · 22 video lessons · 5 assignments · 2 projects</li>
+        <li><b>Built around</b>The Agentic AI Bible by Thomas R. Caldwell</li>
         <li><b>Prerequisite</b>Data Structures &amp; Algorithms (CSCI 232) or instructor consent</li>
         <li><b>Cost</b>Free and open</li>
       </ul>
@@ -372,6 +435,25 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
     </div>
   </div>
 </dialog>
+<dialog class="cmodal" id="about" aria-labelledby="about-t">
+  <div class="cm-top"><div><small>Aideation · A Boyer company</small><h2 id="about-t">What Aideation Does</h2></div>
+    <button type="button" class="cm-x" data-cm-close aria-label="Close">×</button></div>
+  <div class="cm-body">
+    <div><figure class="player" id="about-video">
+      <video controls preload="none" poster="curriculum/video/aideation.jpg" playsinline>
+        <source src="curriculum/video/aideation.mp4" type="video/mp4">
+        <track kind="captions" src="curriculum/video/aideation.vtt" srclang="en" label="English" default>
+      </video>
+      <figcaption><span class="trk">Aideation · About</span><b>What Aideation Does</b><span class="vpick up"><button type="button" class="vp-btn" aria-haspopup="true" aria-expanded="false" aria-label="Narrator voice" title="Narrator voice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 4.5a5.2 5.2 0 0 0-5.2 5.3c0 1.5.6 2.6 1.2 3.4.4.6.4 1.3.4 2v1.4c0 .8.7 1.5 1.5 1.5h1.4v2.4h5.2v-2.9h1.4c.8 0 1.5-.7 1.5-1.5v-2l1.3-.4-1.3-2.5A5.8 5.8 0 0 0 9.6 4.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M18.7 8a5.6 5.6 0 0 1 0 6M21 5.8a8.8 8.8 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><span class="vp-menu" hidden><span class="vp-head">Narrator</span><span class="voices" role="group" aria-label="Narrator voice"><button type="button" data-voice="david" data-stem="curriculum/video/aideation" aria-pressed="true">David</button><button type="button" data-voice="zira" data-stem="curriculum/video/aideation-zira" aria-pressed="false">Zira</button></span><span class="vp-soon">More personas coming soon</span></span></span><span class="note">Synthetic narrator · captions on by default</span></figcaption>
+    </figure></div>
+    <div>
+      <p style="margin:0 0 12px;color:#3b4658">We pilot courses at universities, each built around a book; credit the authors whose work deserves a course;
+        and share those courses with professors everywhere, so ideas move between academia and industry in a semester, not a decade.</p>
+      <ul class="audl"><li style="--c:#1d4f9c;--t:#e6eefa"><b>Universities</b>Pilot a course built around a book, taught by your instructor and kept by your department.</li><li style="--c:#c25e00;--t:#fff0e0"><b>Authors</b>See a full course built around your book, with your name on every track and map.</li><li style="--c:#0e8586;--t:#e0f6f6"><b>Professors</b>Adopt a ready course with the guide, maps and question banks, and teach it your way.</li><li style="--c:#c51f57;--t:#fde6ee"><b>Industry</b>Help shape what graduates learn, and meet them while they&#x27;re learning it.</li></ul>
+      <div class="cm-ctas"><button type="button" class="abtn solid lg" data-talk>Book a conversation</button><a class="abtn lg" href="#courses" data-cm-close>Explore courses</a></div>
+    </div>
+  </div>
+</dialog>
 <dialog class="join" id="join" aria-labelledby="join-title">
   <div class="hd"><small id="join-kicker">Join Aideation</small><h2 id="join-title">Who are you joining as?</h2>
     <button type="button" class="x" data-close aria-label="Close">×</button></div>
@@ -380,9 +462,9 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
       <label class="chosen" hidden>Course <select id="join-course"><option value="csci391">CSCI 391 · Agentic Artificial Intelligence</option></select></label>
       <p class="chosen">Your role decides what you can open. You can ask to change it later.</p>
       <div class="roles"><label class="role"><input type="radio" name="role" value="student" checked>
-          <span><b>Student</b><span class="who">I&#x27;m taking the course for credit</span><ul><li>Every track, reading, and practice check</li><li>Progress saved across devices</li><li>Lab and project briefs</li></ul></span></label><label class="role"><input type="radio" name="role" value="explorer">
-          <span><b>Explorer</b><span class="who">I&#x27;m learning on my own</span><ul><li>Every track, reading, and practice check</li><li>Progress saved across devices</li><li>No deadlines, no grades</li></ul></span></label><label class="role"><input type="radio" name="role" value="instructor">
-          <span><b>Instructor</b><span class="who">I want to teach or adopt the course</span><ul><li>Everything students see</li><li>The instructor&#x27;s guide: scripts, outlines, question banks</li><li>Course repository access, after approval</li></ul><em>Approved by hand · passkey or authenticator app required</em></span></label></div>
+          <span><b>Student</b><span class="who">I&#x27;m taking the course for credit</span><ul><li>Every lesson, reading, and quiz</li><li>Progress saved across devices</li><li>Assignment and project briefs</li></ul></span></label><label class="role"><input type="radio" name="role" value="explorer">
+          <span><b>Explorer</b><span class="who">I&#x27;m learning on my own</span><ul><li>Every lesson, reading, and quiz</li><li>Progress saved across devices</li><li>No deadlines, no grades</li></ul></span></label><label class="role"><input type="radio" name="role" value="instructor">
+          <span><b>Instructor</b><span class="who">I want to teach or adopt the course</span><ul><li>Everything students see</li><li>The instructor&#x27;s guide: lesson scripts, outlines, question banks</li><li>Course materials access, after approval</li></ul><em>Approved by hand · passkey or authenticator app required</em></span></label></div>
       <div class="row-btns"><span class="fine">Free · no payment details, ever</span><button type="button" class="abtn solid lg" data-next>Continue</button></div>
     </div>
     <div class="jstep" data-step="sign" hidden>
@@ -396,6 +478,21 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
       <div class="row-btns" style="margin-top:12px"><button type="button" class="back" data-back>← Back</button></div>
     </div>
   </div>
+</dialog><dialog class="join talk" id="talk" aria-labelledby="talk-title">
+  <div class="hd"><small>Partner with Aideation</small><h2 id="talk-title">Book a conversation</h2>
+    <button type="button" class="x" data-close aria-label="Close">×</button></div>
+  <div class="bd">
+    <form class="tf" id="talk-form">
+      <fieldset class="aud"><legend>I'm reaching out as</legend><label style="--c:#1d4f9c;--t:#e6eefa"><input type="radio" name="aud" value="university" data-ask="Piloting a course at my university" checked>Universities</label><label style="--c:#c25e00;--t:#fff0e0"><input type="radio" name="aud" value="author" data-ask="A course built around my book">Authors</label><label style="--c:#0e8586;--t:#e0f6f6"><input type="radio" name="aud" value="professor" data-ask="Adopting a course">Professors</label><label style="--c:#c51f57;--t:#fde6ee"><input type="radio" name="aud" value="industry" data-ask="An industry partnership">Industry</label></fieldset>
+      <div class="two"><label class="f">Name<input name="name" required autocomplete="name"></label>
+        <label class="f">Email<input name="email" type="email" required autocomplete="email"></label></div>
+      <label class="f">University or organization<input name="org" autocomplete="organization"></label>
+      <label class="f">What would you like to talk about?<textarea name="msg" rows="3" placeholder="A course, a book, a semester, a question…"></textarea></label>
+      <div class="row-btns"><span class="fine">No commitment. Every program is different, so it starts with a conversation.</span>
+        <button type="submit" class="abtn solid lg">Request a conversation</button></div>
+    </form>
+    <div class="done" id="talk-done" role="status" hidden></div>
+  </div>
 </dialog>
 <script>
 (function () {
@@ -408,6 +505,8 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
   document.addEventListener('click', function (e) {
     var c = e.target.closest('[data-course-open]');
     if (c) { openCourse(c.dataset.courseOpen); return; }
+    var o = e.target.closest('[data-dialog-open]');
+    if (o) { var od = document.getElementById(o.dataset.dialogOpen); if (od && !od.open) od.showModal(); return; }
     var x = e.target.closest('[data-cm-close]');
     if (x) x.closest('dialog').close();
   });
@@ -421,6 +520,7 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
   });
   var m = location.hash.match(/^#course-([\w-]+)$/);
   if (m) openCourse(m[1]);
+  if (location.hash === '#about' && document.getElementById('about')) document.getElementById('about').showModal();
 
   // search filters the course cards
   var q = document.getElementById('asearch'), cards = document.querySelectorAll('.grid .card[data-text]');
@@ -531,6 +631,49 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
       if (mode === 'join') { q.set('intent', 'signup'); q.set('role', role()); if (course) q.set('course', course.value); }
       location.href = api.replace(/\/$/, '') + '/auth/' + b.dataset.provider + '/start?' + q.toString();
     };
+  });
+})();
+(function () {
+  // "Book a conversation": the API if deployed, else the booking page, else a drafted email, else "opens soon"
+  var dlg = document.getElementById('talk');
+  if (!dlg) return;
+  var meta = function (n) { return (document.querySelector('meta[name="' + n + '"]') || {}).content || ''; };
+  var form = document.getElementById('talk-form'), done = document.getElementById('talk-done');
+  function open(aud) {
+    form.hidden = false; done.hidden = true;
+    if (aud) { var r = form.querySelector('input[name=aud][value="' + aud + '"]'); if (r) r.checked = true; }
+    var other = document.querySelector('dialog[open]:not(#talk)');
+    if (other) other.close();
+    if (!dlg.open) dlg.showModal();
+  }
+  window.aideationTalk = open;
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-talk]');
+    if (!b) return;
+    e.preventDefault(); open(b.dataset.talk);
+  });
+  dlg.querySelector('[data-close]').onclick = function () { dlg.close(); };
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  function finish(html) { form.hidden = true; done.innerHTML = html; done.hidden = false; }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = new FormData(form), a = form.querySelector('input[name=aud]:checked');
+    var note = { audience: f.get('aud'), about: a ? a.dataset.ask : '', name: f.get('name'), email: f.get('email'), org: f.get('org'), message: f.get('msg') };
+    var api = meta('aideation-api'), book = meta('aideation-booking'), mail = meta('aideation-contact');
+    if (api) {
+      fetch(api.replace(/\/$/, '') + '/interest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(note) })
+        .then(function (r) { if (!r.ok) throw r; finish('<b>Thanks.</b> We’ll be in touch within a few business days.'); })
+        .catch(function () { finish('<b>That didn’t go through.</b> Please try again in a moment.'); });
+    } else if (book) {
+      window.open(book, '_blank', 'noopener');
+      finish('<b>Pick a time on the booking page that just opened.</b> If it didn’t open, <a href="' + book.replace(/"/g, '') + '" target="_blank" rel="noopener">open it here</a>.');
+    } else if (mail) {
+      var body = 'About: ' + note.about + '\nName: ' + note.name + '\nEmail: ' + note.email + '\nOrganization: ' + (note.org || '') + '\n\n' + (note.message || '');
+      location.href = 'mailto:' + mail + '?subject=' + encodeURIComponent('Conversation with Aideation: ' + note.about) + '&body=' + encodeURIComponent(body);
+      finish('<b>Your email app should open with the note ready to send.</b>');
+    } else {
+      finish('<b>Online booking opens soon.</b> Thanks for your interest. Scheduling arrives with the Aideation accounts service.');
+    }
   });
 })();
 </script>

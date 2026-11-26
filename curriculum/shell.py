@@ -12,7 +12,8 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
          '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">')
 
 HEAD = (f'<link rel="icon" type="image/png" href="{K.BRAND["favicon"]}">'
-        f'<meta name="aideation-api" content="{E(K.API_BASE)}">' + FONTS)
+        f'<meta name="aideation-api" content="{E(K.API_BASE)}">'
+        f'<meta name="aideation-booking" content="{E(K.CONTACT["booking_url"])}"><meta name="aideation-contact" content="{E(K.CONTACT["email"])}">' + FONTS)
 
 SHELL_CSS = r"""
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -109,6 +110,23 @@ dialog.join::backdrop{background:rgba(13,27,51,.55)}
 .prov svg{width:20px;height:20px}
 .join .fine{font-size:12.5px;color:#566173;margin:8px 0 0}
 .join .row-btns{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+dialog.talk .hd{background:linear-gradient(120deg,#143a75,#1d4f9c 45%,#119c9d)}
+.aud{border:0;padding:0;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px}
+.aud legend{font-weight:700;font-size:14px;margin-bottom:8px;padding:0}
+.aud label{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--c);color:var(--c);background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;font-size:14px;cursor:pointer;position:relative}
+.aud label::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.aud input{position:absolute;opacity:0;pointer-events:none}
+.aud label:has(input:checked){background:var(--t);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+.aud label:has(input:focus-visible){outline:3px solid #1e8fd6;outline-offset:2px}
+.tf{display:grid;gap:12px}
+.tf[hidden]{display:none}
+.tf .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.tf label.f{display:grid;gap:5px;font-weight:600;font-size:14px}
+.tf input,.tf textarea{font:inherit;font-size:15px;padding:10px 12px;border:1.5px solid #c9d4e2;border-radius:9px;width:100%;box-sizing:border-box}
+.tf input:focus,.tf textarea:focus{outline:none;border-color:#1d4f9c;box-shadow:0 0 0 3px rgba(29,79,156,.15)}
+.talk .done{border-radius:12px;padding:14px 16px;background:#eef7e6;color:#24451a;font-size:14.5px}
+.talk .done[hidden]{display:none}
+@media (max-width:560px){.tf .two{grid-template-columns:minmax(0,1fr)}}
 .join .back{background:none;border:0;color:#1d4f9c;font:inherit;font-weight:700;cursor:pointer;padding:6px 0}
 .join .soon{background:#fff8e6;border:1px solid #ffe2a3;border-radius:10px;padding:12px 14px;font-size:14px;margin-top:10px}
 .join .soon[hidden]{display:none}
@@ -160,6 +178,7 @@ def topbar(home, here=""):
     <nav class="anav" aria-label="Account">
       <a class="hide-sm" href="{base}#paths"{cur("paths")}>How it works</a>
       <a class="hide-sm" href="{base}#instructors"{cur("instructors")}>For instructors</a>
+      <a class="hide-sm" href="{base}#partners"{cur("partners")}>Partners</a>
       <button type="button" class="abtn" data-join="login">Log in</button>
       <button type="button" class="abtn warm" data-join="join">Join for free</button>
     </nav>
@@ -174,10 +193,32 @@ def footer():
     <div class="who"><img src="{K.BRAND["mark"]}" alt=""><div><b style="color:#fff;font-size:16px">{K.BRAND["name"]}</b><br>{E(K.BRAND["parent"])}<br><span style="color:#93a3bb">{E(K.BRAND["tagline"])}</span></div></div>
     <div><h4>Courses</h4>{links}</div>
     <div><h4>Learn</h4><a href="index.html#paths">How it works</a><a href="index.html#courses">Explore courses</a><button type="button" class="linklike" data-join="join" style="all:unset;cursor:pointer;display:block;margin:6px 0">Join for free</button></div>
-    <div><h4>Teach</h4><a href="index.html#instructors">For instructors</a><a class="locked" href="instructor-guide.html" title="Locked: for approved instructors">{locked("Instructor's guide")}</a><a href="https://github.com/addiboyer24/CSCI391_ST_AgenticAI_Autumn2026" target="_blank" rel="noopener">Course repository</a></div>
+    <div><h4>Teach</h4><a href="index.html#instructors">For instructors</a><a href="index.html#partners">Partner with us</a><button type="button" data-talk style="all:unset;cursor:pointer;display:block;margin:6px 0">Book a conversation</button><a class="locked" href="instructor-guide.html" title="Locked: for approved instructors">{locked("Instructor's guide")}</a><a href="https://github.com/addiboyer24/CSCI391_ST_AgenticAI_Autumn2026" target="_blank" rel="noopener">Course repository</a></div>
   </div>
   <div class="fine">© {E(K.BRAND["legal"])}. {K.BRAND["name"]} is {E(K.BRAND["parent"].replace("A ", "a "))}. Course content is free and open. Logos and course names belong to their owners; no university endorsement is implied.</div>
 </footer>'''
+
+
+def talk_dialog():
+    """'Book a conversation': a short note from a university, author, professor or industry partner."""
+    aud = "".join(f'<label style="--c:{a["color"]};--t:{a["tint"]}"><input type="radio" name="aud" value="{a["id"]}" data-ask="{E(a["ask"])}"{" checked" if not i else ""}>{E(a["name"])}</label>'
+                  for i, a in enumerate(K.AUDIENCES))
+    return f'''<dialog class="join talk" id="talk" aria-labelledby="talk-title">
+  <div class="hd"><small>Partner with {K.BRAND["name"]}</small><h2 id="talk-title">Book a conversation</h2>
+    <button type="button" class="x" data-close aria-label="Close">×</button></div>
+  <div class="bd">
+    <form class="tf" id="talk-form">
+      <fieldset class="aud"><legend>I'm reaching out as</legend>{aud}</fieldset>
+      <div class="two"><label class="f">Name<input name="name" required autocomplete="name"></label>
+        <label class="f">Email<input name="email" type="email" required autocomplete="email"></label></div>
+      <label class="f">University or organization<input name="org" autocomplete="organization"></label>
+      <label class="f">What would you like to talk about?<textarea name="msg" rows="3" placeholder="A course, a book, a semester, a question…"></textarea></label>
+      <div class="row-btns"><span class="fine">No commitment. Every program is different, so it starts with a conversation.</span>
+        <button type="submit" class="abtn solid lg">Request a conversation</button></div>
+    </form>
+    <div class="done" id="talk-done" role="status" hidden></div>
+  </div>
+</dialog>'''
 
 
 def join_dialog():
@@ -207,7 +248,7 @@ def join_dialog():
       <div class="row-btns" style="margin-top:12px"><button type="button" class="back" data-back>← Back</button></div>
     </div>
   </div>
-</dialog>'''
+</dialog>''' + talk_dialog()
 
 
 SHELL_JS = r"""
@@ -289,6 +330,49 @@ SHELL_JS = r"""
       if (mode === 'join') { q.set('intent', 'signup'); q.set('role', role()); if (course) q.set('course', course.value); }
       location.href = api.replace(/\/$/, '') + '/auth/' + b.dataset.provider + '/start?' + q.toString();
     };
+  });
+})();
+(function () {
+  // "Book a conversation": the API if deployed, else the booking page, else a drafted email, else "opens soon"
+  var dlg = document.getElementById('talk');
+  if (!dlg) return;
+  var meta = function (n) { return (document.querySelector('meta[name="' + n + '"]') || {}).content || ''; };
+  var form = document.getElementById('talk-form'), done = document.getElementById('talk-done');
+  function open(aud) {
+    form.hidden = false; done.hidden = true;
+    if (aud) { var r = form.querySelector('input[name=aud][value="' + aud + '"]'); if (r) r.checked = true; }
+    var other = document.querySelector('dialog[open]:not(#talk)');
+    if (other) other.close();
+    if (!dlg.open) dlg.showModal();
+  }
+  window.aideationTalk = open;
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-talk]');
+    if (!b) return;
+    e.preventDefault(); open(b.dataset.talk);
+  });
+  dlg.querySelector('[data-close]').onclick = function () { dlg.close(); };
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  function finish(html) { form.hidden = true; done.innerHTML = html; done.hidden = false; }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = new FormData(form), a = form.querySelector('input[name=aud]:checked');
+    var note = { audience: f.get('aud'), about: a ? a.dataset.ask : '', name: f.get('name'), email: f.get('email'), org: f.get('org'), message: f.get('msg') };
+    var api = meta('aideation-api'), book = meta('aideation-booking'), mail = meta('aideation-contact');
+    if (api) {
+      fetch(api.replace(/\/$/, '') + '/interest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(note) })
+        .then(function (r) { if (!r.ok) throw r; finish('<b>Thanks.</b> We’ll be in touch within a few business days.'); })
+        .catch(function () { finish('<b>That didn’t go through.</b> Please try again in a moment.'); });
+    } else if (book) {
+      window.open(book, '_blank', 'noopener');
+      finish('<b>Pick a time on the booking page that just opened.</b> If it didn’t open, <a href="' + book.replace(/"/g, '') + '" target="_blank" rel="noopener">open it here</a>.');
+    } else if (mail) {
+      var body = 'About: ' + note.about + '\nName: ' + note.name + '\nEmail: ' + note.email + '\nOrganization: ' + (note.org || '') + '\n\n' + (note.message || '');
+      location.href = 'mailto:' + mail + '?subject=' + encodeURIComponent('Conversation with Aideation: ' + note.about) + '&body=' + encodeURIComponent(body);
+      finish('<b>Your email app should open with the note ready to send.</b>');
+    } else {
+      finish('<b>Online booking opens soon.</b> Thanks for your interest. Scheduling arrives with the Aideation accounts service.');
+    }
   });
 })();
 """

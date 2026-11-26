@@ -21,8 +21,9 @@ import build_videos as BV  # noqa: E402  (speech, captions, ffmpeg settings)
 import explainer_scenes as XS  # noqa: E402
 import explainer_modules as XM  # noqa: E402
 import video_scripts as V  # noqa: E402
+import explainer_company as XC  # noqa: E402
 
-BOARDS = {**XM.BOARDS, **XS.STORYBOARDS}
+BOARDS = {**XM.BOARDS, **XS.STORYBOARDS, **XC.STORYBOARDS}
 
 FPS = 25
 INTRO = 0.8   # seconds of drawing before the first word
@@ -130,7 +131,7 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="msedge", headless=True)
         for voice in (voices[:1] if board_only else voices):
-            for lec in V.LECTURES:
+            for lec in V.LECTURES + XC.TRACKS:
                 if lec["id"] in want and lec["id"] in BOARDS:
                     total = build(lec, voice, browser, board_only)
                     print(f"{lec['id']}  {voice['name']:<6} {lec['name']}  {total/60:.1f} min", flush=True)

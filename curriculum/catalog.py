@@ -8,7 +8,7 @@ BRAND = {
     "parent": "A Boyer company",
     "legal": "Boyer, LLC",
     "placeholder": "brand/course-placeholder.webp",  # one shared artwork for every course until each has its own
-    "tagline": "Learn to build AI that acts — and that you can trust.",
+    "tagline": "Courses built around great books, piloted in real classrooms.",
     "logo": "brand/aideation-logo.webp",
     "mark_lg": "brand/aideation-mark-lg.webp",
     "mark": "brand/aideation-mark.png",
@@ -19,14 +19,35 @@ BRAND = {
 # explains that accounts open soon and that everything is open without one.
 API_BASE = ""
 
+# "Book a conversation": where a partner's note goes. The form uses the first one that is set:
+#   API_BASE (POST {API_BASE}/interest), then booking_url (a scheduling page: Cal.com, Calendly, Microsoft Bookings...),
+#   then email (the visitor's mail app opens with the note drafted). With none set, the form says online booking opens soon.
+CONTACT = {"booking_url": "", "email": ""}
+
+# Who Aideation works with, colour-coded the same way everywhere (the company track uses these colours too).
+AUDIENCES = [
+    {"id": "university", "name": "Universities", "color": "#1d4f9c", "tint": "#e6eefa",
+     "pitch": "Pilot a course built around a book, taught by your instructor and kept by your department.",
+     "ask": "Piloting a course at my university"},
+    {"id": "author", "name": "Authors", "color": "#c25e00", "tint": "#fff0e0",
+     "pitch": "See a full course built around your book, with your name on every track and map.",
+     "ask": "A course built around my book"},
+    {"id": "professor", "name": "Professors", "color": "#0e8586", "tint": "#e0f6f6",
+     "pitch": "Adopt a ready course with the guide, maps and question banks, and teach it your way.",
+     "ask": "Adopting a course"},
+    {"id": "industry", "name": "Industry", "color": "#c51f57", "tint": "#fde6ee",
+     "pitch": "Help shape what graduates learn, and meet them while they're learning it.",
+     "ask": "An industry partnership"},
+]
+
 # Who you are decides what you can see. Instructors are approved by hand and must use a second factor.
 ROLES = [
     {"id": "student", "name": "Student", "who": "I'm taking the course for credit",
-     "gets": ["Every track, reading, and practice check", "Progress saved across devices", "Lab and project briefs"]},
+     "gets": ["Every lesson, reading, and quiz", "Progress saved across devices", "Assignment and project briefs"]},
     {"id": "explorer", "name": "Explorer", "who": "I'm learning on my own",
-     "gets": ["Every track, reading, and practice check", "Progress saved across devices", "No deadlines, no grades"]},
+     "gets": ["Every lesson, reading, and quiz", "Progress saved across devices", "No deadlines, no grades"]},
     {"id": "instructor", "name": "Instructor", "who": "I want to teach or adopt the course",
-     "gets": ["Everything students see", "The instructor's guide: scripts, outlines, question banks", "Course repository access, after approval"],
+     "gets": ["Everything students see", "The instructor's guide: lesson scripts, outlines, question banks", "Course materials access, after approval"],
      "note": "Approved by hand · passkey or authenticator app required"},
 ]
 
@@ -37,6 +58,10 @@ COURSES = [
         "blurb": "Design, build, and operate AI agents that reason, plan, use tools, remember, and know when to stop.",
         "kind": "Course", "level": "Intermediate", "length": "15 weeks", "subject": "Computer science · Artificial intelligence",
         "partner": "Piloted at the University of Montana",
+        "pilot_at": "University of Montana",
+        "book": "The Agentic AI Bible", "author": "Thomas R. Caldwell",
+        # each course has its own look: its card, preview and course page use these, never the platform's
+        "theme": {"accent": "#1d4f9c", "accent2": "#ff8a1f", "ink": "#143a75"},
         "cover": BRAND["placeholder"],
         "overview": "overview",          # the course-level overview track
         "map": "curriculum/img/overview-board.pdf",

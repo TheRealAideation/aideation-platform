@@ -270,3 +270,28 @@ def test_breadcrumb_follows_the_real_path(course_html):
 def test_every_course_uses_the_shared_placeholder():
     import catalog as K
     assert all(c["cover"] == K.BRAND["placeholder"] for c in K.COURSES)
+
+
+def test_every_page_can_book_a_conversation(catalog_html, course_html):
+    import catalog as K
+    for html in (catalog_html, course_html):
+        assert html.count('id="talk"') == 1 and "data-talk" in html
+        for a in K.AUDIENCES:
+            assert f'value="{a["id"]}"' in html
+
+
+def test_partners_section_names_no_prices(catalog_html):
+    """The engagement model is described in words; figures are for the conversation."""
+    sec = re.search(r'<section id="partners">.*?</section>', catalog_html, re.S).group(0)
+    assert "Book a conversation" in sec and not re.search(r"\$\s?\d", sec)
+
+
+def test_company_track_names_no_prices():
+    import explainer_company as XC
+    words = " ".join(l for sc in XC.TRACK["scenes"] for l in sc["lines"])
+    assert not re.search(r"\$\s?\d|\d,\d{3}", words)
+
+
+def test_company_video_is_on_the_home_page_when_rendered(catalog_html):
+    if os.path.exists(os.path.join(ROOT, "curriculum", "video", "aideation.mp4")):
+        assert 'data-dialog-open="about"' in catalog_html and 'id="about"' in catalog_html
