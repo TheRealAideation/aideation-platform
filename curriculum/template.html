@@ -72,8 +72,8 @@ section{padding:56px 0;border-bottom:1px solid var(--line)}
 .np small{display:block;font-size:11px;color:var(--accent-d);letter-spacing:.08em;text-transform:uppercase}
 #np-go{margin-left:auto;flex:none;background:var(--brand);color:#fff;text-decoration:none;font-weight:700;font-size:13.5px;border-radius:999px;padding:9px 16px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 #np-go:hover{background:var(--brand-d)}
-.bar{position:absolute;left:0;bottom:0;height:4px;width:0;background:#f4c56e;z-index:3}
-.bar.run{animation:fill var(--dwell,5s) linear forwards}
+.screen .bar{position:absolute;left:0;bottom:0;height:4px;width:0;background:#f4c56e;z-index:3}
+.screen .bar.run{animation:fill var(--dwell,5s) linear forwards}
 .screen:hover .bar.run{animation-play-state:paused}
 @keyframes fill{to{width:100%}}
 .setlist{display:flex;gap:22px;overflow-x:auto;padding:18px 2px 12px;scrollbar-width:thin;scroll-snap-type:x proximity}
@@ -311,7 +311,7 @@ dialog img{width:100%;height:auto}
 .k-practice .ic{color:var(--blue)}
 .done .ic{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:3}
 .progress{margin-top:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:14.5px;color:var(--muted)}
-.progress .bar{flex:1;min-width:180px;max-width:420px;height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.progress .bar{position:relative;flex:1;min-width:180px;max-width:420px;height:10px;border-radius:999px;background:var(--line);overflow:hidden}
 .progress .bar i{display:block;height:100%;width:0;background:var(--green);transition:width .4s}
 .progress b{color:var(--ink)}
 .progress button{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px;padding:0}

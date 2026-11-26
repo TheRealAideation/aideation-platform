@@ -209,3 +209,11 @@ def test_catalog_fits_small_screens(open_page, width):
     page = open_page("index.html", viewport={"width": width, "height": 800})
     page.wait_for_timeout(300)
     assert page.evaluate("document.documentElement.scrollWidth") <= width
+
+
+def test_progress_bar_stays_in_the_modules_section(open_page):
+    """The stage's track timer and the progress bar both use .bar; the timer's absolute positioning must not leak."""
+    page = open_page()
+    box = page.locator("#progress .bar").bounding_box()
+    prog = page.locator("#progress").bounding_box()
+    assert prog["y"] <= box["y"] <= prog["y"] + prog["height"], "the progress bar escaped its row"
