@@ -545,6 +545,25 @@ h1,h2,h3{font-family:Poppins,Inter,'Segoe UI',system-ui,sans-serif;letter-spacin
 @media (max-width:760px){.afoot .in{grid-template-columns:1fr 1fr}}
 
 /* narrator picker: one speaking-head button, a small menu of personas */
+.lpick{position:relative;display:inline-flex}
+.lp-btn{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 10px;border-radius:999px;border:1px solid #d5deea;background:#fff;color:#1b2533;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.lp-btn:hover,.lp-btn[aria-expanded=true]{border-color:var(--a-blue);color:var(--a-blue)}
+.lp-btn svg{width:18px;height:18px}
+.lp-menu{position:absolute;right:0;top:44px;z-index:70;width:250px;max-height:min(70vh,480px);overflow:auto;background:#fff;color:#1b2533;border:1px solid #e1e7ef;border-radius:12px;box-shadow:0 16px 40px rgba(13,27,51,.22);padding:8px;display:grid;gap:2px;text-align:left}
+.lp-menu[hidden]{display:none}
+.lp-head{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#566173;padding:4px 10px 6px}
+.lp-list{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.lp-list button{border:0;border-radius:8px;background:none;color:#1b2533;font:inherit;font-size:14px;font-weight:600;padding:8px 10px;text-align:left;cursor:pointer}
+.lp-list button:hover{background:#eef4fb}
+.lp-list button[aria-pressed=true]{background:#e6effb;color:var(--a-blue)}
+.lp-note{font-size:11.5px;line-height:1.4;color:#566173;padding:8px 10px 4px;border-top:1px solid #eef2f7;margin-top:4px}
+@media (max-width:560px){.lp-btn .lp-code{display:none}.lp-btn{padding:0 9px}}
+@media (max-width:420px){.atop .bar-in{padding:0 16px;gap:10px}.anav [data-join=login]{display:none}}
+/* Google Translate brings its own bar, tooltips and highlights: keep the page looking like ours */
+.skiptranslate>iframe,.goog-te-banner-frame,#goog-gt-tt,.goog-te-balloon-frame,.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf{display:none!important}
+body{top:0!important}
+#gt-el{display:none}
+.goog-text-highlight{background:none!important;box-shadow:none!important}
 .vpick{position:relative;display:inline-flex;margin-left:auto}
 .vp-btn{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;padding:0;opacity:.85}
 .vp-btn:hover,.vp-btn[aria-expanded=true]{opacity:1;background:rgba(127,160,210,.18)}
@@ -620,13 +639,14 @@ dialog.talk .hd{background:linear-gradient(120deg,#143a75,#1d4f9c 45%,#119c9d)}
 <body>
 <header class="atop">
   <div class="bar-in">
-    <a class="alogo" href="index.html" aria-label="Aideation home"><img src="brand/aideation-mark.png" alt="" width="40" height="40"><span class="wm"><b><span class="c1">Aid</span><span class="c2">eation</span></b><small>A Boyer, LLC company</small></span></a>
+    <a class="alogo" href="index.html" aria-label="Aideation home"><img src="brand/aideation-mark.png" alt="" width="40" height="40"><span class="wm"><b translate="no" class="notranslate"><span class="c1">Aid</span><span class="c2">eation</span></b><small>A Boyer, LLC company</small></span></a>
     <a class="explore" href="index.html#courses">Explore</a>
     
     <nav class="anav" aria-label="Account">
       <a class="hide-sm" href="index.html#paths">How it works</a>
       <a class="hide-sm" href="index.html#instructors">For instructors</a>
       <a class="hide-sm" href="index.html#partners">Partners</a>
+      <span class="lpick notranslate" translate="no"><button type="button" class="lp-btn" aria-haspopup="true" aria-expanded="false" aria-label="Language" title="Language"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3Z"/></svg><span class="lp-code">EN</span></button><span class="lp-menu" hidden><span class="lp-head">Language</span><span class="lp-list" role="group" aria-label="Language"><button type="button" data-lang="en" lang="en" aria-pressed="true" translate="no">English</button><button type="button" data-lang="es" lang="es" aria-pressed="false" translate="no">Español</button><button type="button" data-lang="fr" lang="fr" aria-pressed="false" translate="no">Français</button><button type="button" data-lang="de" lang="de" aria-pressed="false" translate="no">Deutsch</button><button type="button" data-lang="pt" lang="pt" aria-pressed="false" translate="no">Português</button><button type="button" data-lang="it" lang="it" aria-pressed="false" translate="no">Italiano</button><button type="button" data-lang="zh-CN" lang="zh-CN" aria-pressed="false" translate="no">中文 (简体)</button><button type="button" data-lang="ja" lang="ja" aria-pressed="false" translate="no">日本語</button><button type="button" data-lang="ko" lang="ko" aria-pressed="false" translate="no">한국어</button><button type="button" data-lang="vi" lang="vi" aria-pressed="false" translate="no">Tiếng Việt</button><button type="button" data-lang="hi" lang="hi" aria-pressed="false" translate="no">हिन्दी</button><button type="button" data-lang="ar" lang="ar" aria-pressed="false" translate="no">العربية</button><button type="button" data-lang="ru" lang="ru" aria-pressed="false" translate="no">Русский</button><button type="button" data-lang="tl" lang="tl" aria-pressed="false" translate="no">Tagalog</button></span><span class="lp-note">Machine translation by Google Translate, loaded only when you pick a language. Lesson videos and captions stay in English.</span></span></span>
       <button type="button" class="abtn" data-join="login">Log in</button>
       <button type="button" class="abtn warm" data-join="join">Join for free</button>
     </nav>
@@ -1654,6 +1674,79 @@ dialog.talk .hd{background:linear-gradient(120deg,#143a75,#1d4f9c 45%,#119c9d)}
 })();
 </script>
 <script>
+(function () {
+  // language menu: English is the page; another choice loads Google's translator (only then) and remembers it on every page
+  var KEY = 'aideation-lang', loaded = false;
+  function get() { try { return localStorage.getItem(KEY) || 'en'; } catch (e) { return 'en'; } }
+  function put(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+  function cookie(v) {
+    var gone = ';expires=Thu, 01 Jan 1970 00:00:00 GMT', host = location.hostname;
+    if (v === 'en') {
+      document.cookie = 'googtrans=;path=/' + gone;
+      if (host) document.cookie = 'googtrans=;path=/;domain=' + host + gone;
+    } else document.cookie = 'googtrans=/en/' + v + ';path=/';
+  }
+  function mark(v) {
+    Array.prototype.forEach.call(document.querySelectorAll('.lpick'), function (p) {
+      p.querySelector('.lp-code').textContent = v === 'en' ? 'EN' : v.split('-')[0].toUpperCase();
+      Array.prototype.forEach.call(p.querySelectorAll('[data-lang]'), function (b) {
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === v));
+      });
+    });
+  }
+  function engine(v) {
+    var combo = document.querySelector('.goog-te-combo');
+    if (combo) { combo.value = v; combo.dispatchEvent(new Event('change')); return; }
+    if (loaded) return;
+    loaded = true;
+    var el = document.getElementById('gt-el');
+    if (!el) { el = document.createElement('div'); el.id = 'gt-el'; document.body.appendChild(el); }
+    window.aideationTranslate = function () {
+      new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'gt-el');
+    };
+    var s = document.createElement('script');
+    s.src = 'https://translate.google.com/translate_a/element.js?cb=aideationTranslate';
+    s.async = true;
+    document.head.appendChild(s);
+  }
+  function choose(v) {
+    var was = get();
+    put(v); mark(v); cookie(v);
+    if (v === 'en') { if (was !== 'en' || loaded) location.reload(); return; }
+    engine(v);
+  }
+  function closeLang() {
+    Array.prototype.forEach.call(document.querySelectorAll('.lpick'), function (p) {
+      p.querySelector('.lp-menu').hidden = true; p.querySelector('.lp-btn').setAttribute('aria-expanded', 'false');
+    });
+  }
+  // code, commands and math read the same in every language
+  Array.prototype.forEach.call(document.querySelectorAll('pre, code, kbd, .katex, .notranslate-auto'), function (n) { n.classList.add('notranslate'); });
+  // the translator rewrites the tab title too; the brand name in it stays a name
+  var T0 = document.title, SEP = /( · | \| )/, P0 = T0.split(SEP), tEl = document.querySelector('title');
+  if (tEl && window.MutationObserver) new MutationObserver(function () {
+    var p = document.title.split(SEP), fix = false;
+    if (document.title === T0 || p.length !== P0.length) return;
+    P0.forEach(function (s, i) { if (s === 'Aideation' && p[i] !== s) { p[i] = s; fix = true; } });
+    if (fix) document.title = p.join('');
+  }).observe(tEl, { childList: true, characterData: true, subtree: true });
+  var start = get();
+  mark(start);
+  if (start !== 'en') { cookie(start); engine(start); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.lp-btn');
+    if (b) {
+      var m = b.parentNode.querySelector('.lp-menu'), open = m.hidden;
+      closeLang(); m.hidden = !open; b.setAttribute('aria-expanded', String(open));
+      return;
+    }
+    var l = e.target.closest('.lpick [data-lang]');
+    if (l) { closeLang(); choose(l.getAttribute('data-lang')); return; }
+    if (!e.target.closest('.lp-menu')) closeLang();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLang(); });
+})();
+
 (function () {
   // narrator picker: open/close its menu; a voice choice (handled by the page) closes it and updates the label
   function closeAll(except) {

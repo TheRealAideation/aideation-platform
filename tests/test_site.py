@@ -331,3 +331,13 @@ def test_shared_links_preview_properly(page, tracked):
     assert tags["og:image"].startswith(K.BRAND["site"]) and tags["og:image"][len(K.BRAND["site"]):] in tracked
     assert "boyer company" not in tags["og:description"].lower() and "agentic ai" not in tags["og:title"].lower() or page != "index.html"
     assert html.count('name="description"') == 1
+
+
+def test_every_page_offers_a_language_menu(catalog_html, course_html):
+    import catalog as K
+    for html in (catalog_html, course_html):
+        assert 'class="lpick' in html and html.count('class="lp-btn"') == 1
+        for code, name in K.LANGUAGES:
+            assert f'data-lang="{code}"' in html
+        # nothing goes to Google until a visitor picks a language: the translator is never in the page itself
+        assert '<script src="https://translate.google.com' not in html

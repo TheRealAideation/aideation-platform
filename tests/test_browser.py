@@ -319,3 +319,34 @@ def test_audience_flywheel_shows_each_audiences_details(open_page):
     assert page.locator('#about .aw-node[data-aw="industry"]').get_attribute("aria-pressed") == "true"
     page.locator("#aw-industry [data-talk]").click()
     assert page.locator('#talk input[name="aud"][value="industry"]').is_checked()
+
+
+def test_language_choice_loads_the_translator_and_is_remembered(open_page):
+    asked = []
+
+    def block(route):
+        asked.append(route.request.url)
+        route.abort()
+
+    page = open_page("index.html")
+    page.context.route("**/translate.google.com/**", block)
+    page.wait_for_timeout(300)
+    assert not asked, "the translator must not load before someone picks a language"
+    page.click(".lp-btn")
+    page.click('.lp-menu [data-lang="es"]')
+    page.wait_for_timeout(300)
+    assert asked and "cb=aideationTranslate" in asked[0]
+    assert page.evaluate("localStorage.getItem('aideation-lang')") == "es"
+    assert "googtrans=/en/es" in page.evaluate("document.cookie")
+    assert page.inner_text(".lp-code") == "ES"
+    # another page picks the choice up by itself
+    n = len(asked)
+    page.goto(page.url.replace("index.html", "csci391.html"))
+    page.wait_for_timeout(300)
+    assert len(asked) > n and page.inner_text(".lp-code") == "ES"
+    # back to English clears it
+    page.click(".lp-btn")
+    with page.expect_navigation():
+        page.click('.lp-menu [data-lang="en"]')
+    assert page.evaluate("localStorage.getItem('aideation-lang')") == "en"
+    assert "googtrans=/en/" not in page.evaluate("document.cookie")

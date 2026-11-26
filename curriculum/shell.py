@@ -71,6 +71,25 @@ h1,h2,h3{font-family:Poppins,Inter,'Segoe UI',system-ui,sans-serif;letter-spacin
 @media (max-width:760px){.afoot .in{grid-template-columns:1fr 1fr}}
 
 /* narrator picker: one speaking-head button, a small menu of personas */
+.lpick{position:relative;display:inline-flex}
+.lp-btn{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 10px;border-radius:999px;border:1px solid #d5deea;background:#fff;color:#1b2533;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.lp-btn:hover,.lp-btn[aria-expanded=true]{border-color:var(--a-blue);color:var(--a-blue)}
+.lp-btn svg{width:18px;height:18px}
+.lp-menu{position:absolute;right:0;top:44px;z-index:70;width:250px;max-height:min(70vh,480px);overflow:auto;background:#fff;color:#1b2533;border:1px solid #e1e7ef;border-radius:12px;box-shadow:0 16px 40px rgba(13,27,51,.22);padding:8px;display:grid;gap:2px;text-align:left}
+.lp-menu[hidden]{display:none}
+.lp-head{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#566173;padding:4px 10px 6px}
+.lp-list{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.lp-list button{border:0;border-radius:8px;background:none;color:#1b2533;font:inherit;font-size:14px;font-weight:600;padding:8px 10px;text-align:left;cursor:pointer}
+.lp-list button:hover{background:#eef4fb}
+.lp-list button[aria-pressed=true]{background:#e6effb;color:var(--a-blue)}
+.lp-note{font-size:11.5px;line-height:1.4;color:#566173;padding:8px 10px 4px;border-top:1px solid #eef2f7;margin-top:4px}
+@media (max-width:560px){.lp-btn .lp-code{display:none}.lp-btn{padding:0 9px}}
+@media (max-width:420px){.atop .bar-in{padding:0 16px;gap:10px}.anav [data-join=login]{display:none}}
+/* Google Translate brings its own bar, tooltips and highlights: keep the page looking like ours */
+.skiptranslate>iframe,.goog-te-banner-frame,#goog-gt-tt,.goog-te-balloon-frame,.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf{display:none!important}
+body{top:0!important}
+#gt-el{display:none}
+.goog-text-highlight{background:none!important;box-shadow:none!important}
 .vpick{position:relative;display:inline-flex;margin-left:auto}
 .vp-btn{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;padding:0;opacity:.85}
 .vp-btn:hover,.vp-btn[aria-expanded=true]{opacity:1;background:rgba(127,160,210,.18)}
@@ -159,6 +178,9 @@ ICON_GOOGLE = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4"
                '<path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.43-3.43A11.5 11.5 0 0 0 12 0 12 12 0 0 0 1.28 6.6l4 3.11C6.22 6.88 8.87 4.77 12 4.77Z"/></svg>')
 
 
+ICON_GLOBE = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">'
+              '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3Z"/></svg>')
+
 ICON_SPEAK = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 4.5a5.2 5.2 0 0 0-5.2 5.3c0 1.5.6 2.6 1.2 3.4.4.6.4 1.3.4 2v1.4c0 .8.7 1.5 1.5 1.5h1.4v2.4h5.2v-2.9h1.4c.8 0 1.5-.7 1.5-1.5v-2l1.3-.4-1.3-2.5A5.8 5.8 0 0 0 9.6 4.5Z" '
               'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M18.7 8a5.6 5.6 0 0 1 0 6M21 5.8a8.8 8.8 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>')
 
@@ -198,6 +220,17 @@ def voice_picker(buttons, up=False):
             f'<span class="vp-soon">Additional personas coming soon</span></span></span>')
 
 
+def lang_picker():
+    """Globe button + menu of languages. The page itself stays English; the script in SHELL_JS translates on request."""
+    items = "".join(f'<button type="button" data-lang="{c}" lang="{c}" aria-pressed="{"true" if c == "en" else "false"}" translate="no">{E(n)}</button>'
+                    for c, n in K.LANGUAGES)
+    return (f'<span class="lpick notranslate" translate="no"><button type="button" class="lp-btn" aria-haspopup="true" aria-expanded="false" '
+            f'aria-label="Language" title="Language">{ICON_GLOBE}<span class="lp-code">EN</span></button>'
+            f'<span class="lp-menu" hidden><span class="lp-head">Language</span><span class="lp-list" role="group" aria-label="Language">{items}</span>'
+            f'<span class="lp-note">Machine translation by Google Translate, loaded only when you pick a language. '
+            f'Lesson videos and captions stay in English.</span></span></span>')
+
+
 def topbar(home, here=""):
     """home: link to the catalog ('#' on the catalog itself). here: 'courses' | 'instructors' | course id."""
     srch = ('<label class="asearch">' + ICON_SEARCH +
@@ -206,13 +239,14 @@ def topbar(home, here=""):
     base = "" if home == "#" else "index.html"
     return f'''<header class="atop">
   <div class="bar-in">
-    <a class="alogo" href="{"#" if home == "#" else "index.html"}" aria-label="{K.BRAND["name"]} home"><img src="{K.BRAND["mark"]}" alt="" width="40" height="40"><span class="wm"><b><span class="c1">Aid</span><span class="c2">eation</span></b><small>{E(K.BRAND["parent"])}</small></span></a>
+    <a class="alogo" href="{"#" if home == "#" else "index.html"}" aria-label="{K.BRAND["name"]} home"><img src="{K.BRAND["mark"]}" alt="" width="40" height="40"><span class="wm"><b translate="no" class="notranslate"><span class="c1">Aid</span><span class="c2">eation</span></b><small>{E(K.BRAND["parent"])}</small></span></a>
     <a class="explore" href="{base}#courses">Explore</a>
     {srch}
     <nav class="anav" aria-label="Account">
       <a class="hide-sm" href="{base}#paths"{cur("paths")}>How it works</a>
       <a class="hide-sm" href="{base}#instructors"{cur("instructors")}>For instructors</a>
       <a class="hide-sm" href="{base}#partners"{cur("partners")}>Partners</a>
+      {lang_picker()}
       <button type="button" class="abtn" data-join="login">Log in</button>
       <button type="button" class="abtn warm" data-join="join">Join for free</button>
     </nav>
@@ -286,6 +320,79 @@ def join_dialog():
 
 
 SHELL_JS = r"""
+(function () {
+  // language menu: English is the page; another choice loads Google's translator (only then) and remembers it on every page
+  var KEY = 'aideation-lang', loaded = false;
+  function get() { try { return localStorage.getItem(KEY) || 'en'; } catch (e) { return 'en'; } }
+  function put(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+  function cookie(v) {
+    var gone = ';expires=Thu, 01 Jan 1970 00:00:00 GMT', host = location.hostname;
+    if (v === 'en') {
+      document.cookie = 'googtrans=;path=/' + gone;
+      if (host) document.cookie = 'googtrans=;path=/;domain=' + host + gone;
+    } else document.cookie = 'googtrans=/en/' + v + ';path=/';
+  }
+  function mark(v) {
+    Array.prototype.forEach.call(document.querySelectorAll('.lpick'), function (p) {
+      p.querySelector('.lp-code').textContent = v === 'en' ? 'EN' : v.split('-')[0].toUpperCase();
+      Array.prototype.forEach.call(p.querySelectorAll('[data-lang]'), function (b) {
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === v));
+      });
+    });
+  }
+  function engine(v) {
+    var combo = document.querySelector('.goog-te-combo');
+    if (combo) { combo.value = v; combo.dispatchEvent(new Event('change')); return; }
+    if (loaded) return;
+    loaded = true;
+    var el = document.getElementById('gt-el');
+    if (!el) { el = document.createElement('div'); el.id = 'gt-el'; document.body.appendChild(el); }
+    window.aideationTranslate = function () {
+      new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'gt-el');
+    };
+    var s = document.createElement('script');
+    s.src = 'https://translate.google.com/translate_a/element.js?cb=aideationTranslate';
+    s.async = true;
+    document.head.appendChild(s);
+  }
+  function choose(v) {
+    var was = get();
+    put(v); mark(v); cookie(v);
+    if (v === 'en') { if (was !== 'en' || loaded) location.reload(); return; }
+    engine(v);
+  }
+  function closeLang() {
+    Array.prototype.forEach.call(document.querySelectorAll('.lpick'), function (p) {
+      p.querySelector('.lp-menu').hidden = true; p.querySelector('.lp-btn').setAttribute('aria-expanded', 'false');
+    });
+  }
+  // code, commands and math read the same in every language
+  Array.prototype.forEach.call(document.querySelectorAll('pre, code, kbd, .katex, .notranslate-auto'), function (n) { n.classList.add('notranslate'); });
+  // the translator rewrites the tab title too; the brand name in it stays a name
+  var T0 = document.title, SEP = /( · | \| )/, P0 = T0.split(SEP), tEl = document.querySelector('title');
+  if (tEl && window.MutationObserver) new MutationObserver(function () {
+    var p = document.title.split(SEP), fix = false;
+    if (document.title === T0 || p.length !== P0.length) return;
+    P0.forEach(function (s, i) { if (s === 'Aideation' && p[i] !== s) { p[i] = s; fix = true; } });
+    if (fix) document.title = p.join('');
+  }).observe(tEl, { childList: true, characterData: true, subtree: true });
+  var start = get();
+  mark(start);
+  if (start !== 'en') { cookie(start); engine(start); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.lp-btn');
+    if (b) {
+      var m = b.parentNode.querySelector('.lp-menu'), open = m.hidden;
+      closeLang(); m.hidden = !open; b.setAttribute('aria-expanded', String(open));
+      return;
+    }
+    var l = e.target.closest('.lpick [data-lang]');
+    if (l) { closeLang(); choose(l.getAttribute('data-lang')); return; }
+    if (!e.target.closest('.lp-menu')) closeLang();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLang(); });
+})();
+
 (function () {
   // narrator picker: open/close its menu; a voice choice (handled by the page) closes it and updates the label
   function closeAll(except) {

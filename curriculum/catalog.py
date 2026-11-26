@@ -27,6 +27,12 @@ API_BASE = ""
 # "Book a conversation": where a partner's note goes. The form uses the first one that is set:
 #   API_BASE (POST {API_BASE}/interest), then booking_url (a scheduling page: Cal.com, Calendly, Microsoft Bookings...),
 #   then email (the visitor's mail app opens with the note drafted). With none set, the form says online booking opens soon.
+# The language menu: English is the source; every other choice is machine-translated in the visitor's browser
+# (Google Translate, loaded only after someone picks a language). Native names, so people can find their own.
+LANGUAGES = [("en", "English"), ("es", "Español"), ("fr", "Français"), ("de", "Deutsch"), ("pt", "Português"),
+             ("it", "Italiano"), ("zh-CN", "中文 (简体)"), ("ja", "日本語"), ("ko", "한국어"), ("vi", "Tiếng Việt"),
+             ("hi", "हिन्दी"), ("ar", "العربية"), ("ru", "Русский"), ("tl", "Tagalog")]
+
 CONTACT = {"booking_url": "", "email": ""}
 
 # Who Aideation works with, colour-coded the same way everywhere (the company track uses these colours too).
