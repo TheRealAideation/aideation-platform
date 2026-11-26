@@ -11,7 +11,7 @@ import shell as SH
 E = lambda s: html.escape(str(s), quote=True)  # noqa: E731
 
 # Old links pointed into the course page at the site root (index.html#m03). They now live on the course page.
-LEGACY = r"^#(intro|start|about|modules|projects|textbook|author|adopt|faq|m\d\d.*|lab\d.*|encore.*|ensemble.*|overview.*)$"
+LEGACY = r"^#(intro|start|modules|projects|textbook|author|adopt|faq|m\d\d.*|lab\d.*|encore.*|ensemble.*|overview.*)$"
 
 CSS = r"""
 *,*::before,*::after{box-sizing:border-box}
@@ -362,7 +362,7 @@ def page():
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{K.BRAND["name"]} · Courses built around great books</title>
-<meta name="description" content="{E(K.BRAND["tagline"])} Free courses from {K.BRAND["name"]}, {E(K.BRAND["parent"].lower())}.">
+<meta name="description" content="{E(K.BRAND["tagline"])} Free courses from {K.BRAND["name"]}, {E(K.BRAND["parent"].replace("A ", "a ", 1))}.">
 {SH.HEAD}
 <style>{SH.SHELL_CSS}{CSS}</style>
 </head>

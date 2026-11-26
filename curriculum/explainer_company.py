@@ -18,10 +18,10 @@ W = 5
 
 TRACK = {
     "id": "aideation", "track": "About", "name": "What Aideation Does", "kind": "company",
-    "module": "Aideation · A Boyer company", "chapters": "",
+    "module": "Aideation · A Boyer, LLC company", "chapters": "",
     "scenes": [
         {"type": "title", "lines": [
-            "This is Aideation, a Boyer company.",
+            "This is Aideation, a Boyer, LLC company.",
             "In the next few minutes: what we do, who it's for, and why it matters.",
             "Watch the colors. Blue is universities, orange is authors, teal is professors, and pink is industry.",
         ]},
@@ -78,7 +78,7 @@ def _register_pronunciations():
     for fix in reversed(SAY):
         if fix not in BV.SAY_FIXES:
             BV.SAY_FIXES.insert(0, fix)
-SAY = [(r"\bAideation\b", "Aid-ee-ation"), (r"\bCSCI\b", "C-S-C-I")]
+SAY = [(r"\bAideation\b", "Aid-ee-ation"), (r"\bCSCI\b", "C-S-C-I"), (r"\bLLC\b", "L-L-C")]
 
 
 # ───────────────────────── drawings: each fits a ~240px box centred on (cx, cy) at s=1, in one context colour ─────────────────────────
@@ -211,7 +211,7 @@ def title_station(b, x, y, f):
     b.add(f'<circle cx="{x-470}" cy="{y-70}" r="250" fill="{TINT[NAVY]}" stroke="none"/>', "fade", f, -0.7, 0.8)
     b.add(mark(x - 470, y - 70, 470), "fade", f, -0.4, 1.0)
     b.add(wordmark(x + 220, y - 60, 190), "write", f, 0.0, 1.3)
-    b.write(x + 220, y + 40, "A BOYER COMPANY", f, 0.9, 50, MUTED)
+    b.write(x + 220, y + 40, "A BOYER, LLC COMPANY", f, 0.9, 50, MUTED)
     b.write(x + 220, y + 150, "what we do · who it's for · why it matters", f + 1, 0.3, 46, INK)
     chips = [(NAVY, "Universities", 1.2), (ORANGE, "Authors", 2.4), (TEAL, "Professors", 3.6), (PINK, "Industry", 5.0)]
     for k, (c, label, off) in enumerate(chips):

@@ -1,6 +1,6 @@
 # Aideation platform
 
-**Aideation — a Boyer company.** The course catalog, the course sites, and (soon) sign-up for every Aideation course.
+**Aideation — a Boyer, LLC company.** The course catalog, the course sites, and (soon) sign-up for every Aideation course.
 
 Live site: https://therealaideation.github.io/aideation-platform/
 

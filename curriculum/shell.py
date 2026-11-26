@@ -3,6 +3,7 @@
 Pages include SHELL_CSS in their <style>, topbar() and footer() in their body, join_dialog() once, and SHELL_JS once.
 """
 import html
+import re
 
 import catalog as K
 
@@ -84,6 +85,14 @@ h1,h2,h3{font-family:Poppins,Inter,'Segoe UI',system-ui,sans-serif;letter-spacin
 .vpick .voices button[aria-pressed=true]::before{border-color:#1d4f9c;background:radial-gradient(circle,#1d4f9c 45%,transparent 50%)}
 .vpick .voices button:hover{background:#eef4fb}
 .vpick .voices button[hidden]{display:none}
+.vp-av{width:32px;height:32px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px #fff,0 0 0 3px #e1e7ef}
+.vpick .voices button[aria-pressed=true] .vp-av{box-shadow:0 0 0 2px #fff,0 0 0 4px #1d4f9c}
+.vp-locked{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;color:#566173;font-size:14px;cursor:default}
+.vp-locked .vp-av{filter:grayscale(.35);opacity:.8}
+.vp-locked b{display:block;color:#1b2533;font-weight:600}
+.vp-locked small{display:block;font-size:12px;color:#8592a5}
+.vp-locked > span{flex:1}
+.vp-locked svg.lock{color:#8592a5;margin:0}
 .vp-soon{margin-top:4px;padding:9px 10px;border-top:1px dashed #e1e7ef;color:#8592a5;font-size:13px;font-style:italic;cursor:default}
 
 /* join / log in */
@@ -154,13 +163,23 @@ ICON_SPEAK = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 4.5a5.2
               'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M18.7 8a5.6 5.6 0 0 1 0 6M21 5.8a8.8 8.8 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>')
 
 
+def _with_avatar(m):
+    p = K.PERSONAS.get(m.group(2))
+    return m.group(1) + (f'<img class="vp-av" src="{p["avatar"]}" alt="" width="32" height="32">' if p else "")
+
+
 def voice_picker(buttons, up=False):
-    """One speaking-head button that opens the narrator menu: the voices, then a note that more personas are coming.
-    The voice buttons keep class/data-voice/aria-pressed, so every page's existing voice logic still drives them."""
+    """One speaking-head button that opens the narrator menu: each voice with its portrait, any locked personas, then a note
+    that more are coming. The voice buttons keep class/data-voice/aria-pressed, so every page's voice logic still drives them."""
+    buttons = re.sub(r'(<button\b[^>]*\bdata-voice="([\w-]+)"[^>]*>)', _with_avatar, buttons)
+    locked = "".join(
+        f'<span class="vp-locked" title="{E(p["name"])}: coming soon"><img class="vp-av" src="{p["avatar"]}" alt="" width="32" height="32">'
+        f'<span><b>{E(p["name"])}</b><small>{E(p["price"])} · coming soon</small></span>{ICON_LOCK}</span>'
+        for p in K.PERSONAS.values() if p.get("locked"))
     return (f'<span class="vpick{" up" if up else ""}"><button type="button" class="vp-btn" aria-haspopup="true" aria-expanded="false" '
             f'aria-label="Narrator voice" title="Narrator voice">{ICON_SPEAK}</button>'
             f'<span class="vp-menu" hidden><span class="vp-head">Narrator</span>'
-            f'<span class="voices" role="group" aria-label="Narrator voice">{buttons}</span>'
+            f'<span class="voices" role="group" aria-label="Narrator voice">{buttons}</span>{locked}'
             f'<span class="vp-soon">More personas coming soon</span></span></span>')
 
 

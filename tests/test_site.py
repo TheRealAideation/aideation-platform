@@ -295,3 +295,17 @@ def test_company_track_names_no_prices():
 def test_company_video_is_on_the_home_page_when_rendered(catalog_html):
     if os.path.exists(os.path.join(ROOT, "curriculum", "video", "aideation.mp4")):
         assert 'data-dialog-open="about"' in catalog_html and 'id="about"' in catalog_html
+
+
+def test_every_narrator_has_a_portrait_and_locked_personas_cannot_be_chosen(course_html, catalog_html, tracked):
+    import catalog as K
+    for html in (course_html, catalog_html):
+        for menu in re.findall(r'<span class="vp-menu".*?</span></span></span>', html, re.S):
+            for vid in re.findall(r'data-voice="([\w-]+)"', menu):
+                assert K.PERSONAS[vid]["avatar"] in menu, vid
+            for p in K.PERSONAS.values():
+                if p.get("locked"):
+                    assert f'title="{p["name"]}: coming soon"' in menu
+    for p in K.PERSONAS.values():
+        assert p["avatar"] in tracked, p["avatar"]
+    assert not any(f'data-voice="{k}"' in course_html for k, p in K.PERSONAS.items() if p.get("locked"))

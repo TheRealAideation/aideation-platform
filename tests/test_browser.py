@@ -300,3 +300,11 @@ def test_home_player_opens_the_company_video(open_page):
     assert about.is_visible() and about.locator("video").count() == 1
     about.locator("[data-talk]").click()
     assert page.locator("#talk").is_visible() and not about.is_visible()
+
+
+def test_about_link_opens_the_company_video_not_the_old_course_section(open_page):
+    page = open_page("index.html#about")
+    page.wait_for_timeout(300)
+    assert page.url.endswith("index.html#about")
+    if page.locator("#about").count():
+        assert page.locator("#about").is_visible()

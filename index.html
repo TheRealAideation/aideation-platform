@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Aideation · Courses built around great books</title>
-<meta name="description" content="Courses built around great books, piloted in real classrooms. Free courses from Aideation, a boyer company.">
+<meta name="description" content="Courses built around great books, piloted in real classrooms. Free courses from Aideation, a Boyer, LLC company.">
 <link rel="icon" type="image/png" href="brand/favicon.png"><meta name="aideation-api" content=""><meta name="aideation-booking" content=""><meta name="aideation-contact" content=""><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
 <style>
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -76,6 +76,14 @@ h1,h2,h3{font-family:Poppins,Inter,'Segoe UI',system-ui,sans-serif;letter-spacin
 .vpick .voices button[aria-pressed=true]::before{border-color:#1d4f9c;background:radial-gradient(circle,#1d4f9c 45%,transparent 50%)}
 .vpick .voices button:hover{background:#eef4fb}
 .vpick .voices button[hidden]{display:none}
+.vp-av{width:32px;height:32px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2px #fff,0 0 0 3px #e1e7ef}
+.vpick .voices button[aria-pressed=true] .vp-av{box-shadow:0 0 0 2px #fff,0 0 0 4px #1d4f9c}
+.vp-locked{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;color:#566173;font-size:14px;cursor:default}
+.vp-locked .vp-av{filter:grayscale(.35);opacity:.8}
+.vp-locked b{display:block;color:#1b2533;font-weight:600}
+.vp-locked small{display:block;font-size:12px;color:#8592a5}
+.vp-locked > span{flex:1}
+.vp-locked svg.lock{color:#8592a5;margin:0}
 .vp-soon{margin-top:4px;padding:9px 10px;border-top:1px dashed #e1e7ef;color:#8592a5;font-size:13px;font-style:italic;cursor:default}
 
 /* join / log in */
@@ -288,7 +296,7 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
 <body>
 <header class="atop">
   <div class="bar-in">
-    <a class="alogo" href="#" aria-label="Aideation home"><img src="brand/aideation-mark.png" alt="" width="40" height="40"><span class="wm"><b><span class="c1">Aid</span><span class="c2">eation</span></b><small>A Boyer company</small></span></a>
+    <a class="alogo" href="#" aria-label="Aideation home"><img src="brand/aideation-mark.png" alt="" width="40" height="40"><span class="wm"><b><span class="c1">Aid</span><span class="c2">eation</span></b><small>A Boyer, LLC company</small></span></a>
     <a class="explore" href="#courses">Explore</a>
     <label class="asearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="asearch" placeholder="What do you want to learn?" aria-label="Search courses"></label>
     <nav class="anav" aria-label="Account">
@@ -396,12 +404,12 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
 </main>
 <footer class="afoot">
   <div class="in">
-    <div class="who"><img src="brand/aideation-mark.png" alt=""><div><b style="color:#fff;font-size:16px">Aideation</b><br>A Boyer company<br><span style="color:#93a3bb">Courses built around great books, piloted in real classrooms.</span></div></div>
+    <div class="who"><img src="brand/aideation-mark.png" alt=""><div><b style="color:#fff;font-size:16px">Aideation</b><br>A Boyer, LLC company<br><span style="color:#93a3bb">Courses built around great books, piloted in real classrooms.</span></div></div>
     <div><h4>Courses</h4><a href="csci391.html">CSCI 391 · Agentic Artificial Intelligence</a></div>
     <div><h4>Learn</h4><a href="index.html#paths">How it works</a><a href="index.html#courses">Explore courses</a><button type="button" class="linklike" data-join="join" style="all:unset;cursor:pointer;display:block;margin:6px 0">Join for free</button></div>
     <div><h4>Teach</h4><a href="index.html#instructors">For instructors</a><a href="index.html#partners">Partner with us</a><button type="button" data-talk style="all:unset;cursor:pointer;display:block;margin:6px 0">Book a conversation</button><a class="locked" href="instructor-guide.html" title="Locked: for approved instructors"><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg>Instructor&#x27;s guide<span class="sr"> (locked)</span></a><a href="https://github.com/addiboyer24/CSCI391_ST_AgenticAI_Autumn2026" target="_blank" rel="noopener">Course repository</a></div>
   </div>
-  <div class="fine">© Boyer, LLC. Aideation is a Boyer company. Course content is free and open. Logos and course names belong to their owners; no university endorsement is implied.</div>
+  <div class="fine">© Boyer, LLC. Aideation is a Boyer, LLC company. Course content is free and open. Logos and course names belong to their owners; no university endorsement is implied.</div>
 </footer>
 <dialog class="cmodal course" style="--ca:#1d4f9c;--cb:#ff8a1f;--ci:#143a75" id="course-csci391" aria-labelledby="cm-csci391-t">
   <div class="cm-top"><div><small>Aideation · Piloted at the University of Montana</small><h2 id="cm-csci391-t">CSCI 391 · Agentic Artificial Intelligence</h2></div>
@@ -412,7 +420,7 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
         <source src="curriculum/video/overview.mp4" type="video/mp4">
         <track kind="captions" src="curriculum/video/overview.vtt" srclang="en" label="English" default>
       </video>
-      <figcaption><span class="trk">Course overview · Track 00</span><b>The Whole Tour</b><span class="vpick up"><button type="button" class="vp-btn" aria-haspopup="true" aria-expanded="false" aria-label="Narrator voice" title="Narrator voice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 4.5a5.2 5.2 0 0 0-5.2 5.3c0 1.5.6 2.6 1.2 3.4.4.6.4 1.3.4 2v1.4c0 .8.7 1.5 1.5 1.5h1.4v2.4h5.2v-2.9h1.4c.8 0 1.5-.7 1.5-1.5v-2l1.3-.4-1.3-2.5A5.8 5.8 0 0 0 9.6 4.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M18.7 8a5.6 5.6 0 0 1 0 6M21 5.8a8.8 8.8 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><span class="vp-menu" hidden><span class="vp-head">Narrator</span><span class="voices" role="group" aria-label="Narrator voice"><button type="button" data-voice="david" data-stem="curriculum/video/overview" aria-pressed="true">David</button><button type="button" data-voice="zira" data-stem="curriculum/video/overview-zira" aria-pressed="false">Zira</button></span><span class="vp-soon">More personas coming soon</span></span></span><span class="note">Synthetic narrator · captions on by default</span></figcaption>
+      <figcaption><span class="trk">Course overview · Track 00</span><b>The Whole Tour</b><span class="vpick up"><button type="button" class="vp-btn" aria-haspopup="true" aria-expanded="false" aria-label="Narrator voice" title="Narrator voice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 4.5a5.2 5.2 0 0 0-5.2 5.3c0 1.5.6 2.6 1.2 3.4.4.6.4 1.3.4 2v1.4c0 .8.7 1.5 1.5 1.5h1.4v2.4h5.2v-2.9h1.4c.8 0 1.5-.7 1.5-1.5v-2l1.3-.4-1.3-2.5A5.8 5.8 0 0 0 9.6 4.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M18.7 8a5.6 5.6 0 0 1 0 6M21 5.8a8.8 8.8 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><span class="vp-menu" hidden><span class="vp-head">Narrator</span><span class="voices" role="group" aria-label="Narrator voice"><button type="button" data-voice="david" data-stem="curriculum/video/overview" aria-pressed="true"><img class="vp-av" src="brand/personas/david.webp" alt="" width="32" height="32">David</button><button type="button" data-voice="zira" data-stem="curriculum/video/overview-zira" aria-pressed="false"><img class="vp-av" src="brand/personas/zira.webp" alt="" width="32" height="32">Zira</button></span><span class="vp-locked" title="Founder: coming soon"><img class="vp-av" src="brand/personas/founder.webp" alt="" width="32" height="32"><span><b>Founder</b><small>$1.99 · coming soon</small></span><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg></span><span class="vp-soon">More personas coming soon</span></span></span><span class="note">Synthetic narrator · captions on by default</span></figcaption>
     </figure><p style="margin:14px 0 0;color:#3b4658">Design, build, and operate AI agents that reason, plan, use tools, remember, and know when to stop.</p></div>
     <div>
       <ul class="facts">
@@ -436,7 +444,7 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
   </div>
 </dialog>
 <dialog class="cmodal" id="about" aria-labelledby="about-t">
-  <div class="cm-top"><div><small>Aideation · A Boyer company</small><h2 id="about-t">What Aideation Does</h2></div>
+  <div class="cm-top"><div><small>Aideation · A Boyer, LLC company</small><h2 id="about-t">What Aideation Does</h2></div>
     <button type="button" class="cm-x" data-cm-close aria-label="Close">×</button></div>
   <div class="cm-body">
     <div><figure class="player" id="about-video">
@@ -444,7 +452,7 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
         <source src="curriculum/video/aideation.mp4" type="video/mp4">
         <track kind="captions" src="curriculum/video/aideation.vtt" srclang="en" label="English" default>
       </video>
-      <figcaption><span class="trk">Aideation · About</span><b>What Aideation Does</b><span class="vpick up"><button type="button" class="vp-btn" aria-haspopup="true" aria-expanded="false" aria-label="Narrator voice" title="Narrator voice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 4.5a5.2 5.2 0 0 0-5.2 5.3c0 1.5.6 2.6 1.2 3.4.4.6.4 1.3.4 2v1.4c0 .8.7 1.5 1.5 1.5h1.4v2.4h5.2v-2.9h1.4c.8 0 1.5-.7 1.5-1.5v-2l1.3-.4-1.3-2.5A5.8 5.8 0 0 0 9.6 4.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M18.7 8a5.6 5.6 0 0 1 0 6M21 5.8a8.8 8.8 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><span class="vp-menu" hidden><span class="vp-head">Narrator</span><span class="voices" role="group" aria-label="Narrator voice"><button type="button" data-voice="david" data-stem="curriculum/video/aideation" aria-pressed="true">David</button><button type="button" data-voice="zira" data-stem="curriculum/video/aideation-zira" aria-pressed="false">Zira</button></span><span class="vp-soon">More personas coming soon</span></span></span><span class="note">Synthetic narrator · captions on by default</span></figcaption>
+      <figcaption><span class="trk">Aideation · About</span><b>What Aideation Does</b><span class="vpick up"><button type="button" class="vp-btn" aria-haspopup="true" aria-expanded="false" aria-label="Narrator voice" title="Narrator voice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 4.5a5.2 5.2 0 0 0-5.2 5.3c0 1.5.6 2.6 1.2 3.4.4.6.4 1.3.4 2v1.4c0 .8.7 1.5 1.5 1.5h1.4v2.4h5.2v-2.9h1.4c.8 0 1.5-.7 1.5-1.5v-2l1.3-.4-1.3-2.5A5.8 5.8 0 0 0 9.6 4.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M18.7 8a5.6 5.6 0 0 1 0 6M21 5.8a8.8 8.8 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><span class="vp-menu" hidden><span class="vp-head">Narrator</span><span class="voices" role="group" aria-label="Narrator voice"><button type="button" data-voice="david" data-stem="curriculum/video/aideation" aria-pressed="true"><img class="vp-av" src="brand/personas/david.webp" alt="" width="32" height="32">David</button><button type="button" data-voice="zira" data-stem="curriculum/video/aideation-zira" aria-pressed="false"><img class="vp-av" src="brand/personas/zira.webp" alt="" width="32" height="32">Zira</button></span><span class="vp-locked" title="Founder: coming soon"><img class="vp-av" src="brand/personas/founder.webp" alt="" width="32" height="32"><span><b>Founder</b><small>$1.99 · coming soon</small></span><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg></span><span class="vp-soon">More personas coming soon</span></span></span><span class="note">Synthetic narrator · captions on by default</span></figcaption>
     </figure></div>
     <div>
       <p style="margin:0 0 12px;color:#3b4658">We pilot courses at universities, each built around a book; credit the authors whose work deserves a course;
@@ -497,7 +505,7 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
 <script>
 (function () {
   // old course links (index.html#m03) now live on the course page
-  if (new RegExp('^#(intro|start|about|modules|projects|textbook|author|adopt|faq|m\\d\\d.*|lab\\d.*|encore.*|ensemble.*|overview.*)$').test(location.hash)) { location.replace('csci391.html' + location.hash); return; }
+  if (new RegExp('^#(intro|start|modules|projects|textbook|author|adopt|faq|m\\d\\d.*|lab\\d.*|encore.*|ensemble.*|overview.*)$').test(location.hash)) { location.replace('csci391.html' + location.hash); return; }
   function openCourse(id) {
     var d = document.getElementById('course-' + id);
     if (d && !d.open) d.showModal();

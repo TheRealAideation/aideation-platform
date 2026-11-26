@@ -5,7 +5,7 @@ One course today. A new course is one more entry here (and, later, its own repos
 
 BRAND = {
     "name": "Aideation",
-    "parent": "A Boyer company",
+    "parent": "A Boyer, LLC company",
     "legal": "Boyer, LLC",
     "placeholder": "brand/course-placeholder.webp",  # one shared artwork for every course until each has its own
     "tagline": "Courses built around great books, piloted in real classrooms.",
@@ -39,6 +39,14 @@ AUDIENCES = [
      "pitch": "Help shape what graduates learn, and meet them while they're learning it.",
      "ask": "An industry partnership"},
 ]
+
+# Narrator personas: a portrait for each voice in the narrator menu. A locked persona shows with its price
+# and "coming soon" until its voice is rendered and payments run through the accounts API.
+PERSONAS = {
+    "david": {"name": "David", "avatar": "brand/personas/david.webp"},
+    "zira": {"name": "Zira", "avatar": "brand/personas/zira.webp"},
+    "founder": {"name": "Founder", "avatar": "brand/personas/founder.webp", "locked": True, "price": "$1.99"},
+}
 
 # Who you are decides what you can see. Instructors are approved by hand and must use a second factor.
 ROLES = [
