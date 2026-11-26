@@ -431,9 +431,9 @@ def page():
       <h1>Great books, turned into <span class="g">courses</span> anyone can take.</h1>
       <p>{K.BRAND["name"]} builds each course around a book whose ideas deserve a classroom, pilots it at a university, and shares it with professors and learners everywhere.</p>
       <div class="ctas"><button type="button" class="abtn warm lg" data-join="join">Join for free</button><a class="abtn lg" href="#courses">Explore courses</a></div>
-      <div class="stats"><div><b>{len(K.COURSES)}</b><span>course{"s" if len(K.COURSES) != 1 else ""}, more coming</span></div>
-        <div><b>{len({c["pilot_at"] for c in K.COURSES})}</b><span>universit{"ies" if len({c["pilot_at"] for c in K.COURSES}) != 1 else "y"} piloting</span></div>
-        <div><b>{len({c["book"] for c in K.COURSES})}</b><span>book{"s" if len({c["book"] for c in K.COURSES}) != 1 else ""} at the core</span></div><div><b>$0</b><span>to learn</span></div></div>
+      <div class="stats"><div><b>{len(K.COURSES)}</b><span>courses, more coming</span></div>
+        <div><b>{len({c["pilot_at"] for c in K.COURSES})}</b><span>universities piloting</span></div>
+        <div><b>{len({c["book"] for c in K.COURSES})}</b><span>books at the core</span></div><div><b>$0</b><span>to learn</span></div></div>
     </div>
     <div class="art"><div class="halo"><img class="logo" src="{K.BRAND["mark_lg"]}" alt="{K.BRAND["name"]}: half brain, half light bulb"></div>{peek}</div>
   </div>
