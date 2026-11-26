@@ -374,6 +374,7 @@ dialog img{width:100%;height:auto}
   footer .wrap{grid-template-columns:1fr}
 }
 @media print{.top,.contents,.cta,.hero,.progress,.go{display:none}.page{display:block}.module{break-inside:auto}.row{break-inside:avoid}}
+/*PLAYLIST:css*/
 /*SHELL:css*/
 </style>
 </head>
@@ -393,13 +394,7 @@ dialog img{width:100%;height:auto}
 <div class="hero">
   <div class="wrap"><div class="crumbs"><a href="index.html">Courses</a> › <a href="index.html#courses">Computer Science</a> › <a href="index.html#courses">Artificial Intelligence</a> › Agentic AI</div></div>
   <div class="wrap">
-    <div class="stage">
-      <div class="titlecard"><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <small>$code · Live in $n_tracks tracks</small><h1>$title</h1><p>$subtitle</p>
-        <a class="btn" href="$start_href">Start here: Track 00 →</a></div>
-      $stage
-    </div>
-    $setlist
+    $hero
   </div>
 </div>
 
@@ -574,6 +569,7 @@ $contents
     </div>
   </div>
 </div>
+<!--PLAYLIST:dock-->
 <!--SHELL:footer-->
 <!--SHELL:join-->
 
@@ -780,6 +776,7 @@ $contents
   }
 })();
 </script>
+<script>/*PLAYLIST:js*/</script>
 <script>/*SHELL:js*/</script>
 </body>
 </html>

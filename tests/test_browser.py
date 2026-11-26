@@ -56,27 +56,6 @@ def test_home_loads_without_script_errors(open_page):
     assert not real, f"errors on load: {real}"
 
 
-def test_setlist_stage_shows_the_clicked_track(open_page):
-    page = open_page()
-    songs = page.locator("#setlist .song")
-    assert songs.count() >= 21
-    target = songs.nth(5)
-    name = target.get_attribute("data-name")
-    target.click()
-    assert name in page.locator("#np").inner_text()
-    assert page.locator("#screen img.on").get_attribute("data-i") == target.get_attribute("data-i")
-    assert page.locator("#np-go").get_attribute("href") == target.get_attribute("href")
-
-
-def test_watch_track_opens_its_video(open_page):
-    page = open_page()
-    page.locator("#setlist .song").first.click()
-    href = page.locator("#np-go").get_attribute("href")
-    page.locator("#np-go").click()
-    page.wait_for_timeout(300)
-    assert page.evaluate("h => document.querySelector(h).closest('details').open", href), "the track's video row should open"
-
-
 def test_practice_quiz_scores_and_remembers(open_page):
     page = open_page()
     sec = page.locator("section.check").first
@@ -98,7 +77,10 @@ def test_voice_picker_swaps_and_remembers(open_page):
     page = open_page()
     fig = page.locator("figure.player").first
     fig.evaluate("f => f.closest('details') && (f.closest('details').open = true)")
+    fig.locator(".vp-btn").click()
+    assert fig.locator(".vp-soon").is_visible(), "the narrator menu promises more personas"
     fig.locator('.voices button[data-voice="zira"]').click()
+    assert not fig.locator(".vp-menu").is_visible(), "choosing a voice closes the menu"
     assert fig.locator("source").get_attribute("src").endswith("-zira.mp4")
     page.reload()
     assert page.locator("figure.player").nth(3).locator('button[data-voice="zira"]').get_attribute("aria-pressed") == "true"
@@ -217,3 +199,70 @@ def test_progress_bar_stays_in_the_modules_section(open_page):
     box = page.locator("#progress .bar").bounding_box()
     prog = page.locator("#progress").bounding_box()
     assert prog["y"] <= box["y"] <= prog["y"] + prog["height"], "the progress bar escaped its row"
+
+
+# ───────────── the playlist ─────────────
+def test_playlist_plays_a_track_in_the_dock(open_page):
+    page = open_page()
+    row = page.locator(".pl-row").nth(1)
+    row.hover()
+    row.locator(".pl-num").click()
+    dock = page.locator("#dock")
+    assert dock.is_visible()
+    assert page.locator("#dk-title").inner_text() == row.get_attribute("data-title")
+    assert page.evaluate("document.querySelector('#dock video').currentSrc").endswith(row.get_attribute("data-vid") + ".mp4")
+    assert "on" in row.get_attribute("class")
+    page.locator('[data-dk="next"]').click()
+    assert page.locator("#dk-title").inner_text() == page.locator(".pl-row").nth(2).get_attribute("data-title")
+
+
+def test_play_starts_at_the_top_and_shuffle_toggles(open_page):
+    page = open_page()
+    page.locator('[data-pl="play"]').click()
+    assert page.locator("#dk-title").inner_text() == page.locator(".pl-row").first.get_attribute("data-title")
+    page.locator('[data-pl="shuffle"]').click()
+    assert page.locator('[data-pl="shuffle"]').get_attribute("aria-pressed") == "true"
+
+
+def test_likes_and_favorites_persist_and_filter(open_page):
+    page = open_page()
+    row = page.locator(".pl-row").nth(4)
+    row.hover()
+    row.locator(".like").click()
+    row.hover()
+    row.locator(".fav").click()
+    page.reload()
+    row = page.locator(".pl-row").nth(4)
+    assert row.locator(".like").get_attribute("aria-pressed") == "true"
+    assert row.locator(".fav").get_attribute("aria-pressed") == "true"
+    page.locator('[data-show="fav"]').click()
+    assert page.locator(".pl-row:visible").count() == 1
+    page.locator('[data-show="like"]').click()
+    assert page.locator(".pl-row:visible").count() == 1
+    page.locator('[data-show="all"]').click()
+    assert page.locator(".pl-row:visible").count() == page.locator(".pl-row").count()
+
+
+def test_track_menu_offers_its_map(open_page, server):
+    page = open_page()
+    row = page.locator(".pl-row").nth(3)
+    row.hover()
+    row.locator(".pl-more > button").click()
+    menu = row.locator(".pl-menu")
+    assert menu.is_visible()
+    href = menu.locator("a[download]").get_attribute("href")
+    assert page.request.get(f"{server}/{href}").status == 200
+    page.keyboard.press("Escape")
+    assert not menu.is_visible()
+
+
+def test_dock_switches_voice_and_expands(open_page):
+    page = open_page()
+    page.locator('[data-pl="play"]').click()
+    page.locator(".dk-voices .vp-btn").click()
+    page.locator('.dk-voices [data-voice="zira"]').click()
+    page.wait_for_function("document.querySelector('#dock video').currentSrc.endsWith('-zira.mp4')")
+    page.locator('[data-dk="expand"]').click()
+    assert "big" in page.locator("#dock").get_attribute("class")
+    page.locator('[data-dk="close"]').click()
+    assert not page.locator("#dock").is_visible()

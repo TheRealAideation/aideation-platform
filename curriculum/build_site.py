@@ -229,6 +229,24 @@ def stage_html(guide):
     return screen, f'<nav class="setlist" id="setlist" aria-label="Setlist: every track in the course">{"".join(sets)}</nav>'
 
 
+def hero_html(guide):
+    """The site opens on the course as a playlist; the guide keeps the title card and the setlist stage of scripts."""
+    if not guide:
+        return playlist_parts()[0]
+    screen, sets = stage_html(guide)
+    return (f'<div class="stage"><div class="titlecard"><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'
+            f'<small>{E(D.COURSE["code"])} · Live in {len(setlist(guide))} tracks</small><h1>{E(D.COURSE["title"])}</h1><p>{E(D.COURSE["subtitle"])}</p>'
+            f'<a class="btn" href="#overview-script">Start here: Track 00 →</a></div>{screen}</div>{sets}')
+
+
+def playlist_parts():
+    import playlist as PL
+    acts = {a.get("href"): m["id"] for m in D.MODULES for a in m["activities"] if a.get("href")}
+    module_of = lambda lec: lec["id"] if lec["id"] in {m["id"] for m in D.MODULES} else acts.get(lec.get("for"))  # noqa: E731
+    cover = [COVER["ensemble"]]
+    return PL.html_block(setlist(False), SETS, D.COURSE, HERE, getattr(VS, "VOICES", []), VS.media_stem, cover, module_of, dict(SETS).get)
+
+
 def contents_html():
     """Sticky table of contents. Modules is a collapsible group; each part inside it collapses too."""
     out = ['<nav class="contents" aria-label="Contents"><h2>Contents</h2>', '<a href="#intro">Introduction</a>', '<a href="#start">Start here</a>',
@@ -362,7 +380,8 @@ def player_for(lec, series, pid=None):
         btns = "".join(
             f'<button type="button" data-voice="{x["id"]}" data-stem="curriculum/video/{VS.media_stem(vid, x)}" aria-pressed="{"true" if i == 0 else "false"}">{E(x["name"])}</button>'
             for i, x in enumerate(voices))
-        picker = f'<span class="voices" role="group" aria-label="Narrator voice"><span>Voice</span>{btns}</span>'
+        import shell as SH
+        picker = SH.voice_picker(btns, up=True)
     return f'''<figure class="player" id="{pid or vid}-video">
       <video controls preload="none" poster="{v}.jpg" playsinline>
         <source src="{v}.mp4" type="video/mp4">
@@ -552,7 +571,7 @@ def page(guide=False):
         n_vid=len(setlist(False)), course_id=CATALOG_ID, start_here=start_here(guide),
         start_href="#overview-script" if guide else "#overview-video", start_verb="Read the overview script" if guide else "Watch the overview", n_check=sum(1 for m in D.MODULES if m["id"] in CHECKS), n_mod=len(D.MODULES), n_labs=n_labs, n_quiz=n_quiz, n_ch=len(D.CHAPTERS),
         outcomes=outcomes, skills=skills, modules="\n".join(mods), chapters="".join(chap_rows),
-        grading=grading, tech=tech, faq=faq, stage=stage_html(guide)[0], setlist=stage_html(guide)[1], n_tracks=len(setlist(guide)), contents=contents_html(),
+        grading=grading, tech=tech, faq=faq, hero=hero_html(guide), n_tracks=len(setlist(guide)), contents=contents_html(),
         encore_video=track_block(track_video("encore"), "Project walkthrough", guide, "encore-proj") if track_video("encore") else "",
         ensemble_video=track_block(track_video("ensemble"), "Project walkthrough", guide, "ensemble-proj") if track_video("ensemble") else "",
         kind="Instructor's guide" if guide else "Agentic AI Curriculum",
@@ -563,15 +582,20 @@ def page(guide=False):
     )
     for k, v in {"$ICON_PERSON": icon("person"), "$ICON_BOOK": icon("book"), "$ICON_CHEV": icon("chev", "chev")}.items():
         out = out.replace(k, v)
-    return shell(out, CATALOG_ID)
+    return shell(out, CATALOG_ID, guide)
 
 
 CATALOG_ID = "csci391"
 
 
-def shell(out, here):
+def shell(out, here, guide=False):
     """Wrap a page in the Aideation shell (top bar, footer, join dialog). Inserted after templating: the shell's JS uses '$'."""
     import shell as SH
+    import playlist as PL
+    dock = "" if guide else playlist_parts()[1]
+    for k, v in {"/*PLAYLIST:css*/": "" if guide else PL.CSS, "<!--PLAYLIST:dock-->": dock, "/*PLAYLIST:js*/": "" if guide else PL.JS}.items():
+        assert out.count(k) == 1, k
+        out = out.replace(k, v)
     for k, v in {"<!--SHELL:head-->": SH.HEAD, "/*SHELL:css*/": SH.SHELL_CSS, "<!--SHELL:topbar-->": SH.topbar("index.html", here),
                  "<!--SHELL:footer-->": SH.footer(), "<!--SHELL:join-->": SH.join_dialog(), "/*SHELL:js*/": SH.SHELL_JS}.items():
         assert out.count(k) == 1, k

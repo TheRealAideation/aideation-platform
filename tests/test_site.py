@@ -79,11 +79,18 @@ def test_external_links_open_safely(page):
             assert "noopener" in (a.get("rel") or ""), f"target=_blank without rel=noopener: {a.get('href')}"
 
 
-def test_every_track_is_on_the_setlist(course_html):
+def test_every_track_is_in_the_playlist(course_html):
+    """The course opens as a playlist: every track once, in course order, each with its media and its map."""
     import video_scripts as VS
-    songs = re.findall(r'class="song[^"]*" href="#([\w-]+)-video"', course_html)
-    assert sorted(songs) == sorted(l["id"] for l in VS.LECTURES), "the hero setlist should list every track exactly once"
-
+    rows = re.findall(r'<li class="pl-row" ([^>]*)>', course_html)
+    vids = [re.search(r'data-vid="([^"]+)"', r).group(1) for r in rows]
+    assert sorted(vids) == sorted(l["id"] for l in VS.LECTURES), "the playlist should list every track exactly once"
+    assert vids[0] == "overview", "the playlist starts with the course overview"
+    for r in rows:
+        vid = re.search(r'data-vid="([^"]+)"', r).group(1)
+        assert re.search(r'data-stems="[^"]*david=curriculum/video/' + vid + r'[|"]', r), f"{vid}: no default-voice video"
+        assert f'data-map="curriculum/img/{vid}-board.pdf"' in r, f"{vid}: no map to download"
+    assert course_html.count('id="dock"') == 1, "one docked player"
 
 def test_every_module_has_track_reading_and_quiz(course_html):
     import course_data as D
@@ -230,3 +237,11 @@ def test_brand_assets_are_committed(tracked):
     import catalog as K
     for k in ("logo", "mark", "mark_lg", "favicon"):
         assert K.BRAND[k] in tracked, f"brand asset not committed: {K.BRAND[k]}"
+
+
+def test_every_player_has_one_narrator_picker(course_html, catalog_html):
+    """Voices sit behind one speaking-head button, with room for more personas."""
+    for name, html in (("course page", course_html), ("catalog", catalog_html)):
+        players = html.count('<figure class="player"') + html.count('id="dock"')
+        assert html.count('class="vpick') == players, f"{name}: every player needs exactly one narrator picker"
+        assert html.count("More personas coming soon") == players

@@ -65,6 +65,23 @@ h1,h2,h3{font-family:Poppins,Inter,'Segoe UI',system-ui,sans-serif;letter-spacin
 .afoot .fine{max-width:1280px;margin:0 auto;padding:16px 24px 28px;border-top:1px solid #22324f;font-size:12.5px;color:#93a3bb}
 @media (max-width:760px){.afoot .in{grid-template-columns:1fr 1fr}}
 
+/* narrator picker: one speaking-head button, a small menu of personas */
+.vpick{position:relative;display:inline-flex;margin-left:auto}
+.vp-btn{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;padding:0;opacity:.85}
+.vp-btn:hover,.vp-btn[aria-expanded=true]{opacity:1;background:rgba(127,160,210,.18)}
+.vp-btn svg{width:20px;height:20px}
+.vp-menu{position:absolute;right:0;top:40px;z-index:70;min-width:220px;background:#fff;color:#1b2533;border:1px solid #e1e7ef;border-radius:12px;box-shadow:0 16px 40px rgba(13,27,51,.22);padding:8px;display:grid;gap:2px;text-align:left}
+.vp-menu[hidden]{display:none}
+.vpick.up .vp-menu{top:auto;bottom:42px}
+.vp-head{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#566173;padding:4px 8px 6px}
+.vpick .voices{display:grid;gap:2px;margin:0;color:inherit}
+.vpick .voices button,.vpick .voices button[aria-pressed]{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;border-radius:8px;background:none;color:#1b2533;font:inherit;font-size:14px;font-weight:600;padding:8px 10px;cursor:pointer}
+.vpick .voices button::before{content:"";width:16px;height:16px;flex:none;border-radius:50%;border:2px solid #c3d2e6}
+.vpick .voices button[aria-pressed=true]::before{border-color:#1d4f9c;background:radial-gradient(circle,#1d4f9c 45%,transparent 50%)}
+.vpick .voices button:hover{background:#eef4fb}
+.vpick .voices button[hidden]{display:none}
+.vp-soon{margin-top:4px;padding:9px 10px;border-top:1px dashed #e1e7ef;color:#8592a5;font-size:13px;font-style:italic;cursor:default}
+
 /* join / log in */
 dialog.join{border:0;border-radius:18px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 32px);box-shadow:0 30px 80px rgba(13,27,51,.35);color:#1b2533}
 dialog.join::backdrop{background:rgba(13,27,51,.55)}
@@ -101,6 +118,20 @@ ICON_GOOGLE = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4"
                '<path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.13 0-5.78-2.11-6.72-4.95h-4v3.1A12 12 0 0 0 12 24Z"/>'
                '<path fill="#FBBC05" d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.8.14-1.57.38-2.29V6.6h-4A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.4l4-3.11Z"/>'
                '<path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.43-3.43A11.5 11.5 0 0 0 12 0 12 12 0 0 0 1.28 6.6l4 3.11C6.22 6.88 8.87 4.77 12 4.77Z"/></svg>')
+
+
+ICON_SPEAK = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 4.5a5.2 5.2 0 0 0-5.2 5.3c0 1.5.6 2.6 1.2 3.4.4.6.4 1.3.4 2v1.4c0 .8.7 1.5 1.5 1.5h1.4v2.4h5.2v-2.9h1.4c.8 0 1.5-.7 1.5-1.5v-2l1.3-.4-1.3-2.5A5.8 5.8 0 0 0 9.6 4.5Z" '
+              'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M18.7 8a5.6 5.6 0 0 1 0 6M21 5.8a8.8 8.8 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>')
+
+
+def voice_picker(buttons, up=False):
+    """One speaking-head button that opens the narrator menu: the voices, then a note that more personas are coming.
+    The voice buttons keep class/data-voice/aria-pressed, so every page's existing voice logic still drives them."""
+    return (f'<span class="vpick{" up" if up else ""}"><button type="button" class="vp-btn" aria-haspopup="true" aria-expanded="false" '
+            f'aria-label="Narrator voice" title="Narrator voice">{ICON_SPEAK}</button>'
+            f'<span class="vp-menu" hidden><span class="vp-head">Narrator</span>'
+            f'<span class="voices" role="group" aria-label="Narrator voice">{buttons}</span>'
+            f'<span class="vp-soon">More personas coming soon</span></span></span>')
 
 
 def topbar(home, here=""):
@@ -168,6 +199,31 @@ def join_dialog():
 
 
 SHELL_JS = r"""
+(function () {
+  // narrator picker: open/close its menu; a voice choice (handled by the page) closes it and updates the label
+  function closeAll(except) {
+    Array.prototype.forEach.call(document.querySelectorAll('.vpick'), function (p) {
+      if (p === except) return;
+      p.querySelector('.vp-menu').hidden = true; p.querySelector('.vp-btn').setAttribute('aria-expanded', 'false');
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.vp-btn');
+    if (b) {
+      var p = b.parentNode, m = p.querySelector('.vp-menu');
+      closeAll(p); m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden));
+      return;
+    }
+    var v = e.target.closest('.vpick .voices button');
+    if (v) {
+      var name = v.textContent.trim();
+      setTimeout(function () { Array.prototype.forEach.call(document.querySelectorAll('.vp-btn'), function (x) { x.title = x.ariaLabel = 'Narrator voice: ' + name; }); closeAll(); }, 0);
+      return;
+    }
+    if (!e.target.closest('.vp-menu')) closeAll();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+})();
 (function () {
   var dlg = document.getElementById('join');
   if (!dlg) return;
