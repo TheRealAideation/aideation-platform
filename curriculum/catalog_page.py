@@ -416,8 +416,8 @@ def page():
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{K.BRAND["name"]} · Courses built around great books</title>
-<meta name="description" content="{E(K.BRAND["tagline"])} Free courses from {K.BRAND["name"]}, {E(K.BRAND["parent"].replace("A ", "a ", 1))}.">
+<title>{K.BRAND["name"]} · {E(K.BRAND["slogan"])}</title>
+{SH.social(f'{K.BRAND["name"]} · {K.BRAND["slogan"]}', f'{K.BRAND["about"]} Free to learn, from {K.BRAND["name"]}, {K.BRAND["parent"].replace("A ", "a ", 1)}.')}
 {SH.HEAD}
 <style>{SH.SHELL_CSS}{CSS}</style>
 </head>

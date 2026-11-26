@@ -77,42 +77,42 @@ Design it from the reviewer's chair. Usually that's a concise summary and three 
 Treat the threshold as a tunable parameter. Track how often reviewers agree, and move it with evidence.
 
 20
-00:02:28.728 --> 00:02:37.236
+00:02:28.728 --> 00:02:37.286
 And paused runs must survive restarts. Keep run state in a database, and confirm nothing changed before resuming.
 
 21
-00:02:38.836 --> 00:02:51.049
+00:02:38.886 --> 00:02:51.099
 Now the other model: human on the loop. Here the agent never waits, so the oversight has to be built around it. The smallest version that actually works has four pieces.
 
 22
-00:02:51.429 --> 00:02:59.897
+00:02:51.479 --> 00:02:59.947
 First, the agent logs every action it takes, with a one-line reason, the inputs it used, and its confidence.
 
 23
-00:03:00.277 --> 00:03:10.085
+00:03:00.327 --> 00:03:10.135
 Second, a review queue. A person reviews a random sample of decisions after the fact, so problems surface even when nothing stopped.
 
 24
-00:03:10.465 --> 00:03:20.713
+00:03:10.515 --> 00:03:20.763
 Third, alerts. When volume spikes, error rates climb, or reviewers start disagreeing with the agent, someone gets paged.
 
 25
-00:03:21.093 --> 00:03:32.985
+00:03:21.143 --> 00:03:33.035
 And fourth, a way to step in. Keep an intervention flag in the hot state store, a Redis key or a row in SQLite, and have the agent check it on every turn of its loop.
 
 26
-00:03:33.365 --> 00:03:44.763
+00:03:33.415 --> 00:03:44.813
 When an operator sets the flag to pause or redirect, the agent stops at its next turn with its progress saved. No restart, no redeploy, no lost work.
 
 27
-00:03:45.143 --> 00:03:50.722
+00:03:45.193 --> 00:03:50.772
 Without all four, nobody is really on the loop. They're just hoping.
 
 28
-00:03:52.322 --> 00:03:54.721
+00:03:52.372 --> 00:03:54.771
 Here's the map for this module.
 
 29
-00:03:55.101 --> 00:04:02.954
+00:03:55.151 --> 00:04:03.004
 That hot state store comes back next time, when we take agents on the road: runs that last hours, or days.
 

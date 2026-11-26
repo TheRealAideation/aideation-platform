@@ -5,82 +5,82 @@ WEBVTT
 This is track twelve: The Long Tour.
 
 2
-00:00:05.129 --> 00:00:15.292
+00:00:05.129 --> 00:00:15.532
 Machines reboot, networks flap, APIs throttle, and users change their minds. Long-running agents have to survive all of it.
 
 3
-00:00:16.892 --> 00:00:25.390
+00:00:17.132 --> 00:00:25.630
 A fintech team built an agent to monitor regulatory filings, cross-reference their product roadmap, and write a weekly briefing.
 
 4
-00:00:25.770 --> 00:00:28.939
+00:00:26.010 --> 00:00:29.179
 On paper, it took forty minutes.
 
 5
-00:00:29.319 --> 00:00:38.387
+00:00:29.559 --> 00:00:38.627
 In practice, the filings site throttled requests, document parsing hit retry storms, and summarization calls piled up.
 
 6
-00:00:38.767 --> 00:00:48.775
+00:00:39.007 --> 00:00:49.015
 They woke up to a $340 bill, a half-finished briefing saved nowhere, and a crash when the container was recycled after six hours.
 
 7
-00:00:49.155 --> 00:00:55.083
+00:00:49.395 --> 00:00:55.323
 The tools were fine. The agent had been designed like a synchronous function call.
 
 8
-00:00:56.683 --> 00:01:05.591
+00:00:56.923 --> 00:01:05.831
 Following Caldwell's chapter thirteen, the core shift is this: agent state is a persistent artifact, not a variable in memory.
 
 9
-00:01:05.971 --> 00:01:12.810
+00:01:06.211 --> 00:01:13.050
 Checkpoint at well-defined stages, so a crash at hour five doesn't throw away hours one through four.
 
 10
-00:01:13.190 --> 00:01:18.883
+00:01:13.430 --> 00:01:19.733
 Use task queues so runs can pause, resume, and cancel without losing their place.
 
 11
-00:01:19.263 --> 00:01:24.182
+00:01:20.113 --> 00:01:25.032
 Account for cost at every step, so you can stop a runaway run.
 
 12
-00:01:24.562 --> 00:01:29.701
+00:01:25.412 --> 00:01:30.551
 And report progress, send heartbeats, and handle cancellation cleanly.
 
 13
-00:01:31.301 --> 00:01:37.684
+00:01:32.151 --> 00:01:38.534
 At minimum, a checkpoint holds the current stage, its inputs, and every output so far.
 
 14
-00:01:38.064 --> 00:01:48.527
+00:01:38.914 --> 00:01:49.377
 In practice, add operational metadata: when the stage started, tokens consumed, the tool-call history, and the exact model and settings.
 
 15
-00:01:48.907 --> 00:01:53.905
+00:01:49.757 --> 00:01:54.815
 Resuming from a checkpoint should produce the same result as one continuous run.
 
 16
-00:01:55.505 --> 00:02:00.914
+00:01:56.415 --> 00:02:01.824
 From the enterprise side, this is the saga pattern from distributed systems.
 
 17
-00:02:01.294 --> 00:02:10.127
+00:02:02.204 --> 00:02:11.037
 Named stages with deterministic outputs, persisted before moving on. You trade a little flexibility for recoverability.
 
 18
-00:02:10.507 --> 00:02:16.910
+00:02:11.417 --> 00:02:17.820
 Make idempotency a first-class constraint, so retried tools don't repeat side effects.
 
 19
-00:02:17.290 --> 00:02:22.219
+00:02:18.200 --> 00:02:23.129
 And put budget alarms in the run loop, not in next month's invoice.
 
 20
-00:02:23.819 --> 00:02:26.218
+00:02:24.729 --> 00:02:27.128
 Here's the map for this module.
 
 21
-00:02:26.598 --> 00:02:32.027
+00:02:27.508 --> 00:02:32.937
 Next, the sound check: how to see what your agent is actually doing.
 

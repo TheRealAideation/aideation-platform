@@ -318,3 +318,16 @@ def test_site_build_needs_no_video_tooling():
             "assert 'build_videos' not in sys.modules and 'encore_sprites' not in sys.modules")
     r = subprocess.run([sys.executable, "-I", "-X", "utf8", "-c", code], cwd=ROOT, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr[-800:]
+
+
+@pytest.mark.parametrize("page", ["index.html", "csci391.html"])
+def test_shared_links_preview_properly(page, tracked):
+    """Chat apps and social sites read these tags; the image must be absolute, on this site, and committed."""
+    import catalog as K
+    html = read(page)
+    tags = dict(re.findall(r'<meta (?:property|name)="((?:og|twitter):[\w:]+)" content="([^"]*)"', html))
+    for k in ("og:title", "og:description", "og:image", "og:url", "twitter:card"):
+        assert tags.get(k), f"{page}: missing {k}"
+    assert tags["og:image"].startswith(K.BRAND["site"]) and tags["og:image"][len(K.BRAND["site"]):] in tracked
+    assert "boyer company" not in tags["og:description"].lower() and "agentic ai" not in tags["og:title"].lower() or page != "index.html"
+    assert html.count('name="description"') == 1

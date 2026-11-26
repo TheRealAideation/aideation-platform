@@ -49,18 +49,18 @@ Every plan or reflection is logged as its own trace event, and your code can rea
 Everything is bounded: step budgets, retry counts, and branch counts.
 
 13
-00:01:29.351 --> 00:01:35.949
+00:01:29.351 --> 00:01:36.004
 Between agents, use typed messages and checkpoints, so a failure resumes where it broke.
 
 14
-00:01:36.329 --> 00:01:41.273
+00:01:36.384 --> 00:01:41.328
 Human oversight, in or on the loop, is optional extra credit.
 
 15
-00:01:42.873 --> 00:01:45.417
+00:01:42.928 --> 00:01:45.472
 Here's the project on one board.
 
 16
-00:01:45.797 --> 00:01:54.615
+00:01:45.852 --> 00:01:54.670
 Bring your traces, your evaluation, and a recorded presentation. That's the whole tour. Enjoy the show.
 

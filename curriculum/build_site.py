@@ -611,7 +611,12 @@ def shell(out, here, guide=False):
     for k, v in {"/*PLAYLIST:css*/": "" if guide else PL.CSS, "<!--PLAYLIST:dock-->": dock, "/*PLAYLIST:js*/": "" if guide else PL.JS}.items():
         assert out.count(k) == 1, k
         out = out.replace(k, v)
-    for k, v in {"<!--SHELL:head-->": SH.HEAD, "/*SHELL:css*/": SH.SHELL_CSS, "<!--SHELL:topbar-->": SH.topbar("index.html", here),
+    c = next(c for c in K.COURSES if c["id"] == CATALOG_ID)
+    title = f'{c["code"]} · {c["title"]}' + (" · Instructor's guide" if guide else "") + f' | {K.BRAND["name"]}'
+    desc = (f'{c["blurb"]} A {c["length"].replace(" weeks", "-week")} course built around {c["book"]} by {c["author"]}, '
+            f'{c["partner"][0].lower() + c["partner"][1:]}. Free to learn on {K.BRAND["name"]}.')
+    head = SH.HEAD + SH.social(title, desc, "instructor-guide.html" if guide else c["page"])
+    for k, v in {"<!--SHELL:head-->": head, "/*SHELL:css*/": SH.SHELL_CSS, "<!--SHELL:topbar-->": SH.topbar("index.html", here),
                  "<!--SHELL:footer-->": SH.footer(), "<!--SHELL:join-->": SH.join_dialog(), "/*SHELL:js*/": SH.SHELL_JS}.items():
         assert out.count(k) == 1, k
         out = out.replace(k, v)

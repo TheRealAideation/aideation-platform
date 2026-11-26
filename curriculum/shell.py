@@ -163,6 +163,21 @@ ICON_SPEAK = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 4.5a5.2
               'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M18.7 8a5.6 5.6 0 0 1 0 6M21 5.8a8.8 8.8 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>')
 
 
+def social(title, desc, path=""):
+    """Link-preview tags (Open Graph + Twitter card): what a shared link shows in chat apps and social sites."""
+    site, card = K.BRAND["site"], K.BRAND["site"] + K.BRAND["card"]
+    t, d = E(title), E(desc)
+    return (f'<meta name="description" content="{d}">'
+            f'<meta property="og:type" content="website"><meta property="og:site_name" content="{E(K.BRAND["name"])}">'
+            f'<meta property="og:title" content="{t}"><meta property="og:description" content="{d}">'
+            f'<meta property="og:url" content="{site}{path}"><meta property="og:image" content="{card}">'
+            f'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+            f'<meta property="og:image:alt" content="{E(K.BRAND["name"])}: {E(K.BRAND["slogan"])}">'
+            f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{t}">'
+            f'<meta name="twitter:description" content="{d}"><meta name="twitter:image" content="{card}">'
+            f'<link rel="canonical" href="{site}{path}">')
+
+
 def _with_avatar(m):
     p = K.PERSONAS.get(m.group(2))
     return m.group(1) + (f'<img class="vp-av" src="{p["avatar"]}" alt="" width="32" height="32">' if p else "")

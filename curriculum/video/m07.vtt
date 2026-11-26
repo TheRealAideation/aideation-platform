@@ -61,14 +61,14 @@ Reflection fires per step, when a tool call fails or a validator rejects output,
 Tree-of-Thoughts needs a judge to pick a branch, and that judge is another probabilistic model. Test the judge.
 
 16
-00:01:48.106 --> 00:01:55.710
+00:01:48.106 --> 00:01:56.315
 And persist the plan. A plan that lives only in the context window can't be audited, resumed, or reviewed.
 
 17
-00:01:57.310 --> 00:01:59.709
+00:01:57.915 --> 00:02:00.314
 Here's the map for this module.
 
 18
-00:02:00.089 --> 00:02:06.117
+00:02:00.694 --> 00:02:06.722
 This week's lab is a midterm workshop. Bring your Encore agent and your questions.
 

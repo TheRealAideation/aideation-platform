@@ -8,11 +8,16 @@ BRAND = {
     "parent": "A Boyer, LLC company",
     "legal": "Boyer, LLC",
     "placeholder": "brand/course-placeholder.webp",  # one shared artwork for every course until each has its own
+    "slogan": "Great books, turned into courses",   # the browser tab title on the home page
     "tagline": "Courses built around great books, piloted in real classrooms.",
     "logo": "brand/aideation-logo.webp",
     "mark_lg": "brand/aideation-mark-lg.webp",
     "mark": "brand/aideation-mark.png",
     "favicon": "brand/favicon.png",
+    # link previews (Teams, Slack, LinkedIn, iMessage...) need absolute addresses
+    "site": "https://therealaideation.github.io/aideation-platform/",
+    "card": "brand/social-card.jpg",   # 1200 x 630
+    "about": "Courses built around great books, piloted in real classrooms, and shared with professors everywhere.",
 }
 
 # Where sign-up and log-in go. Empty until the Aideation API is deployed (Render); the site then
