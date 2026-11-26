@@ -81,7 +81,7 @@ COURSES = [
         "blurb": "Design, build, and operate AI agents that reason, plan, use tools, remember, and know when to stop.",
         "kind": "Course", "level": "Intermediate", "length": "15 weeks", "subject": "Computer science · Artificial intelligence",
         "partner": "Piloted at the University of Montana",
-        "pilot_at": "University of Montana",
+        "pilot_at": "University of Montana", "pilot_url": "https://www.umt.edu/",
         "book": "The Agentic AI Bible", "author": "Thomas R. Caldwell",
         # each course has its own look: its card, preview and course page use these, never the platform's
         "theme": {"accent": "#1d4f9c", "accent2": "#ff8a1f", "ink": "#143a75"},

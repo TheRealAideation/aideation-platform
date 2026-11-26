@@ -36,6 +36,11 @@ section{padding:56px 0}
 .stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:34px;padding-top:22px;border-top:1px solid #e1e7ef}
 .stats b{display:block;font-family:Poppins,Inter,sans-serif;font-size:26px;color:#143a75}
 .stats span{font-size:13.5px;color:#566173}
+.stats a.stat{display:block;text-decoration:none;border-radius:10px;padding:4px 8px;margin:-4px -8px;transition:background .15s}
+.stats a.stat:hover,.stats a.stat:focus-visible{background:#eef4fb}
+.stats a.stat:hover span{color:var(--a-blue);text-decoration:underline;text-underline-offset:3px}
+.stats a.stat span::after{content:" →";opacity:0;transition:opacity .15s}
+.stats a.stat:hover span::after,.stats a.stat:focus-visible span::after{opacity:1}
 .art{display:flex;flex-direction:column;align-items:center;gap:18px;max-width:460px;width:100%;justify-self:center}
 .halo{position:relative;aspect-ratio:1/1;width:88%}
 .halo::before{content:"";position:absolute;inset:4%;border-radius:50%;background:conic-gradient(from 200deg,#1d4f9c33,#1fc3c433,#7cc24233,#ffd21f33,#ff8a1f33,#e0306a33,#1d4f9c33);filter:blur(30px)}
@@ -313,6 +318,27 @@ def course_modal(c, n_tracks):
 </dialog>'''
 
 
+def stats():
+    """The hero figures, each a link to what it counts: the course library, the piloting university, the books, why it's free."""
+    unis = {c["pilot_at"]: c.get("pilot_url", "") for c in K.COURSES}
+    books = {c["book"]: c for c in K.COURSES}
+    if len(unis) == 1 and next(iter(unis.values())):
+        name, url = next(iter(unis.items()))
+        uni = f'href="{E(url)}" target="_blank" rel="noopener" title="{E(name)} (opens their site)"'
+    else:
+        uni = 'href="#partners" title="Universities piloting courses"'
+    if len(books) == 1:
+        b, c = next(iter(books.items()))
+        book = f'href="{c["page"]}#textbook" title="{E(b)} by {E(c["author"])}"'
+    else:
+        book = 'href="#courses" title="Every course is built around a book"'
+    cells = [(len(K.COURSES), "courses, more coming", 'href="#courses" title="Browse the course library"'),
+             (len(unis), "universities piloting", uni),
+             (len(books), "books at the core", book),
+             ("$0", "to learn", 'href="#paths" title="How learning here works: free, no payment details"')]
+    return '<div class="stats">' + "".join(f'<a class="stat" {h}><b>{n}</b><span>{t}</span></a>' for n, t, h in cells) + "</div>"
+
+
 def company_track():
     """The Aideation company track, if it has been rendered (python curriculum/build_explainer.py aideation)."""
     import explainer_company as XC
@@ -431,9 +457,7 @@ def page():
       <h1>Great books, turned into <span class="g">courses</span> anyone can take.</h1>
       <p>{K.BRAND["name"]} builds each course around a book whose ideas deserve a classroom, pilots it at a university, and shares it with professors and learners everywhere.</p>
       <div class="ctas"><button type="button" class="abtn warm lg" data-join="join">Join for free</button><a class="abtn lg" href="#courses">Explore courses</a></div>
-      <div class="stats"><div><b>{len(K.COURSES)}</b><span>courses, more coming</span></div>
-        <div><b>{len({c["pilot_at"] for c in K.COURSES})}</b><span>universities piloting</span></div>
-        <div><b>{len({c["book"] for c in K.COURSES})}</b><span>books at the core</span></div><div><b>$0</b><span>to learn</span></div></div>
+      {stats()}
     </div>
     <div class="art"><div class="halo"><img class="logo" src="{K.BRAND["mark_lg"]}" alt="{K.BRAND["name"]}: half brain, half light bulb"></div>{peek}</div>
   </div>

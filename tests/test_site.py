@@ -341,3 +341,12 @@ def test_every_page_offers_a_language_menu(catalog_html, course_html):
             assert f'data-lang="{code}"' in html
         # nothing goes to Google until a visitor picks a language: the translator is never in the page itself
         assert '<script src="https://translate.google.com' not in html
+
+
+def test_hero_figures_link_to_what_they_count(catalog_html):
+    sec = re.search(r'<div class="stats">.*?</div>', catalog_html, re.S).group(0)
+    links = re.findall(r'<a class="stat" href="([^"]+)"', sec)
+    assert len(links) == 4
+    assert links[0] == "#courses" and links[3] == "#paths"
+    assert links[1].startswith("https://") or links[1] == "#partners"
+    assert "#textbook" in links[2] or links[2] == "#courses"
