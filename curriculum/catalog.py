@@ -28,15 +28,19 @@ CONTACT = {"booking_url": "", "email": ""}
 AUDIENCES = [
     {"id": "university", "name": "Universities", "color": "#1d4f9c", "tint": "#e6eefa",
      "pitch": "Pilot a course built around a book, taught by your instructor and kept by your department.",
+     "more": ['A course built around a book, ready for a real semester', 'Your instructor teaches it, at the usual adjunct fees', 'One flat curation fee covers producing and hosting it', 'Your department keeps the curriculum and the content'],
      "ask": "Piloting a course at my university"},
     {"id": "author", "name": "Authors", "color": "#c25e00", "tint": "#fff0e0",
-     "pitch": "See a full course built around your book, with your name on every track and map.",
+     "pitch": "See a full course built around your book, with your name on every lesson and map.",
+     "more": ['A full course around your book: lessons, readings, quizzes and projects', 'Your name and your book on every lesson and map', 'New readers every semester, as professors adopt it', 'Built with your blessing, and your say in how your ideas are taught'],
      "ask": "A course built around my book"},
     {"id": "professor", "name": "Professors", "color": "#0e8586", "tint": "#e0f6f6",
      "pitch": "Adopt a ready course with the guide, maps and question banks, and teach it your way.",
+     "more": ["The instructor's guide: lesson scripts, outlines and question banks", 'Semester-neutral: your dates, your quizzes, your style', 'Every lesson and reading free for your students', 'Adoption after a quick approval'],
      "ask": "Adopting a course"},
     {"id": "industry", "name": "Industry", "color": "#c51f57", "tint": "#fde6ee",
      "pitch": "Help shape what graduates learn, and meet them while they're learning it.",
+     "more": ['See what graduates learn, module by module', 'Suggest the problems worth teaching next', 'Guest projects and talks inside a course', "Meet students while they're learning it"],
      "ask": "An industry partnership"},
 ]
 

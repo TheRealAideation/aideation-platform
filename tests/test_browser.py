@@ -80,7 +80,7 @@ def test_voice_picker_swaps_and_remembers(open_page):
     fig.locator(".vp-btn").click()
     assert fig.locator(".vp-soon").is_visible(), "the narrator menu promises more personas"
     fig.locator('.voices button[data-voice="zira"]').click()
-    assert not fig.locator(".vp-menu").is_visible(), "choosing a voice closes the menu"
+    fig.locator(".vp-menu").wait_for(state="hidden", timeout=2000)   # choosing a voice closes the menu (on the next tick)
     assert fig.locator("source").get_attribute("src").endswith("-zira.mp4")
     page.reload()
     assert page.locator("figure.player").nth(3).locator('button[data-voice="zira"]').get_attribute("aria-pressed") == "true"
@@ -298,7 +298,7 @@ def test_home_player_opens_the_company_video(open_page):
     peek.click()
     about = page.locator("#about")
     assert about.is_visible() and about.locator("video").count() == 1
-    about.locator("[data-talk]").click()
+    about.locator(".cm-ctas [data-talk]").click()
     assert page.locator("#talk").is_visible() and not about.is_visible()
 
 
@@ -308,3 +308,14 @@ def test_about_link_opens_the_company_video_not_the_old_course_section(open_page
     assert page.url.endswith("index.html#about")
     if page.locator("#about").count():
         assert page.locator("#about").is_visible()
+
+
+def test_audience_flywheel_shows_each_audiences_details(open_page):
+    page = open_page("index.html#about")
+    if not page.locator("#about .awheel").count():
+        pytest.skip("company track not rendered")
+    page.locator('#about .aw-node[data-aw="industry"]').click()
+    assert page.locator("#aw-industry").is_visible() and not page.locator("#aw-university").is_visible()
+    assert page.locator('#about .aw-node[data-aw="industry"]').get_attribute("aria-pressed") == "true"
+    page.locator("#aw-industry [data-talk]").click()
+    assert page.locator('#talk input[name="aud"][value="industry"]').is_checked()

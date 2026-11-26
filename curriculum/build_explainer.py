@@ -24,6 +24,7 @@ import video_scripts as V  # noqa: E402
 import explainer_company as XC  # noqa: E402
 
 BOARDS = {**XM.BOARDS, **XS.STORYBOARDS, **XC.STORYBOARDS}
+BV.SAY_FIXES[:0] = [f for f in XC.SAY if f not in BV.SAY_FIXES]   # the company track's spoken-form fixes
 
 FPS = 25
 INTRO = 0.8   # seconds of drawing before the first word

@@ -64,9 +64,24 @@ section{padding:56px 0}
 .engage li{margin:5px 0}
 .engage .cta{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .engage .cta span{color:#3b4658;font-size:14.5px}
-.audl{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
-.audl li{border-left:5px solid var(--c);background:var(--t);border-radius:8px;padding:8px 12px;font-size:14px;color:#1b2533}
-.audl b{display:block;color:var(--c)}
+.awheel{margin:0 0 16px}
+.aw-ring{position:relative;aspect-ratio:4/3;max-width:380px;margin:0 auto}
+.aw-ring svg{position:absolute;inset:0;width:100%;height:100%}
+.aw-hub{position:absolute;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%);border-radius:50%;background:#fff;box-shadow:0 0 0 6px #e1f1d3}
+.aw-node{position:absolute;transform:translate(-50%,-50%);border:2px solid var(--c);background:#fff;color:var(--c);border-radius:999px;padding:7px 12px;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;transition:background .15s,box-shadow .15s}
+.aw-node::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.aw-node:hover{background:var(--t)}
+.aw-node[aria-pressed=true]{background:var(--c);color:#fff;box-shadow:0 6px 18px color-mix(in srgb,var(--c) 35%,transparent)}
+.aw-node[aria-pressed=true]::before{background:#fff}
+.aw-node:focus-visible{outline:3px solid #1e8fd6;outline-offset:3px}
+.aw-hint{text-align:center;font-size:12.5px;color:#8592a5;margin:2px 0 10px}
+.aw-panel{border-left:5px solid var(--c);background:var(--t);border-radius:10px;padding:12px 14px}
+.aw-panel[hidden]{display:none}
+.aw-panel b{color:var(--c);font-size:16px}
+.aw-panel p{margin:4px 0 6px;font-size:14px;color:#1b2533}
+.aw-panel ul{margin:0 0 10px;padding-left:18px;font-size:13.5px;color:#1b2533}
+.aw-panel li{margin:3px 0}
+.aw-panel .abtn{border-color:var(--c);color:var(--c);background:#fff}
 
 /* course cards */
 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
@@ -186,6 +201,13 @@ JS = r"""
   document.addEventListener('click', function (e) {
     var c = e.target.closest('[data-course-open]');
     if (c) { openCourse(c.dataset.courseOpen); return; }
+    var w = e.target.closest('.aw-node');
+    if (w) {
+      var wh = w.closest('.awheel');
+      Array.prototype.forEach.call(wh.querySelectorAll('.aw-node'), function (n) { n.setAttribute('aria-pressed', String(n === w)); });
+      Array.prototype.forEach.call(wh.querySelectorAll('.aw-panel'), function (p) { p.hidden = p.id !== 'aw-' + w.dataset.aw; });
+      return;
+    }
     var o = e.target.closest('[data-dialog-open]');
     if (o) { var od = document.getElementById(o.dataset.dialogOpen); if (od && !od.open) od.showModal(); return; }
     var x = e.target.closest('[data-cm-close]');
@@ -297,11 +319,44 @@ def company_track():
     return XC.TRACK if os.path.exists(os.path.join(BS.HERE, "video", XC.TRACK["id"] + ".mp4")) else None
 
 
+WHEEL = [  # flywheel order (matches the company video): the book, its pilot, its adopters, the field it serves
+    ("author", 50, 11), ("university", 87, 50), ("professor", 50, 89), ("industry", 13, 50)]
+
+
+def audience_wheel():
+    """A clickable flywheel of who Aideation works with: each node opens its details and a booking button for that audience."""
+    by = {a["id"]: a for a in K.AUDIENCES}
+    nodes = "".join(
+        f'<button type="button" class="aw-node" style="left:{x}%;top:{y}%;--c:{by[i]["color"]};--t:{by[i]["tint"]}" data-aw="{i}" '
+        f'aria-pressed="{"true" if i == "university" else "false"}" aria-controls="aw-{i}">{E(by[i]["name"])}</button>' for i, x, y in WHEEL)
+    # clockwise arcs between neighbours, each in its source's colour
+    pts = [(x * 4, y * 3) for _, x, y in WHEEL]
+    arcs = ""
+    for k, (i, _, _) in enumerate(WHEEL):
+        (x1, y1), (x2, y2) = pts[k], pts[(k + 1) % 4]
+        cx, cy = (x1 + x2) / 2 + (40 if x2 > x1 else -40) * (1 if y2 > y1 else -1) * 0 + (x1 + x2 - 400) * .35, (y1 + y2) / 2 + (y1 + y2 - 300) * .35
+        sx, sy = x1 + (x2 - x1) * .28, y1 + (y2 - y1) * .28
+        ex, ey = x1 + (x2 - x1) * .72, y1 + (y2 - y1) * .72
+        arcs += (f'<path d="M{sx:.0f} {sy:.0f} Q{cx:.0f} {cy:.0f} {ex:.0f} {ey:.0f}" stroke="{by[i]["color"]}" stroke-width="3" fill="none" '
+                 f'stroke-linecap="round" marker-end="url(#aw-h-{i})"/>')
+    marks = "".join(f'<marker id="aw-h-{i}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
+                    f'<path d="M1 1 L9 5 L1 9" fill="none" stroke="{by[i]["color"]}" stroke-width="2"/></marker>' for i, _, _ in WHEEL)
+    panels = "".join(
+        f'''<div class="aw-panel" id="aw-{a["id"]}" style="--c:{a["color"]};--t:{a["tint"]}"{"" if a["id"] == "university" else " hidden"}>
+          <b>{E(a["name"])}</b><p>{E(a["pitch"])}</p><ul>{"".join(f"<li>{E(m)}</li>" for m in a["more"])}</ul>
+          <button type="button" class="abtn" data-talk="{a["id"]}">Book a conversation</button></div>''' for a in K.AUDIENCES)
+    return f'''<div class="awheel">
+      <div class="aw-ring"><svg viewBox="0 0 400 300" aria-hidden="true"><defs>{marks}</defs>{arcs}</svg>
+        <img class="aw-hub" src="{K.BRAND["mark"]}" alt="" width="64" height="64">{nodes}</div>
+      <p class="aw-hint">Tap a name for details</p>
+      {panels}
+    </div>'''
+
+
 def about_modal():
     co = company_track()
     if not co:
         return ""
-    aud = "".join(f'<li style="--c:{a["color"]};--t:{a["tint"]}"><b>{E(a["name"])}</b>{E(a["pitch"])}</li>' for a in K.AUDIENCES)
     return f'''<dialog class="cmodal" id="about" aria-labelledby="about-t">
   <div class="cm-top"><div><small>{K.BRAND["name"]} · {E(K.BRAND["parent"])}</small><h2 id="about-t">{E(co["name"])}</h2></div>
     <button type="button" class="cm-x" data-cm-close aria-label="Close">×</button></div>
@@ -310,7 +365,7 @@ def about_modal():
     <div>
       <p style="margin:0 0 12px;color:#3b4658">We pilot courses at universities, each built around a book; credit the authors whose work deserves a course;
         and share those courses with professors everywhere, so ideas move between academia and industry in a semester, not a decade.</p>
-      <ul class="audl">{aud}</ul>
+      {audience_wheel()}
       <div class="cm-ctas"><button type="button" class="abtn solid lg" data-talk>Book a conversation</button><a class="abtn lg" href="#courses" data-cm-close>Explore courses</a></div>
     </div>
   </div>

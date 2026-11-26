@@ -3,6 +3,7 @@ import base64
 import os
 import re
 import subprocess
+import sys
 
 import pytest
 
@@ -244,7 +245,7 @@ def test_every_player_has_one_narrator_picker(course_html, catalog_html):
     for name, html in (("course page", course_html), ("catalog", catalog_html)):
         players = html.count('<figure class="player"') + html.count('id="dock"')
         assert html.count('class="vpick') == players, f"{name}: every player needs exactly one narrator picker"
-        assert html.count("More personas coming soon") == players
+        assert html.count("Additional personas coming soon") == players
 
 
 def test_instructor_guide_links_show_a_lock(course_html, catalog_html):
@@ -309,3 +310,11 @@ def test_every_narrator_has_a_portrait_and_locked_personas_cannot_be_chosen(cour
     for p in K.PERSONAS.values():
         assert p["avatar"] in tracked, p["avatar"]
     assert not any(f'data-voice="{k}"' in course_html for k, p in K.PERSONAS.items() if p.get("locked"))
+
+
+def test_site_build_needs_no_video_tooling():
+    """CI installs only the test tools: building the pages must not import the renderers (Pillow, ffmpeg, voices)."""
+    code = ("import sys; sys.modules['PIL'] = None; sys.path.insert(0, 'curriculum'); import catalog_page, build_site; "
+            "assert 'build_videos' not in sys.modules and 'encore_sprites' not in sys.modules")
+    r = subprocess.run([sys.executable, "-I", "-X", "utf8", "-c", code], cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-800:]

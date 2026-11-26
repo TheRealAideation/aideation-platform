@@ -71,13 +71,7 @@ TRACK = {
     ],
 }
 TRACKS = [TRACK]
-
-
-def _register_pronunciations():
-    import build_videos as BV
-    for fix in reversed(SAY):
-        if fix not in BV.SAY_FIXES:
-            BV.SAY_FIXES.insert(0, fix)
+# spoken-form fixes for this track; build_explainer.py adds them to the speech step (the site build never imports it)
 SAY = [(r"\bAideation\b", "Aid-ee-ation"), (r"\bCSCI\b", "C-S-C-I"), (r"\bLLC\b", "L-L-C")]
 
 
@@ -351,6 +345,3 @@ def aideation(b):
 
 
 STORYBOARDS = {"aideation": aideation}
-
-
-_register_pronunciations()

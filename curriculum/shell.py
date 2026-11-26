@@ -180,7 +180,7 @@ def voice_picker(buttons, up=False):
             f'aria-label="Narrator voice" title="Narrator voice">{ICON_SPEAK}</button>'
             f'<span class="vp-menu" hidden><span class="vp-head">Narrator</span>'
             f'<span class="voices" role="group" aria-label="Narrator voice">{buttons}</span>{locked}'
-            f'<span class="vp-soon">More personas coming soon</span></span></span>')
+            f'<span class="vp-soon">Additional personas coming soon</span></span></span>')
 
 
 def topbar(home, here=""):
