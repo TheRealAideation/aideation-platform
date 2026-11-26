@@ -58,8 +58,8 @@ jobs:
             | xargs -0 cp --parents -t _site
           touch _site/.nojekyll
           du -sh _site
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
