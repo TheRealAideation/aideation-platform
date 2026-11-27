@@ -348,5 +348,26 @@ def test_hero_figures_link_to_what_they_count(catalog_html):
     links = re.findall(r'<a class="stat" href="([^"]+)"', sec)
     assert len(links) == 4
     assert links[0] == "#courses" and links[3] == "#paths"
-    assert links[1].startswith("https://") or links[1] == "#partners"
-    assert "#textbook" in links[2] or links[2] == "#courses"
+    assert links[1] == "#universities" and links[2] == "#library"
+
+
+def test_library_and_universities_list_every_book_and_pilot(catalog_html):
+    import catalog as K
+    lib = re.search(r'<section id="library".*?</section>', catalog_html, re.S).group(0)
+    uni = re.search(r'<section id="universities".*?</section>', catalog_html, re.S).group(0)
+    for c in K.COURSES:
+        assert c["book"] in lib and c["author"] in lib and c["book_info"]["about"] in lib
+        assert c["pilot_at"] in uni and c["pilot_info"]["about"].replace("'", "&#x27;") in uni
+        assert c["page"] in lib and c["page"] in uni
+    assert 'data-talk="author"' in lib and 'data-talk="university"' in uni
+    # every picture used is really in the repository
+    for src in re.findall(r'<img src="([^"]+)"', lib + uni):
+        assert os.path.exists(os.path.join(ROOT, src)), src
+
+
+def test_brand_carries_its_marks_on_every_page(catalog_html, course_html):
+    import catalog as K
+    for html in (catalog_html, course_html):
+        assert 'class="tm"' in html and "™</sup>" in html
+        assert f'© {K.BRAND["year"]} {K.BRAND["legal"]}' in html
+        assert f'logo are trademarks of {K.BRAND["legal"]}' in html

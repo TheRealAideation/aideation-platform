@@ -7,6 +7,7 @@ BRAND = {
     "name": "Aideation",
     "parent": "A Boyer, LLC company",
     "legal": "Boyer, LLC",
+    "year": 2026,   # first published; the copyright notice
     "placeholder": "brand/course-placeholder.webp",  # one shared artwork for every course until each has its own
     "slogan": "Great books, turned into courses",   # the browser tab title on the home page
     "tagline": "Courses built around great books, piloted in real classrooms.",
@@ -81,8 +82,17 @@ COURSES = [
         "blurb": "Design, build, and operate AI agents that reason, plan, use tools, remember, and know when to stop.",
         "kind": "Course", "level": "Intermediate", "length": "15 weeks", "subject": "Computer science · Artificial intelligence",
         "partner": "Piloted at the University of Montana",
-        "pilot_at": "University of Montana", "pilot_url": "https://www.umt.edu/",
+        "pilot_at": "University of Montana",
+        "pilot_info": {"dept": "Department of Computer Science", "place": "Missoula, Montana",
+                       "url": "https://www.umt.edu/computer-science/people/default.php",
+                       "logo": "brand/universities/umt.svg",
+                       "about": "The University of Montana's Department of Computer Science piloted CSCI 391 in Autumn 2026, "
+                                "the first course on the platform, taught as a special topic for upper-division students."},
         "book": "The Agentic AI Bible", "author": "Thomas R. Caldwell",
+        "book_info": {"year": "2026", "url": "https://www.amazon.com/clp/B0FJ9QGK8S",
+                      "cover": "brand/books/agentic-ai-bible.jpg",   # used once the file is in the repository
+                      "about": "A practical guide to AI agents: what makes a system an agent, the anatomy of one "
+                               "(model, tools, memory, loop, and when to stop), and when not to build one at all."},
         # each course has its own look: its card, preview and course page use these, never the platform's
         "theme": {"accent": "#1d4f9c", "accent2": "#ff8a1f", "ink": "#143a75"},
         "cover": BRAND["placeholder"],

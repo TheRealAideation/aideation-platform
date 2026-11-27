@@ -37,6 +37,7 @@ h1,h2,h3{font-family:Poppins,Inter,'Segoe UI',system-ui,sans-serif;letter-spacin
 .alogo .wm b{font-family:Poppins,Inter,sans-serif;font-size:22px;font-weight:700;letter-spacing:-.01em}
 .alogo .wm b .c1{background:linear-gradient(90deg,#1d4f9c,#1e8fd6);-webkit-background-clip:text;background-clip:text;color:transparent}
 .alogo .wm b .c2{background:linear-gradient(90deg,#ff8a1f,#f2522e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.alogo .wm b .tm{font-size:.42em;font-weight:600;color:#566173;vertical-align:super;margin-left:1px;-webkit-text-fill-color:#566173}
 .alogo .wm small{font-size:10.5px;color:#566173;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
 .atop .explore{font-weight:700;font-size:14px;color:#fff;background:var(--a-blue);border-radius:6px;padding:9px 14px;text-decoration:none}
 .atop .explore:hover{background:var(--navy)}
@@ -56,8 +57,11 @@ h1,h2,h3{font-family:Poppins,Inter,'Segoe UI',system-ui,sans-serif;letter-spacin
 .abtn.warm:hover{filter:brightness(1.05)}
 .abtn.lg{padding:13px 24px;font-size:15.5px}
 .abtn.warm.lg{padding:14.5px 25.5px}
-@media (max-width:900px){.asearch,.anav .hide-sm{display:none}}
-@media (max-width:560px){.atop .explore{display:none}.anav{gap:8px}.anav .abtn{padding:8px 11px;font-size:13px}.alogo .wm small{display:none}}
+.anav a,.anav .abtn{white-space:nowrap}
+@media (max-width:1100px){.anav .hide-sm{display:none}}
+@media (max-width:900px){.asearch{display:none}}
+@media (max-width:640px){.atop .explore{display:none}}
+@media (max-width:560px){.anav{gap:8px}.anav .abtn{padding:8px 11px;font-size:13px}.alogo .wm small{display:none}}
 
 .afoot{background:#0d1b33;color:#c9d4e2;font-size:14px;margin-top:40px}
 .afoot::before{content:"";display:block;height:4px;background:var(--grad)}
@@ -85,6 +89,7 @@ h1,h2,h3{font-family:Poppins,Inter,'Segoe UI',system-ui,sans-serif;letter-spacin
 .lp-note{font-size:11.5px;line-height:1.4;color:#566173;padding:8px 10px 4px;border-top:1px solid #eef2f7;margin-top:4px}
 @media (max-width:560px){.lp-btn .lp-code{display:none}.lp-btn{padding:0 9px}}
 @media (max-width:420px){.atop .bar-in{padding:0 16px;gap:10px}.anav [data-join=login]{display:none}}
+@media (max-width:360px){.atop .bar-in{gap:6px}.alogo{gap:6px}.alogo img{width:32px;height:32px}.alogo .wm b{font-size:18px}.anav{gap:6px}.anav .abtn{padding:7px 9px;font-size:12.5px}.lp-btn{padding:0 7px}}
 /* Google Translate brings its own bar, tooltips and highlights: keep the page looking like ours */
 .skiptranslate>iframe,.goog-te-banner-frame,#goog-gt-tt,.goog-te-balloon-frame,.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf{display:none!important}
 body{top:0!important}
@@ -239,7 +244,7 @@ def topbar(home, here=""):
     base = "" if home == "#" else "index.html"
     return f'''<header class="atop">
   <div class="bar-in">
-    <a class="alogo" href="{"#" if home == "#" else "index.html"}" aria-label="{K.BRAND["name"]} home"><img src="{K.BRAND["mark"]}" alt="" width="40" height="40"><span class="wm"><b translate="no" class="notranslate"><span class="c1">Aid</span><span class="c2">eation</span></b><small>{E(K.BRAND["parent"])}</small></span></a>
+    <a class="alogo" href="{"#" if home == "#" else "index.html"}" aria-label="{K.BRAND["name"]} home"><img src="{K.BRAND["mark"]}" alt="" width="40" height="40"><span class="wm"><b translate="no" class="notranslate"><span class="c1">Aid</span><span class="c2">eation</span><sup class="tm" aria-label="trademark">™</sup></b><small>{E(K.BRAND["parent"])}</small></span></a>
     <a class="explore" href="{base}#courses">Explore</a>
     {srch}
     <nav class="anav" aria-label="Account">
@@ -263,7 +268,7 @@ def footer():
     <div><h4>Learn</h4><a href="index.html#paths">How it works</a><a href="index.html#courses">Explore courses</a><button type="button" class="linklike" data-join="join" style="all:unset;cursor:pointer;display:block;margin:6px 0">Join for free</button></div>
     <div><h4>Teach</h4><a href="index.html#instructors">For instructors</a><a href="index.html#partners">Partner with us</a><button type="button" data-talk style="all:unset;cursor:pointer;display:block;margin:6px 0">Book a conversation</button><a class="locked" href="instructor-guide.html" title="Locked: for approved instructors">{locked("Instructor's guide")}</a><a href="https://github.com/addiboyer24/CSCI391_ST_AgenticAI_Autumn2026" target="_blank" rel="noopener">Course repository</a></div>
   </div>
-  <div class="fine">© {E(K.BRAND["legal"])}. {K.BRAND["name"]} is {E(K.BRAND["parent"].replace("A ", "a "))}. Course content is free and open. Logos and course names belong to their owners; no university endorsement is implied.</div>
+  <div class="fine">© {K.BRAND["year"]} {E(K.BRAND["legal"])}. All rights reserved. {K.BRAND["name"]}™ and the {K.BRAND["name"]} logo are trademarks of {E(K.BRAND["legal"])}; {K.BRAND["name"]} is {E(K.BRAND["parent"].replace("A ", "a "))}. Course content is free and open. Other logos and course names belong to their owners; no university endorsement is implied.</div>
 </footer>'''
 
 

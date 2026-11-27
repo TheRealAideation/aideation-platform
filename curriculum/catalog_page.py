@@ -110,6 +110,24 @@ section{padding:56px 0}
 .card .sk{font-size:13.5px;color:#3b4658}
 .card .sk b{color:#1b2533}
 .card .mt{margin-top:auto;font-size:13px;color:#566173;padding-top:6px}
+.card.lib{cursor:default}
+.card .cv.book{display:grid;place-items:center;background:linear-gradient(150deg,color-mix(in srgb,var(--ca,#1d4f9c) 14%,#fff),color-mix(in srgb,var(--cb,#ff8a1f) 14%,#fff))}
+.card .cv.book img{width:auto;height:84%;object-fit:contain;box-shadow:0 10px 24px rgba(13,27,51,.28);border-radius:2px 4px 4px 2px}
+.card .cv.book .bk{position:relative;height:84%;aspect-ratio:2/3;border-radius:3px 7px 7px 3px;padding:12% 9% 9% 16%;display:flex;flex-direction:column;justify-content:space-between;color:#fff;
+  background:linear-gradient(150deg,var(--ca,#1d4f9c),var(--ci,#143a75));box-shadow:0 10px 24px rgba(13,27,51,.28),inset -3px 0 0 rgba(255,255,255,.25)}
+.card .cv.book .bk b{font-family:Poppins,Inter,sans-serif;font-size:15px;line-height:1.15}
+.card .cv.book .bk small{font-size:11px;opacity:.85}
+.card .cv.book .sp{position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:3px 0 0 3px;background:var(--cb,#ff8a1f)}
+.card .cv.uni{display:grid;place-items:center;background:#fff;border-bottom:1px solid #eef2f7;padding:0 12%}
+.card .cv.uni img{width:100%;height:auto;max-height:62%;object-fit:contain}
+.card .cv.uni .uname{font-family:Poppins,Inter,sans-serif;font-size:22px;color:var(--ci,#143a75);text-align:center}
+.card .lk{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ca,#1d4f9c)}
+.card.lib h3{margin:0}
+.card .by{font-size:14px;color:#566173;margin-top:-4px}
+.card.lib .sk{margin:2px 0 0;line-height:1.5}
+.card.lib .mt{display:flex;flex-direction:column;gap:4px}
+.card.lib .mt a{color:var(--a-blue);font-weight:600;text-decoration:none}
+.card.lib .mt a:hover{text-decoration:underline}
 .card.soon{border-style:dashed;cursor:default;justify-content:center;align-items:center;text-align:center;padding:30px;background:#f8fafd;color:#566173}
 .card.soon:hover{box-shadow:none;transform:none}
 .card.soon b{display:block;font-family:Poppins,Inter,sans-serif;color:#143a75;font-size:18px;margin-bottom:4px}
@@ -320,18 +338,10 @@ def course_modal(c, n_tracks):
 
 def stats():
     """The hero figures, each a link to what it counts: the course library, the piloting university, the books, why it's free."""
-    unis = {c["pilot_at"]: c.get("pilot_url", "") for c in K.COURSES}
-    books = {c["book"]: c for c in K.COURSES}
-    if len(unis) == 1 and next(iter(unis.values())):
-        name, url = next(iter(unis.items()))
-        uni = f'href="{E(url)}" target="_blank" rel="noopener" title="{E(name)} (opens their site)"'
-    else:
-        uni = 'href="#partners" title="Universities piloting courses"'
-    if len(books) == 1:
-        b, c = next(iter(books.items()))
-        book = f'href="{c["page"]}#textbook" title="{E(b)} by {E(c["author"])}"'
-    else:
-        book = 'href="#courses" title="Every course is built around a book"'
+    unis = {c["pilot_at"] for c in K.COURSES}
+    books = {c["book"] for c in K.COURSES}
+    uni = 'href="#universities" title="The universities piloting our courses"'
+    book = 'href="#library" title="The library: the books our courses are built around"'
     cells = [(len(K.COURSES), "courses, more coming", 'href="#courses" title="Browse the course library"'),
              (len(unis), "universities piloting", uni),
              (len(books), "books at the core", book),
@@ -396,6 +406,65 @@ def about_modal():
     </div>
   </div>
 </dialog>'''
+
+
+def _img(path):
+    """An image the repository actually has (so a missing cover never shows as a broken picture)."""
+    return path if path and os.path.exists(os.path.join(BS.ROOT, path)) else ""
+
+
+def library_section():
+    """The library of books the courses are built around, and the universities piloting them. Both grow with the catalog."""
+    books, unis = {}, {}
+    for c in K.COURSES:
+        books.setdefault(c["book"], {**c.get("book_info", {}), "author": c["author"], "courses": []})["courses"].append(c)
+        unis.setdefault(c["pilot_at"], {**c.get("pilot_info", {}), "courses": []})["courses"].append(c)
+    th = lambda c: f'--ca:{c["theme"]["accent"]};--cb:{c["theme"]["accent2"]};--ci:{c["theme"]["ink"]}'  # noqa: E731
+    taught = lambda cs: "".join(f'<a href="{c["page"]}">{E(c["code"])} · {E(c["title"])} →</a>' for c in cs)  # noqa: E731
+    ext = lambda url, label: f'<a class="ext" href="{E(url)}" target="_blank" rel="noopener">{label} ↗</a>' if url else ""  # noqa: E731
+
+    shelf = ""
+    for b, info in books.items():
+        cover = _img(info.get("cover", ""))
+        art = (f'<img src="{cover}" alt="Cover of {E(b)}" loading="lazy">' if cover else
+               f'<span class="bk" aria-hidden="true"><span class="sp"></span><b>{E(b)}</b><small>{E(info["author"])}</small></span>')
+        shelf += f'''<article class="card lib" style="{th(info["courses"][0])}">
+        <div class="cv book">{art}</div>
+        <div class="bd"><span class="lk">Book · {E(info.get("year", ""))}</span><h3>{E(b)}</h3><span class="by">by {E(info["author"])}</span>
+          <p class="sk">{E(info.get("about", ""))}</p>
+          <div class="mt">{taught(info["courses"])}{ext(info.get("url"), "See the book")}</div></div>
+      </article>'''
+    shelf += '''<div class="card soon"><div><b>Your book could be next</b>A full course built around it, with your name on every lesson.
+        <br><button type="button" class="abtn" data-talk="author" style="margin-top:12px">Book a conversation</button></div></div>'''
+
+    campus = ""
+    for n, u in unis.items():
+        logo = _img(u.get("logo", ""))
+        art = f'<img src="{logo}" alt="{E(n)}" loading="lazy">' if logo else f'<b class="uname">{E(n)}</b>'
+        campus += f'''<article class="card lib" style="{th(u["courses"][0])}">
+        <div class="cv uni">{art}</div>
+        <div class="bd"><span class="lk">{E(u.get("place", "University"))}</span><h3>{E(n)}</h3><span class="by">{E(u.get("dept", ""))}</span>
+          <p class="sk">{E(u.get("about", ""))}</p>
+          <div class="mt">{taught(u["courses"])}{ext(u.get("url"), "Visit the department")}</div></div>
+      </article>'''
+    campus += '''<div class="card soon"><div><b>Your university</b>Pilot a course with your department, taught by your instructor.
+        <br><button type="button" class="abtn" data-talk="university" style="margin-top:12px">Book a conversation</button></div></div>'''
+
+    return f'''<section id="library" class="alt">
+  <div class="w">
+    <div class="head"><div><span class="kick">The library</span><h2>Great books at the core</h2></div><span class="count">{len(books)} book{"s" if len(books) != 1 else ""}</span></div>
+    <p class="sub">Every course is built around one book, and credits its author on every lesson.</p>
+    <div class="grid">{shelf}</div>
+  </div>
+</section>
+
+<section id="universities">
+  <div class="w">
+    <div class="head"><div><span class="kick">Piloting universities</span><h2>Tried in real classrooms first</h2></div><span class="count">{len(unis)} universit{"ies" if len(unis) != 1 else "y"}</span></div>
+    <p class="sub">Every course runs a full semester at a university before it's shared with professors everywhere.</p>
+    <div class="grid">{campus}</div>
+  </div>
+</section>'''
 
 
 def partners_section():
@@ -470,6 +539,8 @@ def page():
     <p class="empty" id="empty" hidden>No course matches that yet. Try a subject, a skill, or a course code.</p>
   </div>
 </section>
+
+{library_section()}
 
 <section id="paths" class="alt">
   <div class="w">

@@ -28,6 +28,7 @@ h1,h2,h3{font-family:Poppins,Inter,'Segoe UI',system-ui,sans-serif;letter-spacin
 .alogo .wm b{font-family:Poppins,Inter,sans-serif;font-size:22px;font-weight:700;letter-spacing:-.01em}
 .alogo .wm b .c1{background:linear-gradient(90deg,#1d4f9c,#1e8fd6);-webkit-background-clip:text;background-clip:text;color:transparent}
 .alogo .wm b .c2{background:linear-gradient(90deg,#ff8a1f,#f2522e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.alogo .wm b .tm{font-size:.42em;font-weight:600;color:#566173;vertical-align:super;margin-left:1px;-webkit-text-fill-color:#566173}
 .alogo .wm small{font-size:10.5px;color:#566173;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
 .atop .explore{font-weight:700;font-size:14px;color:#fff;background:var(--a-blue);border-radius:6px;padding:9px 14px;text-decoration:none}
 .atop .explore:hover{background:var(--navy)}
@@ -47,8 +48,11 @@ h1,h2,h3{font-family:Poppins,Inter,'Segoe UI',system-ui,sans-serif;letter-spacin
 .abtn.warm:hover{filter:brightness(1.05)}
 .abtn.lg{padding:13px 24px;font-size:15.5px}
 .abtn.warm.lg{padding:14.5px 25.5px}
-@media (max-width:900px){.asearch,.anav .hide-sm{display:none}}
-@media (max-width:560px){.atop .explore{display:none}.anav{gap:8px}.anav .abtn{padding:8px 11px;font-size:13px}.alogo .wm small{display:none}}
+.anav a,.anav .abtn{white-space:nowrap}
+@media (max-width:1100px){.anav .hide-sm{display:none}}
+@media (max-width:900px){.asearch{display:none}}
+@media (max-width:640px){.atop .explore{display:none}}
+@media (max-width:560px){.anav{gap:8px}.anav .abtn{padding:8px 11px;font-size:13px}.alogo .wm small{display:none}}
 
 .afoot{background:#0d1b33;color:#c9d4e2;font-size:14px;margin-top:40px}
 .afoot::before{content:"";display:block;height:4px;background:var(--grad)}
@@ -76,6 +80,7 @@ h1,h2,h3{font-family:Poppins,Inter,'Segoe UI',system-ui,sans-serif;letter-spacin
 .lp-note{font-size:11.5px;line-height:1.4;color:#566173;padding:8px 10px 4px;border-top:1px solid #eef2f7;margin-top:4px}
 @media (max-width:560px){.lp-btn .lp-code{display:none}.lp-btn{padding:0 9px}}
 @media (max-width:420px){.atop .bar-in{padding:0 16px;gap:10px}.anav [data-join=login]{display:none}}
+@media (max-width:360px){.atop .bar-in{gap:6px}.alogo{gap:6px}.alogo img{width:32px;height:32px}.alogo .wm b{font-size:18px}.anav{gap:6px}.anav .abtn{padding:7px 9px;font-size:12.5px}.lp-btn{padding:0 7px}}
 /* Google Translate brings its own bar, tooltips and highlights: keep the page looking like ours */
 .skiptranslate>iframe,.goog-te-banner-frame,#goog-gt-tt,.goog-te-balloon-frame,.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf{display:none!important}
 body{top:0!important}
@@ -247,6 +252,24 @@ section{padding:56px 0}
 .card .sk{font-size:13.5px;color:#3b4658}
 .card .sk b{color:#1b2533}
 .card .mt{margin-top:auto;font-size:13px;color:#566173;padding-top:6px}
+.card.lib{cursor:default}
+.card .cv.book{display:grid;place-items:center;background:linear-gradient(150deg,color-mix(in srgb,var(--ca,#1d4f9c) 14%,#fff),color-mix(in srgb,var(--cb,#ff8a1f) 14%,#fff))}
+.card .cv.book img{width:auto;height:84%;object-fit:contain;box-shadow:0 10px 24px rgba(13,27,51,.28);border-radius:2px 4px 4px 2px}
+.card .cv.book .bk{position:relative;height:84%;aspect-ratio:2/3;border-radius:3px 7px 7px 3px;padding:12% 9% 9% 16%;display:flex;flex-direction:column;justify-content:space-between;color:#fff;
+  background:linear-gradient(150deg,var(--ca,#1d4f9c),var(--ci,#143a75));box-shadow:0 10px 24px rgba(13,27,51,.28),inset -3px 0 0 rgba(255,255,255,.25)}
+.card .cv.book .bk b{font-family:Poppins,Inter,sans-serif;font-size:15px;line-height:1.15}
+.card .cv.book .bk small{font-size:11px;opacity:.85}
+.card .cv.book .sp{position:absolute;left:0;top:0;bottom:0;width:8px;border-radius:3px 0 0 3px;background:var(--cb,#ff8a1f)}
+.card .cv.uni{display:grid;place-items:center;background:#fff;border-bottom:1px solid #eef2f7;padding:0 12%}
+.card .cv.uni img{width:100%;height:auto;max-height:62%;object-fit:contain}
+.card .cv.uni .uname{font-family:Poppins,Inter,sans-serif;font-size:22px;color:var(--ci,#143a75);text-align:center}
+.card .lk{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ca,#1d4f9c)}
+.card.lib h3{margin:0}
+.card .by{font-size:14px;color:#566173;margin-top:-4px}
+.card.lib .sk{margin:2px 0 0;line-height:1.5}
+.card.lib .mt{display:flex;flex-direction:column;gap:4px}
+.card.lib .mt a{color:var(--a-blue);font-weight:600;text-decoration:none}
+.card.lib .mt a:hover{text-decoration:underline}
 .card.soon{border-style:dashed;cursor:default;justify-content:center;align-items:center;text-align:center;padding:30px;background:#f8fafd;color:#566173}
 .card.soon:hover{box-shadow:none;transform:none}
 .card.soon b{display:block;font-family:Poppins,Inter,sans-serif;color:#143a75;font-size:18px;margin-bottom:4px}
@@ -335,7 +358,7 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
 <body>
 <header class="atop">
   <div class="bar-in">
-    <a class="alogo" href="#" aria-label="Aideation home"><img src="brand/aideation-mark.png" alt="" width="40" height="40"><span class="wm"><b translate="no" class="notranslate"><span class="c1">Aid</span><span class="c2">eation</span></b><small>A Boyer, LLC company</small></span></a>
+    <a class="alogo" href="#" aria-label="Aideation home"><img src="brand/aideation-mark.png" alt="" width="40" height="40"><span class="wm"><b translate="no" class="notranslate"><span class="c1">Aid</span><span class="c2">eation</span><sup class="tm" aria-label="trademark">™</sup></b><small>A Boyer, LLC company</small></span></a>
     <a class="explore" href="#courses">Explore</a>
     <label class="asearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="asearch" placeholder="What do you want to learn?" aria-label="Search courses"></label>
     <nav class="anav" aria-label="Account">
@@ -356,7 +379,7 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
       <h1>Great books, turned into <span class="g">courses</span> anyone can take.</h1>
       <p>Aideation builds each course around a book whose ideas deserve a classroom, pilots it at a university, and shares it with professors and learners everywhere.</p>
       <div class="ctas"><button type="button" class="abtn warm lg" data-join="join">Join for free</button><a class="abtn lg" href="#courses">Explore courses</a></div>
-      <div class="stats"><a class="stat" href="#courses" title="Browse the course library"><b>1</b><span>courses, more coming</span></a><a class="stat" href="https://www.umt.edu/" target="_blank" rel="noopener" title="University of Montana (opens their site)"><b>1</b><span>universities piloting</span></a><a class="stat" href="csci391.html#textbook" title="The Agentic AI Bible by Thomas R. Caldwell"><b>1</b><span>books at the core</span></a><a class="stat" href="#paths" title="How learning here works: free, no payment details"><b>$0</b><span>to learn</span></a></div>
+      <div class="stats"><a class="stat" href="#courses" title="Browse the course library"><b>1</b><span>courses, more coming</span></a><a class="stat" href="#universities" title="The universities piloting our courses"><b>1</b><span>universities piloting</span></a><a class="stat" href="#library" title="The library: the books our courses are built around"><b>1</b><span>books at the core</span></a><a class="stat" href="#paths" title="How learning here works: free, no payment details"><b>$0</b><span>to learn</span></a></div>
     </div>
     <div class="art"><div class="halo"><img class="logo" src="brand/aideation-mark-lg.webp" alt="Aideation: half brain, half light bulb"></div><button type="button" class="peek" data-dialog-open="about" aria-label="Watch What Aideation Does"><span class="pk-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="pk-t"><small>Aideation · About · 3 min</small><b>What Aideation Does</b></span><span class="pk-go" aria-hidden="true">Watch</span></button></div>
   </div>
@@ -375,6 +398,34 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
       </span>
     </button><div class="card soon" aria-hidden="false"><span><b>More courses on the way</b>Join for free to hear when the next one opens.</span></div></div>
     <p class="empty" id="empty" hidden>No course matches that yet. Try a subject, a skill, or a course code.</p>
+  </div>
+</section>
+
+<section id="library" class="alt">
+  <div class="w">
+    <div class="head"><div><span class="kick">The library</span><h2>Great books at the core</h2></div><span class="count">1 book</span></div>
+    <p class="sub">Every course is built around one book, and credits its author on every lesson.</p>
+    <div class="grid"><article class="card lib" style="--ca:#1d4f9c;--cb:#ff8a1f;--ci:#143a75">
+        <div class="cv book"><img src="brand/books/agentic-ai-bible.jpg" alt="Cover of The Agentic AI Bible" loading="lazy"></div>
+        <div class="bd"><span class="lk">Book · 2026</span><h3>The Agentic AI Bible</h3><span class="by">by Thomas R. Caldwell</span>
+          <p class="sk">A practical guide to AI agents: what makes a system an agent, the anatomy of one (model, tools, memory, loop, and when to stop), and when not to build one at all.</p>
+          <div class="mt"><a href="csci391.html">CSCI 391 · Agentic Artificial Intelligence →</a><a class="ext" href="https://www.amazon.com/clp/B0FJ9QGK8S" target="_blank" rel="noopener">See the book ↗</a></div></div>
+      </article><div class="card soon"><div><b>Your book could be next</b>A full course built around it, with your name on every lesson.
+        <br><button type="button" class="abtn" data-talk="author" style="margin-top:12px">Book a conversation</button></div></div></div>
+  </div>
+</section>
+
+<section id="universities">
+  <div class="w">
+    <div class="head"><div><span class="kick">Piloting universities</span><h2>Tried in real classrooms first</h2></div><span class="count">1 university</span></div>
+    <p class="sub">Every course runs a full semester at a university before it's shared with professors everywhere.</p>
+    <div class="grid"><article class="card lib" style="--ca:#1d4f9c;--cb:#ff8a1f;--ci:#143a75">
+        <div class="cv uni"><img src="brand/universities/umt.svg" alt="University of Montana" loading="lazy"></div>
+        <div class="bd"><span class="lk">Missoula, Montana</span><h3>University of Montana</h3><span class="by">Department of Computer Science</span>
+          <p class="sk">The University of Montana&#x27;s Department of Computer Science piloted CSCI 391 in Autumn 2026, the first course on the platform, taught as a special topic for upper-division students.</p>
+          <div class="mt"><a href="csci391.html">CSCI 391 · Agentic Artificial Intelligence →</a><a class="ext" href="https://www.umt.edu/computer-science/people/default.php" target="_blank" rel="noopener">Visit the department ↗</a></div></div>
+      </article><div class="card soon"><div><b>Your university</b>Pilot a course with your department, taught by your instructor.
+        <br><button type="button" class="abtn" data-talk="university" style="margin-top:12px">Book a conversation</button></div></div></div>
   </div>
 </section>
 
@@ -447,7 +498,7 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
     <div><h4>Learn</h4><a href="index.html#paths">How it works</a><a href="index.html#courses">Explore courses</a><button type="button" class="linklike" data-join="join" style="all:unset;cursor:pointer;display:block;margin:6px 0">Join for free</button></div>
     <div><h4>Teach</h4><a href="index.html#instructors">For instructors</a><a href="index.html#partners">Partner with us</a><button type="button" data-talk style="all:unset;cursor:pointer;display:block;margin:6px 0">Book a conversation</button><a class="locked" href="instructor-guide.html" title="Locked: for approved instructors"><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg>Instructor&#x27;s guide<span class="sr"> (locked)</span></a><a href="https://github.com/addiboyer24/CSCI391_ST_AgenticAI_Autumn2026" target="_blank" rel="noopener">Course repository</a></div>
   </div>
-  <div class="fine">© Boyer, LLC. Aideation is a Boyer, LLC company. Course content is free and open. Logos and course names belong to their owners; no university endorsement is implied.</div>
+  <div class="fine">© 2026 Boyer, LLC. All rights reserved. Aideation™ and the Aideation logo are trademarks of Boyer, LLC; Aideation is a Boyer, LLC company. Course content is free and open. Other logos and course names belong to their owners; no university endorsement is implied.</div>
 </footer>
 <dialog class="cmodal course" style="--ca:#1d4f9c;--cb:#ff8a1f;--ci:#143a75" id="course-csci391" aria-labelledby="cm-csci391-t">
   <div class="cm-top"><div><small>Aideation · Piloted at the University of Montana</small><h2 id="cm-csci391-t">CSCI 391 · Agentic Artificial Intelligence</h2></div>
