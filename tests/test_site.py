@@ -343,12 +343,9 @@ def test_every_page_offers_a_language_menu(catalog_html, course_html):
         assert '<script src="https://translate.google.com' not in html
 
 
-def test_hero_figures_link_to_what_they_count(catalog_html):
-    sec = re.search(r'<div class="stats">.*?</div>', catalog_html, re.S).group(0)
-    links = re.findall(r'<a class="stat" href="([^"]+)"', sec)
-    assert len(links) == 4
-    assert links[0] == "#courses" and links[3] == "#paths"
-    assert links[1] == "#universities" and links[2] == "#library"
+def test_hero_has_no_duplicate_figures(catalog_html):
+    """The platform's figures live in 'By the numbers', not in the hero as well."""
+    assert 'class="stats"' not in catalog_html and 'id="numbers"' in catalog_html
 
 
 def test_library_and_universities_list_every_book_and_pilot(catalog_html):

@@ -33,14 +33,6 @@ section{padding:56px 0}
 .hero h1 .g{background:var(--grad-warm);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{font-size:18.5px;color:#3b4658;max-width:560px;margin:0}
 .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
-.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:34px;padding-top:22px;border-top:1px solid #e1e7ef}
-.stats b{display:block;font-family:Poppins,Inter,sans-serif;font-size:26px;color:#143a75}
-.stats span{font-size:13.5px;color:#566173}
-.stats a.stat{display:block;text-decoration:none;border-radius:10px;padding:4px 8px;margin:-4px -8px;transition:background .15s}
-.stats a.stat:hover,.stats a.stat:focus-visible{background:#eef4fb}
-.stats a.stat:hover span{color:var(--a-blue);text-decoration:underline;text-underline-offset:3px}
-.stats a.stat span::after{content:" →";opacity:0;transition:opacity .15s}
-.stats a.stat:hover span::after,.stats a.stat:focus-visible span::after{opacity:1}
 .art{display:flex;flex-direction:column;align-items:center;gap:18px;max-width:460px;width:100%;justify-self:center}
 .halo{position:relative;aspect-ratio:1/1;width:88%}
 .halo::before{content:"";position:absolute;inset:4%;border-radius:50%;background:conic-gradient(from 200deg,#1d4f9c33,#1fc3c433,#7cc24233,#ffd21f33,#ff8a1f33,#e0306a33,#1d4f9c33);filter:blur(30px)}
@@ -246,7 +238,6 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
   section{padding:40px 0}
   .steps{grid-template-columns:minmax(0,1fr)}
   .mods{columns:1}
-  .stats{gap:18px}
 }
 """
 
@@ -371,19 +362,6 @@ def course_modal(c, n_tracks):
     </div>
   </div>
 </dialog>'''
-
-
-def stats():
-    """The hero figures, each a link to what it counts: the course library, the piloting university, the books, why it's free."""
-    unis = {c["pilot_at"] for c in K.COURSES}
-    books = {c["book"] for c in K.COURSES}
-    uni = 'href="#universities" title="The universities piloting our courses"'
-    book = 'href="#library" title="The library: the books our courses are built around"'
-    cells = [(len(K.COURSES), "courses, more coming", 'href="#courses" title="Browse the course library"'),
-             (len(unis), "universities piloting", uni),
-             (len(books), "books at the core", book),
-             ("$0", "to learn", 'href="#paths" title="How learning here works: free, no payment details"')]
-    return '<div class="stats">' + "".join(f'<a class="stat" {h}><b>{n}</b><span>{t}</span></a>' for n, t, h in cells) + "</div>"
 
 
 def company_track():
@@ -620,7 +598,6 @@ def page():
       <h1>Great books, turned into <span class="g">courses</span> anyone can take.</h1>
       <p>{K.BRAND["name"]} builds each course around a book whose ideas deserve a classroom, pilots it at a university, and shares it with professors and learners everywhere.</p>
       <div class="ctas"><button type="button" class="abtn warm lg" data-join="join">Join for free</button><a class="abtn lg" href="#courses">Explore courses</a></div>
-      {stats()}
     </div>
     <div class="art"><div class="halo"><img class="logo" src="{K.BRAND["mark_lg"]}" alt="{K.BRAND["name"]}: half brain, half light bulb"></div>{peek}</div>
   </div>
