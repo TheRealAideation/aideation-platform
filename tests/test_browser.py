@@ -387,8 +387,8 @@ def test_expanded_player_fills_a_phone_screen_and_goes_full_screen(open_page):
         assert "full" in page.locator("#dock").get_attribute("class")
         assert page.locator('[data-dk="full"]').get_attribute("aria-pressed") == "true"
         page.evaluate("document.exitFullscreen()")
-        page.wait_for_function("!document.fullscreenElement")
-        assert "full" not in page.locator("#dock").get_attribute("class")
+        # the class follows the browser's fullscreenchange event, which can land a moment after the exit
+        page.wait_for_function("!document.fullscreenElement && !document.getElementById('dock').classList.contains('full')")
 
 
 def test_phone_on_its_side_plays_like_a_music_video(open_page):
