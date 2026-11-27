@@ -350,3 +350,54 @@ def test_language_choice_loads_the_translator_and_is_remembered(open_page):
         page.click('.lp-menu [data-lang="en"]')
     assert page.evaluate("localStorage.getItem('aideation-lang')") == "en"
     assert "googtrans=/en/" not in page.evaluate("document.cookie")
+
+
+def _inside(page, sel):
+    r = page.evaluate(f"(() => {{ const b = document.querySelector('{sel}').getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom, innerWidth, innerHeight]; }})()")
+    l, t, rt, bt, w, h = r
+    assert l >= 0 and t >= 0 and rt <= w and bt <= h, f"{sel} off screen: {r}"
+
+
+@pytest.mark.parametrize("width", [320, 375])
+def test_menus_stay_on_screen_on_phones(open_page, width):
+    page = open_page(viewport={"width": width, "height": 640})
+    page.locator(".atop .lp-btn").click()
+    _inside(page, ".atop .lp-menu")
+    page.keyboard.press("Escape")
+    page.locator('[data-pl="play"]').click()
+    page.evaluate("document.querySelector('#dock video').pause()")
+    page.locator('[data-dk="expand"]').click()
+    page.locator(".dk-voices .vp-btn").click()
+    _inside(page, ".dk-voices .vp-menu")
+
+
+def test_expanded_player_fills_a_phone_screen_and_goes_full_screen(open_page):
+    page = open_page(viewport={"width": 375, "height": 740})
+    page.locator('[data-pl="play"]').click()
+    page.evaluate("document.querySelector('#dock video').pause()")
+    page.locator('[data-dk="expand"]').click()
+    box = page.locator("#dock").bounding_box()
+    assert box["x"] == 0 and box["y"] == 0 and box["width"] == 375 and box["height"] == 740
+    video = page.locator(".dk-video").bounding_box()
+    title = page.locator(".dk-info").bounding_box()
+    assert video["height"] > 300 and video["y"] + video["height"] <= title["y"]
+    page.locator('[data-dk="full"]').click()
+    page.wait_for_timeout(300)
+    if page.evaluate("document.fullscreenElement && document.fullscreenElement.id") == "dock":
+        assert "full" in page.locator("#dock").get_attribute("class")
+        assert page.locator('[data-dk="full"]').get_attribute("aria-pressed") == "true"
+        page.evaluate("document.exitFullscreen()")
+        page.wait_for_function("!document.fullscreenElement")
+        assert "full" not in page.locator("#dock").get_attribute("class")
+
+
+def test_phone_on_its_side_plays_like_a_music_video(open_page):
+    page = open_page(viewport={"width": 740, "height": 360})
+    page.locator('[data-pl="play"]').click()
+    page.locator('[data-dk="expand"]').click()
+    video = page.locator(".dk-video").bounding_box()
+    assert video["width"] >= 738 and video["height"] >= 358, video      # edge to edge
+    page.evaluate("document.querySelector('#dock video').play().catch(() => {})")
+    page.wait_for_function("document.getElementById('dock').classList.contains('idle')", timeout=6000)
+    page.mouse.click(370, 120)                                            # one tap: controls back, still playing
+    assert "idle" not in page.locator("#dock").get_attribute("class")

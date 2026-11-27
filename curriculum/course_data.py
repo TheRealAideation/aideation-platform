@@ -88,7 +88,7 @@ MODULES = [
         "framework": ("What an agent is NOT", [
             "A chatbot — RAG gives information, not agency",
             "RPA — drives a UI deterministically; nothing inside decides",
-            "A workflow engine — the workflow owns the plan; an agent owns its plan",
+            "A workflow engine — you write the plan and the engine follows it; an agent makes its own plan",
             "A classical planner — a cousin, not a twin",
         ]),
         "objectives": [
@@ -100,7 +100,7 @@ MODULES = [
         "branches": [
             ("Working definition", ["Goal in natural language", "Chooses next action from tools", "Observes, repeats, or gives up"]),
             ("Not a chatbot", ["Text a user reads vs. actions a system runs", "RAG ≠ agency"]),
-            ("Not RPA / workflows", ["Workflow owns the plan", "Can you draw the DAG? Use a workflow"]),
+            ("Not RPA / workflows", ["You write the plan", "Can you draw the DAG? Use a workflow"]),
             ("Three horsemen", ["Unbounded loops", "Confidently wrong answers", "Stubborn retries"]),
             ("Autonomy theater", ["Impressive demo, collapses in production", "Chose 'agent' before the problem"]),
             ("What changed 2022–25", ["Tool-use–trained models", "MCP standardizes tool access"]),

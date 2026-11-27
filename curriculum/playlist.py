@@ -17,6 +17,7 @@ ICONS = {
     "more": '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18.5" cy="12" r="1.8" fill="currentColor"/></svg>',
     "download": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     "expand": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    "full": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     "close": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     "cc": '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
 }
@@ -128,6 +129,7 @@ def html_block(tracks, sets, course, here, voices, media_stem, cover_art, module
     <button type="button" class="dk-ic cc" data-dk="cc" aria-pressed="true" aria-label="Captions">{ICONS["cc"]}</button>
     <button type="button" class="dk-ic like" data-dk="like" aria-pressed="false" aria-label="Like this track">{ICONS["heart"]}</button>
     <button type="button" class="dk-ic" data-dk="expand" aria-pressed="false" aria-label="Expand player">{ICONS["expand"]}</button>
+    <button type="button" class="dk-ic" data-dk="full" aria-pressed="false" aria-label="Full screen" title="Full screen">{ICONS["full"]}</button>
     <button type="button" class="dk-ic" data-dk="close" aria-label="Close player">{ICONS["close"]}</button>
   </div>
 </div>'''
@@ -227,11 +229,14 @@ CSS = r"""
 .dk-voices .vp-btn{border-color:transparent;width:36px;height:36px}
 /* expanded: the Now Playing view */
 .dock.big{top:84px;bottom:14px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto auto;justify-items:center;align-content:center;gap:14px;padding:22px}
-.dock.big .dk-video{width:min(100%,calc((100vh - 360px) * 16 / 9));border-radius:14px}
+.dock.big .dk-video{width:100%;height:100%;min-height:0;aspect-ratio:auto;border-radius:14px;background:#000}
 .dock.big .dk-video video{object-fit:contain}
 .dock.big .dk-info{text-align:center}
 .dock.big .dk-info b{font-size:22px}
 .dock.big .dk-scrub{width:min(640px,100%)}
+/* full screen: the Now Playing view fills the screen, video above the title and controls */
+.dock.full{position:fixed;inset:0;width:100vw;max-width:none;transform:none;border-radius:0;box-shadow:none;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.dock.full .dk-video{border-radius:8px}
 body.docked{padding-bottom:110px}
 @media (max-width:900px){
   .pl-head{flex-direction:column;align-items:flex-start;gap:18px}
@@ -243,11 +248,33 @@ body.docked{padding-bottom:110px}
   .dk-video{width:88px}
   .dk-scrub{grid-column:1/-1;order:5}
   .dk-side{grid-column:1/-1;order:6;justify-content:center}
+  .dock.big{top:0;bottom:0;left:0;width:100vw;transform:none;border-radius:0;gap:10px;padding:14px 12px calc(14px + env(safe-area-inset-bottom))}
+  .dock.big .dk-info b{font-size:18px}
 }
 @media (max-width:560px){
   .pl-row{grid-template-columns:28px minmax(0,1fr) 28px 28px 36px 28px;gap:6px;padding:6px 4px}
   .pl-art{display:none}
   .pl-cover{width:160px}
+}
+/* a phone on its side, player expanded: the video fills the screen and the controls float over it (like a music video) */
+@media (orientation:landscape) and (max-height:520px){
+  .dock.big{inset:0;top:0;bottom:0;left:0;width:100vw;height:100vh;height:100dvh;transform:none;border-radius:0;box-shadow:none;padding:0;gap:0;background:#000;
+    grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto auto;color:#fff}
+  .dock.big .dk-video{grid-row:1/-1;grid-column:1;width:100%;height:100%;border-radius:0;order:0}
+  .dock.big>:not(.dk-video){grid-column:1;z-index:2;transition:opacity .3s;order:0;
+    padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+  .dock.big::after{content:"";grid-row:2/-1;grid-column:1;justify-self:stretch;align-self:stretch;z-index:1;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.62) 30%,rgba(0,0,0,.88));pointer-events:none;transition:opacity .3s}
+  .dock.big .dk-info{grid-row:2;align-self:end;text-align:left;justify-self:stretch;padding-top:28px}
+  .dock.big .dk-info b{font-size:17px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+  .dock.big .dk-info small{color:#d5deea}
+  .dock.big .dk-scrub{grid-row:3;width:100%;color:#d5deea}
+  .dock.big .dk-ctrl{grid-row:4;justify-self:center}
+  .dock.big .dk-side{grid-row:5;justify-self:center;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  .dock.big .dk-ic,.dock.big .dk-voices{color:#fff}
+  .dock.big .dk-ic.big{background:#fff;color:#0d1b33}
+  .dock.big .dk-ic:hover:not(.big){background:rgba(255,255,255,.16)}
+  .dock.big.idle>:not(.dk-video),.dock.big.idle::after{opacity:0;pointer-events:none}
+  .dock.big.idle{cursor:none}
 }
 @media (prefers-reduced-motion:reduce){.pl-num .eqz b{animation:none}}
 """
@@ -371,9 +398,57 @@ JS = r"""
     else if (a === 'next') step(1);
     else if (a === 'like' && cur >= 0) toggle(liked, LKEY, rows[cur].dataset.vid);
     else if (a === 'cc') { var on = dk.getAttribute('aria-pressed') !== 'true'; dk.setAttribute('aria-pressed', String(on)); if (video.textTracks[0]) video.textTracks[0].mode = on ? 'showing' : 'hidden'; }
-    else if (a === 'expand') { var big = !dock.classList.contains('big'); dock.classList.toggle('big', big); dk.setAttribute('aria-pressed', String(big)); }
+    else if (a === 'expand') { var big = !dock.classList.contains('big'); dock.classList.toggle('big', big); dk.setAttribute('aria-pressed', String(big)); landscape(); }
+    else if (a === 'full') fullscreen(dk);
     else if (a === 'close') { video.pause(); dock.hidden = true; dock.classList.remove('big'); document.body.classList.remove('docked'); rows.forEach(function (x) { x.classList.remove('on', 'paused'); }); cur = -1; }
   });
+  // full screen: the whole Now Playing view where the browser allows it, else the phone's own video full screen (iPhone)
+  function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fullscreen(btn) {
+    if (fsEl() === dock) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    var req = dock.requestFullscreen || dock.webkitRequestFullscreen;
+    function native() { if (video.webkitEnterFullscreen) video.webkitEnterFullscreen(); }
+    if (!req) { native(); return; }
+    dock.classList.add('big'); dock.querySelector('[data-dk=expand]').setAttribute('aria-pressed', 'true');
+    try {
+      var p = req.call(dock), turn = function () { try { if (screen.orientation && screen.orientation.lock && window.matchMedia('(pointer: coarse)').matches) screen.orientation.lock('landscape').catch(function () {}); } catch (e2) {} };
+      if (p && p.then) p.then(turn, native); else turn();
+    } catch (err) { native(); }
+  }
+  function fsSync() {
+    var on = fsEl() === dock, b = dock.querySelector('[data-dk=full]');
+    if (!on) { autoFull = false; try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e2) {} }
+    dock.classList.toggle('full', on);
+    b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen'); b.title = b.getAttribute('aria-label');
+    if (window.aideationFitMenus) window.aideationFitMenus();
+  }
+  // phone on its side: music-video mode. The controls fade while it plays; a tap brings them back.
+  var landQ = window.matchMedia('(orientation: landscape) and (max-height: 520px)'), idleT = 0, autoFull = false;
+  function wake() {
+    clearTimeout(idleT); dock.classList.remove('idle');
+    if (landQ.matches && dock.classList.contains('big') && !video.paused) idleT = setTimeout(function () { dock.classList.add('idle'); }, 3000);
+  }
+  function landscape() {
+    if (landQ.matches && dock.classList.contains('big') && !dock.hidden) {
+      wake();
+      // where the browser allows it, hide its bars too (Android); a refusal just leaves the screen-filling layout
+      var req = dock.requestFullscreen || dock.webkitRequestFullscreen;
+      if (req && !fsEl()) { try { var p = req.call(dock); autoFull = true; if (p && p.catch) p.catch(function () { autoFull = false; }); } catch (err) { autoFull = false; } }
+    } else {
+      clearTimeout(idleT); dock.classList.remove('idle');
+      if (autoFull && fsEl() === dock && !landQ.matches) { autoFull = false; (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+    }
+  }
+  if (landQ.addEventListener) landQ.addEventListener('change', landscape); else if (landQ.addListener) landQ.addListener(landscape);
+  dock.addEventListener('pointerdown', function (e) {
+    if (dock.classList.contains('idle')) { e.preventDefault(); e.stopPropagation(); wake(); return; }   // first tap only shows the controls
+    wake();
+  }, true);
+  dock.addEventListener('click', function (e) { if (landQ.matches && dock.classList.contains('big') && e.target.closest('.dk-video')) wake(); });
+  video.addEventListener('play', wake);
+  video.addEventListener('pause', wake);
+  document.addEventListener('fullscreenchange', fsSync);
+  document.addEventListener('webkitfullscreenchange', fsSync);
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
       if (dock.classList.contains('big')) { dock.classList.remove('big'); dock.querySelector('[data-dk=expand]').setAttribute('aria-pressed', 'false'); }
