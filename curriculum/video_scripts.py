@@ -45,11 +45,11 @@ LECTURES = [
                 "Then it observes the result, and repeats the cycle until it judges the goal is met, or gives up.",
             ]},
             {"type": "bullets", "kicker": "What an agent is not", "heading": "Four common confusions",
-             "bullets": ["A chatbot — RAG gives information, not agency", "RPA — scripted UI clicks; nothing decides", "A workflow engine — the workflow owns the plan", "A classical planner — a cousin, not a twin"], "lines": [
+             "bullets": ["A chatbot — RAG gives information, not agency", "RPA — scripted UI clicks; nothing decides", "A workflow engine — you write the plan; the engine follows it", "A classical planner — a cousin, not a twin"], "lines": [
                 "Four kinds of systems get confused with agents.",
                 "A chatbot produces text a person reads. An agent produces actions a system executes. Retrieval gives a chatbot information, not agency.",
                 "Robotic process automation drives a user interface from a script. Music comes out of a player piano, but nothing inside is deciding.",
-                "A workflow engine owns its plan. An agent owns its plan. If you can draw your problem on a whiteboard as a graph, you probably want a workflow.",
+                "In a workflow engine, you write the plan and the engine follows it. An agent has to make its own plan as it goes. If you can draw your problem on a whiteboard as a graph, you probably want a workflow.",
                 "And classical planners are serious ancestors of agents. Cousins, not twins.",
             ]},
             {"type": "bullets", "kicker": "Production failure modes", "heading": "The three horsemen",

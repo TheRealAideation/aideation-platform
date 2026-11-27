@@ -61,22 +61,22 @@ Record each result, and explain what it shows. A fluent, confident answer is not
 Use the definition from track one: a goal, choosing its own next action from tools, acting on an environment, observing, and repeating.
 
 16
-00:01:58.106 --> 00:02:04.649
+00:01:58.106 --> 00:02:04.664
 Then extend the chatbot with Tavily web search, so its answers can draw on current information.
 
 17
-00:02:05.029 --> 00:02:13.488
+00:02:05.044 --> 00:02:13.502
 Notice who decides when to search. In this lab, your code does. Next lab, the model will.
 
 18
-00:02:13.868 --> 00:02:21.171
+00:02:13.882 --> 00:02:21.186
 And experiment with the system prompt. It's the simplest way to change how the whole application behaves.
 
 19
-00:02:22.771 --> 00:02:25.360
+00:02:22.786 --> 00:02:25.375
 Here's the whole lab on one board.
 
 20
-00:02:25.740 --> 00:02:31.859
+00:02:25.755 --> 00:02:31.874
 Next, in lab two, we hand the model the controls. See you there.
 

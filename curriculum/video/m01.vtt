@@ -49,54 +49,54 @@ Then it observes the result, and repeats the cycle until it judges the goal is m
 Four kinds of systems get confused with agents.
 
 13
-00:01:15.442 --> 00:01:26.680
+00:01:15.442 --> 00:01:26.710
 A chatbot produces text a person reads. An agent produces actions a system executes. Retrieval gives a chatbot information, not agency.
 
 14
-00:01:27.060 --> 00:01:36.717
+00:01:27.090 --> 00:01:36.747
 Robotic process automation drives a user interface from a script. Music comes out of a player piano, but nothing inside is deciding.
 
 15
-00:01:37.097 --> 00:01:47.815
-A workflow engine owns its plan. An agent owns its plan. If you can draw your problem on a whiteboard as a graph, you probably want a workflow.
+00:01:37.127 --> 00:01:50.820
+In a workflow engine, you write the plan and the engine follows it. An agent has to make its own plan as it goes. If you can draw your problem on a whiteboard as a graph, you probably want a workflow.
 
 16
-00:01:48.195 --> 00:01:54.819
+00:01:51.200 --> 00:01:57.823
 And classical planners are serious ancestors of agents. Cousins, not twins.
 
 17
-00:01:56.419 --> 00:02:01.187
+00:01:59.423 --> 00:02:04.192
 In production, agent incidents tend to arrive as three horsemen.
 
 18
-00:02:01.567 --> 00:02:07.001
+00:02:04.572 --> 00:02:10.006
 Unbounded loops. Confidently wrong answers. And stubborn retries.
 
 19
-00:02:07.381 --> 00:02:15.469
+00:02:10.386 --> 00:02:18.473
 Every production agent needs explicit termination conditions, limits, and a way to recognize when it can't safely finish the job.
 
 20
-00:02:17.069 --> 00:02:22.232
+00:02:20.073 --> 00:02:25.237
 From the enterprise side, there's a name for this: autonomy theater.
 
 21
-00:02:22.612 --> 00:02:27.506
+00:02:25.617 --> 00:02:30.511
 Systems that look autonomous in a demo, and collapse in production.
 
 22
-00:02:27.886 --> 00:02:36.419
+00:02:30.891 --> 00:02:39.424
 It's usually not a technical failure. It's a product decision, made before anyone asked whether an agent was the right tool.
 
 23
-00:02:36.799 --> 00:02:43.657
+00:02:39.804 --> 00:02:46.662
 So before asking, is the model good enough, ask, have we built the right thing for the problem?
 
 24
-00:02:45.257 --> 00:02:49.791
+00:02:48.262 --> 00:02:52.796
 Here's today's map. Use it to review before the quiz.
 
 25
-00:02:50.171 --> 00:02:56.930
+00:02:53.176 --> 00:02:59.934
 Next time, we'll build the smallest thing that deserves to be called an agent. See you then.
 

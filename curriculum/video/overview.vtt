@@ -25,118 +25,118 @@ This course is about closing that gap: building agents that act, and keeping the
 The tour has four parts. Part one is foundations.
 
 7
-00:00:45.861 --> 00:00:54.219
+00:00:45.861 --> 00:00:54.234
 First, what an agent actually is: a system that chooses its own next action, not a chatbot with extra steps.
 
 8
-00:00:54.599 --> 00:01:03.522
+00:00:54.614 --> 00:01:03.538
 Then the smallest real agent: a system prompt, a set of tools, and a loop, plus the fifty years of ideas behind it.
 
 9
-00:01:03.902 --> 00:01:10.621
+00:01:03.918 --> 00:01:10.636
 Next, its anatomy: model, tools, memory, loop, and a termination policy.
 
 10
-00:01:11.001 --> 00:01:17.724
+00:01:11.016 --> 00:01:17.739
 And the most underrated skill in the field: knowing when a workflow or a single model call is the better answer.
 
 11
-00:01:19.324 --> 00:01:22.068
+00:01:19.339 --> 00:01:22.083
 Part two builds the capabilities.
 
 12
-00:01:22.448 --> 00:01:28.072
+00:01:22.463 --> 00:01:28.087
 The model proposes, and typed tool contracts decide what actually happens.
 
 13
-00:01:28.452 --> 00:01:35.580
+00:01:28.467 --> 00:01:35.595
 Memory gives the agent continuity: working, episodic, semantic, and procedural.
 
 14
-00:01:35.960 --> 00:01:40.599
+00:01:35.975 --> 00:01:40.614
 Planning turns an open-ended goal into a budgeted sequence of steps.
 
 15
-00:01:40.979 --> 00:01:46.272
+00:01:40.994 --> 00:01:46.287
 And the Model Context Protocol standardizes how agents reach tools and data.
 
 16
-00:01:47.872 --> 00:01:50.256
+00:01:47.887 --> 00:01:50.271
 Part three is architecture.
 
 17
-00:01:50.636 --> 00:01:56.150
+00:01:50.651 --> 00:01:56.165
 Single-agent patterns make one agent more organized, not just more capable.
 
 18
-00:01:56.530 --> 00:02:02.083
+00:01:56.545 --> 00:02:02.098
 Multi-agent systems coordinate a team, with typed messages and shared state.
 
 19
-00:02:02.463 --> 00:02:08.527
+00:02:02.478 --> 00:02:08.542
 Human oversight goes where the risk is: approvals in the loop, and monitoring on it.
 
 20
-00:02:08.907 --> 00:02:15.205
+00:02:08.922 --> 00:02:15.220
 And long-running agents survive restarts, throttling, and runs that last for days.
 
 21
-00:02:16.805 --> 00:02:19.889
+00:02:16.820 --> 00:02:19.904
 Part four hardens it all for production.
 
 22
-00:02:20.269 --> 00:02:28.413
+00:02:20.284 --> 00:02:28.428
 You'll trace, evaluate, and watch for drift, so you know not just that the agent ran, but that it behaved.
 
 23
-00:02:28.793 --> 00:02:36.181
+00:02:28.808 --> 00:02:36.196
 You'll put guardrails at every boundary, because no prompt, by itself, is a security boundary.
 
 24
-00:02:36.561 --> 00:02:41.530
+00:02:36.576 --> 00:02:41.545
 And you'll finish with a capstone that brings evidence, not just a demo.
 
 25
-00:02:43.130 --> 00:02:45.709
+00:02:43.145 --> 00:02:45.724
 Along the way, you build.
 
 26
-00:02:46.089 --> 00:02:52.682
+00:02:46.104 --> 00:02:52.707
 Five labs take you from a bare chatbot to a hardened, tool-routing agent and an M C P server.
 
 27
-00:02:53.062 --> 00:02:59.715
+00:02:53.087 --> 00:02:59.740
 At the midterm you build Encore, a music agent with memory, tools, and approval before it writes.
 
 28
-00:03:00.095 --> 00:03:05.414
+00:03:00.120 --> 00:03:05.439
 And in the final, Encore Ensemble, your soloist becomes a band.
 
 29
-00:03:07.014 --> 00:03:09.688
+00:03:07.039 --> 00:03:09.713
 Every module runs the same way.
 
 30
-00:03:10.068 --> 00:03:15.512
+00:03:10.093 --> 00:03:15.537
 Watch its track, an illustrated lecture like this one, and keep its map.
 
 31
-00:03:15.892 --> 00:03:18.896
+00:03:15.917 --> 00:03:18.921
 Read the matching chapter of the textbook.
 
 32
-00:03:19.276 --> 00:03:23.330
+00:03:19.301 --> 00:03:23.355
 Take the practice check, as many times as you like.
 
 33
-00:03:23.710 --> 00:03:27.449
+00:03:23.735 --> 00:03:27.474
 And apply it, in that week's lab or project.
 
 34
-00:03:29.049 --> 00:03:34.877
+00:03:29.074 --> 00:03:34.902
 Here's the whole course on one board. Download it, and keep it next to you.
 
 35
-00:03:35.257 --> 00:03:39.886
+00:03:35.282 --> 00:03:39.911
 Ready? Track one is up next: Opening Act.
 

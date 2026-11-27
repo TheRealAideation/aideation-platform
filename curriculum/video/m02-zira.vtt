@@ -13,118 +13,118 @@ We'll build the minimum viable agent, place it on a five-level ladder, and take 
 Start with one customer message about a dented kettle.
 
 4
-00:00:20.636 --> 00:00:24.894
+00:00:20.636 --> 00:00:25.014
 A chatbot apologizes and suggests contacting support.
 
 5
-00:00:25.274 --> 00:00:33.727
+00:00:25.394 --> 00:00:33.847
 An agent looks up the order, checks refund eligibility, issues the refund through a narrowly scoped tool, and confirms.
 
 6
-00:00:34.107 --> 00:00:38.321
+00:00:34.227 --> 00:00:38.441
 Each step is chosen based on what it observed in the step before.
 
 7
-00:00:39.921 --> 00:00:47.674
+00:00:40.041 --> 00:00:47.794
 The minimum viable agent needs three ingredients: a system prompt, a set of tools, and the user's message.
 
 8
-00:00:48.054 --> 00:00:53.273
+00:00:48.174 --> 00:00:53.393
 Then a loop: reason, act, observe, and reason again.
 
 9
-00:00:53.653 --> 00:00:58.066
+00:00:53.773 --> 00:00:58.186
 Good tools each do one narrow thing, with an explicit schema.
 
 10
-00:00:58.446 --> 00:01:03.115
+00:00:58.566 --> 00:01:03.235
 And remember: the toolset defines the agent's blast radius.
 
 11
-00:01:04.715 --> 00:01:08.334
+00:01:04.835 --> 00:01:08.454
 Use this five-level ladder to name a system honestly.
 
 12
-00:01:08.714 --> 00:01:13.518
+00:01:08.834 --> 00:01:13.638
 Level zero is scripted automation. No model required.
 
 13
-00:01:13.898 --> 00:01:19.841
+00:01:14.018 --> 00:01:19.961
 Level one uses a language model as a text function. Level two adds tools.
 
 14
-00:01:20.221 --> 00:01:29.414
+00:01:20.341 --> 00:01:29.534
 Level three adds explicit planning. Level four adds memory that persists across sessions, and with it, the risk of memory poisoning.
 
 15
-00:01:29.794 --> 00:01:36.352
+00:01:29.914 --> 00:01:36.472
 Level five is multiple agents, or general computer use, with failure modes all its own.
 
 16
-00:01:37.952 --> 00:01:40.141
+00:01:38.072 --> 00:01:40.261
 Three classic traps.
 
 17
-00:01:40.521 --> 00:01:45.035
+00:01:40.641 --> 00:01:45.155
 Treating the model as ground truth instead of checking the system of record.
 
 18
-00:01:45.415 --> 00:01:49.169
+00:01:45.535 --> 00:01:49.289
 Assuming that longer thinking always means better answers.
 
 19
-00:01:49.549 --> 00:01:56.347
+00:01:49.669 --> 00:01:56.467
 And confusing a long list of tools with real capability. More tools often means more confusion.
 
 20
-00:01:57.947 --> 00:02:02.636
+00:01:58.067 --> 00:02:02.756
 Following Caldwell's chapter two, very little here is brand new.
 
 21
-00:02:03.016 --> 00:02:09.134
+00:02:03.136 --> 00:02:09.254
 STRIPS and SHRDLU, in the early seventies, already planned actions toward goals.
 
 22
-00:02:09.514 --> 00:02:15.123
+00:02:09.634 --> 00:02:15.243
 Expert systems ran into the frame problem: knowing what doesn't change when you act.
 
 23
-00:02:15.503 --> 00:02:21.176
+00:02:15.623 --> 00:02:21.296
 The belief, desire, intention model gave us vocabulary we still use.
 
 24
-00:02:21.556 --> 00:02:28.809
+00:02:21.676 --> 00:02:28.929
 What changed recently is the infrastructure: models trained to use tools, and protocols to connect them.
 
 25
-00:02:30.409 --> 00:02:35.883
+00:02:30.529 --> 00:02:36.003
 Your course designer, Addison Boyer, has a personal connection to this era.
 
 26
-00:02:36.263 --> 00:02:47.600
+00:02:36.383 --> 00:02:47.720
 Addison's first job after graduate school was at a startup whose product ran on Lisp routines inside AutoCAD. A lot of CAD and mapping software still has Lisp under the hood.
 
 27
-00:02:47.980 --> 00:02:59.517
+00:02:48.100 --> 00:02:59.637
 The expert systems of that lineage did impressive things. DENDRAL identified molecules from mass spectrometry data. MYCIN diagnosed bacterial infections.
 
 28
-00:02:59.897 --> 00:03:06.176
+00:03:00.017 --> 00:03:06.296
 But each one took years of hand-authored expertise, and couldn't easily be extended to anything new.
 
 29
-00:03:06.556 --> 00:03:13.614
+00:03:06.676 --> 00:03:13.734
 Most never broke even on the effort. That's a cost lesson worth remembering when you scope an agent today.
 
 30
-00:03:15.214 --> 00:03:17.673
+00:03:15.334 --> 00:03:17.793
 Here's the map for this module.
 
 31
-00:03:18.053 --> 00:03:27.341
+00:03:18.173 --> 00:03:27.461
 In the enterprise world, most systems shipped at level one or two call themselves level four. Name the level honestly in your design doc.
 
 32
-00:03:27.721 --> 00:03:33.370
+00:03:27.841 --> 00:03:33.490
 In lab, you'll build your first minimum viable agent. See you there.
 

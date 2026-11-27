@@ -41,38 +41,38 @@ Every tool returns a typed result, and errors are observations too, so the model
 And anything that changes your account waits for approval, with rate limits and timeouts around every call.
 
 11
-00:01:17.853 --> 00:01:23.441
+00:01:17.853 --> 00:01:23.561
 What makes Encore more than a chatbot is memory, all four kinds from track six.
 
 12
-00:01:23.821 --> 00:01:30.494
+00:01:23.941 --> 00:01:30.614
 Working memory holds this conversation. Episodic memory recalls the one from last week.
 
 13
-00:01:30.874 --> 00:01:40.782
+00:01:30.994 --> 00:01:40.902
 Semantic memory knows how ListenBrainz and its exports work. Procedural memory follows Encore's rules, like never exporting without approval.
 
 14
-00:01:41.162 --> 00:01:48.700
+00:01:41.282 --> 00:01:48.820
 Add a retention policy, a way to delete everything about a user, and defenses against stale or polluted memories.
 
 15
-00:01:50.300 --> 00:01:58.228
+00:01:50.420 --> 00:01:58.348
 Evaluate your retrieval first: chunking, recall, and hybrid search, before you build the agent layer on top.
 
 16
-00:01:58.608 --> 00:02:06.386
+00:01:58.728 --> 00:02:06.506
 Then test the whole agent on held-out requests, and measure accuracy, latency, cost, and run-to-run variance.
 
 17
-00:02:06.766 --> 00:02:14.290
+00:02:06.886 --> 00:02:14.410
 There are two workshop checkpoints along the way, and you'll present your Encore, with its evidence, to the class.
 
 18
-00:02:15.890 --> 00:02:18.434
+00:02:16.010 --> 00:02:18.554
 Here's the project on one board.
 
 19
-00:02:18.814 --> 00:02:23.482
+00:02:18.934 --> 00:02:23.602
 Build it well. Your final project starts from this code.
 

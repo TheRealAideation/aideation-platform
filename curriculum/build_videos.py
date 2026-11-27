@@ -65,7 +65,7 @@ SAY_FIXES = [  # spoken-form fixes so captions stay readable while the voice pro
     (r"\bMVP\b", "M-V-P"), (r"\bPII\b", "P-I-I"), (r"\bregex\b", "rej-ex"), (r"\.env\b", "dot env"), (r"\bMBIDs?\b", "M-B-I-Ds"),
     (r"\bHTTPS\b", "H-T-T-P-S"), (r"\bVS Code\b", "V-S Code"), (r"\bUI\b", "U-I"),
     (r"\bReAct\b", "re-act"), (r"\bRLHF\b", "R-L-H-F"), (r"\bSETNX\b", "set-N-X"), (r"\bAPI\b", "A-P-I"),
-    (r"\bAPIs\b", "A-P-I's"), (r"\bSSE\b", "S-S-E"), (r"\bBM25\b", "B-M-25"), (r"—", ", "), (r"\$(\d+)", r"\1 dollars"),
+    (r"\bAPIs\b", "A-P-I's"), (r"\b([Cc])hatbots\b", r"\1hat bots"), (r"\b([Cc])hatbot\b", r"\1hat bot"),(r"\bSSE\b", "S-S-E"), (r"\bBM25\b", "B-M-25"), (r"—", ", "), (r"\$(\d+)", r"\1 dollars"),
     # "resume" in these scripts is always the verb (to continue), never the noun (a CV): say it that way
     (r"\b([Rr])esumed\b", r"\1e-zoomed"), (r"\b([Rr])esuming\b", r"\1e-zooming"), (r"\b([Rr])esumes\b", r"\1e-zooms"), (r"\b([Rr])esume\b", r"\1e-zoom"),
 ]
