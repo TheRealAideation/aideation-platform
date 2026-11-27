@@ -286,8 +286,9 @@ JS = r"""
   if (!rows.length || !dock) return;
   var video = dock.querySelector('video'), source = video.querySelector('source'), track = video.querySelector('track');
   var LKEY = 'aideation-liked', FKEY = 'aideation-favorites', VKEY = 'csci391-voice', CKEY = 'aideation-liked-courses';
-  function load(k) { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } }
-  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  var P = window.Aideation.progress;
+  function load(k) { return P.get(k, {}) || {}; }
+  function save(k, v) { P.set(k, v); }
   var liked = load(LKEY), favs = load(FKEY), courses = load(CKEY);
   var voice = (function () { try { return localStorage.getItem(VKEY) || 'david'; } catch (e) { return 'david'; } })();
   var cur = -1, shuffle = false, order = rows.map(function (_, i) { return i; });

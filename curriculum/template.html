@@ -374,6 +374,7 @@ dialog img{width:100%;height:auto}
 }
 @media print{.top,.contents,.cta,.hero,.progress,.go{display:none}.page{display:block}.module{break-inside:auto}.row{break-inside:avoid}}
 /*PLAYLIST:css*/
+/*DASH:css*/
 /*SHELL:css*/
 </style>
 </head>
@@ -396,6 +397,8 @@ dialog img{width:100%;height:auto}
     $hero
   </div>
 </div>
+
+<div class="wrap"><!--DASH:section--></div>
 
 <div class="wrap page">
 $contents
@@ -610,8 +613,10 @@ $contents
 
   // Check your progress: ungraded practice quizzes. Best scores are kept in this browser only.
   var KEY = 'csci391-checks', store = {};
-  try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { store = {}; }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+  var P = window.Aideation.progress;
+  store = P.get(KEY, {}) || {};
+  function save() { P.set(KEY, store); }
+  P.on(function (k) { if (k === KEY) { store = P.get(KEY, {}) || {}; if (typeof refresh === 'function') refresh(); } });
   var checks = Array.prototype.slice.call(document.querySelectorAll('section.check'));
   function passed(sec) { var b = store[sec.dataset.mod]; return b != null && b >= +sec.dataset.pass; }
   function refresh() {
@@ -776,6 +781,7 @@ $contents
 })();
 </script>
 <script>/*PLAYLIST:js*/</script>
+<script>/*DASH:js*/</script>
 <script>/*SHELL:js*/</script>
 </body>
 </html>

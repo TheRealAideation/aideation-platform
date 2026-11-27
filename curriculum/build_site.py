@@ -608,6 +608,11 @@ def shell(out, here, guide=False):
     import shell as SH
     import playlist as PL
     dock = "" if guide else playlist_parts()[1]
+    import dashboard as DB
+    for k, v in {"<!--DASH:section-->": "" if guide else DB.section(D.COURSE["code"], K.BRAND["mark_lg"]),
+                 "/*DASH:css*/": "" if guide else DB.CSS, "/*DASH:js*/": "" if guide else DB.JS}.items():
+        assert out.count(k) == 1, k
+        out = out.replace(k, v)
     for k, v in {"/*PLAYLIST:css*/": "" if guide else PL.CSS, "<!--PLAYLIST:dock-->": dock, "/*PLAYLIST:js*/": "" if guide else PL.JS}.items():
         assert out.count(k) == 1, k
         out = out.replace(k, v)

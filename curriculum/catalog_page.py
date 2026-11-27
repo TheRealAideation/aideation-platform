@@ -110,6 +110,43 @@ section{padding:56px 0}
 .card .sk{font-size:13.5px;color:#3b4658}
 .card .sk b{color:#1b2533}
 .card .mt{margin-top:auto;font-size:13px;color:#566173;padding-top:6px}
+.nb-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-top:22px}
+.nb-card{grid-column:span 3;background:#fff;border:1px solid #e1e7ef;border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.nb-card.nb-wide{grid-column:span 6}.nb-card.nb-half{grid-column:span 6}
+.nb-h h3{margin:0;font-size:16px}
+.nb-bigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:1}
+.nb-big{display:flex;flex-direction:column;gap:2px;border:1px solid #e1e7ef;border-radius:12px;padding:14px 16px;text-decoration:none;color:#1b2533;transition:border-color .15s,box-shadow .15s}
+.nb-big:hover{border-color:var(--a-blue);box-shadow:0 8px 20px rgba(13,27,51,.08)}
+.nb-big b{font-family:Poppins,Inter,sans-serif;font-size:36px;line-height:1.1}
+.nb-big>span:last-child{font-size:13.5px;color:#566173}
+.nb-ic{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#143a75;color:#fff;margin-bottom:6px}
+.nb-card svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nb-kv{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;padding:7px 0;border-bottom:1px solid #eef2f7}
+.nb-kv:last-child{border-bottom:0}
+.nb-kv span{display:inline-flex;align-items:center;gap:9px;color:#3b4658}
+.nb-kv svg{color:var(--a-blue)}
+.nb-kv b{font-family:Poppins,Inter,sans-serif;font-size:17px}
+.nb-donut{position:relative;width:min(160px,100%);aspect-ratio:1;margin:6px auto 4px;border-radius:50%;background:var(--g);display:grid;place-content:center;text-align:center}
+.nb-donut::before{content:"";position:absolute;inset:22%;border-radius:50%;background:#fff}
+.nb-donut b,.nb-donut small{position:relative}
+.nb-donut b{font-family:Poppins,Inter,sans-serif;font-size:26px;line-height:1}
+.nb-donut small{font-size:12px;color:#566173}
+.nb-legend{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.nb-legend li{display:flex;justify-content:space-between;align-items:center;font-size:13.5px}
+.nb-legend li span{display:inline-flex;align-items:center;gap:6px;color:#3b4658}
+.nb-legend li span::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.nb-free{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.nb-free b{font-family:Poppins,Inter,sans-serif;font-size:44px;line-height:1;color:#143a75}
+.nb-free span{color:#566173;font-size:14.5px}
+.nb-meter{display:flex;justify-content:space-between;font-size:14.5px;margin-top:4px}
+.nb-bar{display:block;height:9px;border-radius:999px;background:#e5e9ef;overflow:hidden}
+.nb-bar i{display:block;height:100%;border-radius:inherit}
+.nb-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.nb-pills span{border:1px solid #e1e7ef;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;color:#3b4658;background:#f8fafd}
+.nb-grow p{margin:0;color:#3b4658;font-size:15px}
+.nb-grow-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+@media (max-width:1050px){.nb-card,.nb-card.nb-wide,.nb-card.nb-half{grid-column:span 6}}
+@media (max-width:640px){.nb-grid{grid-template-columns:minmax(0,1fr)}.nb-card,.nb-card.nb-wide,.nb-card.nb-half{grid-column:auto}.nb-big b{font-size:30px}}
 .card.lib{cursor:default}
 .card .cv.book{display:grid;place-items:center;background:linear-gradient(150deg,color-mix(in srgb,var(--ca,#1d4f9c) 14%,#fff),color-mix(in srgb,var(--cb,#ff8a1f) 14%,#fff))}
 .card .cv.book img{width:auto;height:84%;object-fit:contain;box-shadow:0 10px 24px rgba(13,27,51,.28);border-radius:2px 4px 4px 2px}
@@ -467,6 +504,63 @@ def library_section():
 </section>'''
 
 
+NB_ICON = {
+    "course": '<svg viewBox="0 0 24 24"><path d="M4 6.5 12 3l8 3.5-8 3.5z"/><path d="M7 8.5V14c0 1.7 2.2 3 5 3s5-1.3 5-3V8.5M20 6.5V12"/></svg>',
+    "uni": '<svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>',
+    "book": '<svg viewBox="0 0 24 24"><path d="M5 4.5h9a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h9"/></svg>',
+    "author": '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg>',
+    "play": '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="m10.5 9.3 4.2 2.7-4.2 2.7z"/></svg>',
+    "clock": '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+    "grid": '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
+    "check": '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.3 2.6 2.6 4.9-5.4"/></svg>',
+    "lab": '<svg viewBox="0 0 24 24"><path d="M9.5 3.5h5M10.5 3.5v5L5 18.2A1.6 1.6 0 0 0 6.4 20.5h11.2a1.6 1.6 0 0 0 1.4-2.3L13.5 8.5v-5"/><path d="M7.5 14h9"/></svg>',
+}
+NB_COLORS = ["#1d4f9c", "#ff8a1f", "#1fc3c4", "#7cc242", "#e0306a"]
+
+
+def numbers_section(s=None):
+    """'By the numbers': the platform at a glance. s is platform_stats.platform_stats() unless given."""
+    import platform_stats as PS
+    s = s or PS.platform_stats()
+    mins = round(s["video_seconds"] / 60)
+    hours = f"{mins // 60} hr {mins % 60} min" if mins >= 90 else f"{mins} min"
+    big = [("course", s["courses"], "Courses", "#courses"),
+           ("uni", s["universities"], "Universities piloting", "#universities"),
+           ("book", s["books"], "Books at the core", "#library"),
+           ("author", s["authors"], "Authors credited", "#library")]
+    tiles = "".join(f'<a class="nb-big" href="{h}"><span class="nb-ic">{NB_ICON[i]}</span><b>{n}</b><span>{E(t)}</span></a>' for i, n, t, h in big)
+    inside = [("play", "Video lessons", s["tracks"]), ("clock", "Hours of video", hours), ("grid", "Modules", s["modules"]),
+              ("check", "Practice checks", s["checks"]), ("lab", "Labs and projects", s["labs"] + s["projects"])]
+    rows = "".join(f'<div class="nb-kv"><span>{NB_ICON[i]}{E(t)}</span><b>{E(v)}</b></div>' for i, t, v in inside)
+    total = sum(n for _, n in s["mix"]) or 1
+    at, stops, legend = 0.0, [], ""
+    for i, (name, n) in enumerate(s["mix"]):
+        share, c = 100 * n / total, NB_COLORS[i % len(NB_COLORS)]
+        stops.append(f"{c} {at:.2f}% {at + share:.2f}%")
+        at += share
+        legend += f'<li style="--c:{c}"><span>{E(name)}</span><b>{share:.0f}%</b></li>'
+    cap = round(100 * s["captioned"])
+    return f'''<section id="numbers" class="alt">
+  <div class="w">
+    <div class="head"><div><span class="kick">By the numbers</span><h2>The platform at a glance</h2></div></div>
+    <div class="nb-grid">
+      <div class="nb-card nb-wide"><div class="nb-h"><h3>The platform</h3></div><div class="nb-bigs">{tiles}</div></div>
+      <div class="nb-card"><div class="nb-h"><h3>Inside the courses</h3></div>{rows}</div>
+      <div class="nb-card"><div class="nb-h"><h3>What a course is made of</h3></div>
+        <div class="nb-donut" style="--g:conic-gradient({",".join(stops)})" role="img" aria-label="Tracks by kind"><b>{s["tracks"]}</b><small>tracks</small></div>
+        <ul class="nb-legend">{legend}</ul></div>
+      <div class="nb-card nb-half"><div class="nb-h"><h3>Open to everyone</h3></div>
+        <div class="nb-free"><b>$0</b><span>to learn, with no payment details, ever</span></div>
+        <div class="nb-meter"><span>Tracks with captions</span><b>{cap}%</b></div><span class="nb-bar"><i style="width:{cap}%;background:var(--lime,#7cc242)"></i></span>
+        <div class="nb-pills"><span>{s["languages"]} languages</span><span>{s["voices"]} narrator voices</span><span>Works on any phone</span></div></div>
+      <div class="nb-card nb-half nb-grow"><div class="nb-h"><h3>Grow the library</h3></div>
+        <p>Every new course starts with a book and a classroom. Bring either one.</p>
+        <div class="nb-grow-btns"><button type="button" class="abtn" data-talk="author">I'm an author</button><button type="button" class="abtn" data-talk="university">I'm at a university</button><button type="button" class="abtn" data-talk="industry">I'm in industry</button></div></div>
+    </div>
+  </div>
+</section>'''
+
+
 def partners_section():
     cards = "".join(f'''<div class="pcard" style="--c:{a["color"]};--t:{a["tint"]}"><h3>{E(a["name"])}</h3><p>{E(a["pitch"])}</p>
         <button type="button" class="abtn" data-talk="{a["id"]}">Book a conversation</button></div>''' for a in K.AUDIENCES)
@@ -542,7 +636,9 @@ def page():
 
 {library_section()}
 
-<section id="paths" class="alt">
+{numbers_section()}
+
+<section id="paths">
   <div class="w">
     <span class="kick">Learn your way</span><h2 style="font-size:clamp(26px,3vw,34px)">Join as who you are</h2>
     <p class="sub">When you join, you pick a role. It decides what you can open — and you can ask to change it later.</p>

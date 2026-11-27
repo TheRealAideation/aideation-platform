@@ -401,3 +401,17 @@ def test_phone_on_its_side_plays_like_a_music_video(open_page):
     page.wait_for_function("document.getElementById('dock').classList.contains('idle')", timeout=6000)
     page.mouse.click(370, 120)                                            # one tap: controls back, still playing
     assert "idle" not in page.locator("#dock").get_attribute("class")
+
+
+def test_watching_a_track_fills_the_learning_dashboard(open_page):
+    page = open_page()
+    assert page.inner_text("#lrn-t") == "0"
+    page.locator('[data-pl="play"]').click()
+    page.wait_for_function("document.querySelector('#dock video').readyState >= 1")
+    page.evaluate("""() => { const v = document.querySelector('#dock video'); v.pause();
+                          v.currentTime = v.duration - 0.2; v.dispatchEvent(new Event('ended')); }""")
+    page.wait_for_function("document.getElementById('lrn-t').textContent === '1'")
+    assert page.inner_text("#lrn-min") != "0"
+    assert "Welcome back" in page.inner_text("#lrn-hello")
+    saved = page.evaluate("JSON.parse(localStorage.getItem('csci391-watched'))")
+    assert list(saved) == ["overview"]

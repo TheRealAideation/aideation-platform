@@ -371,3 +371,35 @@ def test_brand_carries_its_marks_on_every_page(catalog_html, course_html):
         assert 'class="tm"' in html and "™</sup>" in html
         assert f'© {K.BRAND["year"]} {K.BRAND["legal"]}' in html
         assert f'logo are trademarks of {K.BRAND["legal"]}' in html
+
+
+def test_pages_read_progress_only_through_the_store():
+    """Progress has one door (progress_store.py), so it can move from this browser to an account without page changes."""
+    for f in ("template.html", "playlist.py", "dashboard.py"):
+        src = open(os.path.join(ROOT, "curriculum", f), encoding="utf8").read()
+        for key in ("csci391-checks", "csci391-watched", "aideation-liked", "aideation-favorites"):
+            assert f"localStorage.getItem('{key}')" not in src and f'localStorage.getItem("{key}")' not in src
+    import progress_store as PS
+    assert "RemoteAdapter" in PS.JS and "LocalAdapter" in PS.JS
+
+
+def test_store_is_in_every_page_head(catalog_html, course_html):
+    for html in (catalog_html, course_html):
+        head = html.split("</head>")[0]
+        assert "window.Aideation.progress = store" in head
+
+
+def test_course_page_has_the_learning_dashboard(course_html):
+    for i in ("learning", "lrn-next", "lrn-rate", "lrn-total", "lrn-donut"):
+        assert f'id="{i}"' in course_html
+
+
+def test_home_numbers_come_from_platform_stats(catalog_html):
+    import platform_stats as PS
+    s = PS.platform_stats()
+    sec = re.search(r'<section id="numbers".*?</section>', catalog_html, re.S).group(0)
+    assert s["tracks"] > 0 and s["captioned"] == 1.0
+    for label in ("Courses", "Universities piloting", "Books at the core", "Authors credited"):
+        assert label in sec
+    assert f'<b>{s["tracks"]}</b><small>tracks</small>' in sec
+    assert sum(n for _, n in s["mix"]) == s["tracks"]

@@ -6,6 +6,7 @@ import html
 import re
 
 import catalog as K
+import progress_store as PS
 
 E = lambda s: html.escape(str(s), quote=True)  # noqa: E731
 
@@ -14,7 +15,8 @@ FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
 
 HEAD = (f'<link rel="icon" type="image/png" href="{K.BRAND["favicon"]}">'
         f'<meta name="aideation-api" content="{E(K.API_BASE)}">'
-        f'<meta name="aideation-booking" content="{E(K.CONTACT["booking_url"])}"><meta name="aideation-contact" content="{E(K.CONTACT["email"])}">' + FONTS)
+        f'<meta name="aideation-booking" content="{E(K.CONTACT["booking_url"])}"><meta name="aideation-contact" content="{E(K.CONTACT["email"])}">' + FONTS
+        + "<script>" + PS.JS + "</script>")
 
 SHELL_CSS = r"""
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
