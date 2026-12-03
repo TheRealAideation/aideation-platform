@@ -415,3 +415,25 @@ def test_watching_a_track_fills_the_learning_dashboard(open_page):
     assert "Welcome back" in page.inner_text("#lrn-hello")
     saved = page.evaluate("JSON.parse(localStorage.getItem('csci391-watched'))")
     assert list(saved) == ["overview"]
+
+
+def test_an_invite_code_opens_the_gate_in_a_browser(open_page, tmp_path):
+    """The gate page's own script unwraps the guide with an invite code, typed loosely; a made-up code fails."""
+    pytest.importorskip("cryptography")
+    import json
+    import admin_db as A
+    import guide_lock as GL
+    db = A.connect(str(tmp_path / "admin-test.db"))
+    A.create_admin("ada", "test-" + os.urandom(8).hex(), db=db)
+    code = A.create_invites("ada", "browser test", 1, db=db)[0]
+    page_html = GL.GATE.replace("__TITLE__", "Invite test").replace(
+        "__DATA__", json.dumps(GL.encrypt("<html><body><h1 id='inside'>Guide</h1></body></html>", ["test-master-" + os.urandom(4).hex(), code])))
+    page = open_page("index.html")
+    page.route("**/invite-gate-test.html", lambda r: r.fulfill(status=200, content_type="text/html", body=page_html))
+    page.goto(page.url.replace("index.html", "invite-gate-test.html"))
+    page.fill("#pw", A.new_code())
+    page.click("#go")
+    page.wait_for_function("document.getElementById('err').textContent.length > 0", timeout=20000)
+    page.fill("#pw", code.lower().replace("-", " "))
+    page.click("#go")
+    page.wait_for_selector("#inside", timeout=20000)

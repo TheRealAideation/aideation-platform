@@ -5,20 +5,34 @@ the guide would still be readable in the page source. Instead the build encrypts
 (AES-256-GCM, key from PBKDF2-SHA256) and publishes only a password prompt plus the ciphertext.
 The browser decrypts it with the Web Crypto API once the right password is typed.
 
+Several secrets can open it (envelope encryption): the guide is encrypted once with a random content key, and that
+key is wrapped once per secret - the master password, plus every active invite code (see admin_db.py and the admin
+tool, admin.py). Any one of them unwraps the content key in the browser. A revoked or expired code drops out at the
+next build, and every build uses a fresh content key, so a removed code stops working once the rebuilt page is live.
+
 The password is never committed. It comes from, in order:
   * the CSCI391_GUIDE_PASSWORD environment variable, or
   * curriculum/private/guide_password.txt (gitignored; created with a random password on first build).
 Change the password by editing that file (or setting the variable) and rebuilding.
+
+Secrets are compared case-insensitively, ignoring spaces, dashes and underscores (normalize()), so an invite code
+reads the same however it's typed.
 """
 import base64
 import html
 import os
+import random
+import re
 import secrets
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PRIVATE = os.path.join(HERE, "private")
 PW_FILE = os.path.join(PRIVATE, "guide_password.txt")
 ITERATIONS = 310_000
+
+
+def normalize(secret):
+    return re.sub(r"[\s_-]+", "", secret).upper()
 
 
 def password():
@@ -37,24 +51,67 @@ def password():
     return pw
 
 
-def encrypt(plaintext, pw):
+def _kdf(secret, salt, iterations):
     from cryptography.hazmat.primitives import hashes
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
-    salt, iv = secrets.token_bytes(16), secrets.token_bytes(12)
-    key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=ITERATIONS).derive(pw.encode("utf8"))
-    ct = AESGCM(key).encrypt(iv, plaintext.encode("utf8"), None)
+    return PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=iterations).derive(normalize(secret).encode("utf8"))
+
+
+def encrypt(plaintext, keys):
+    """Encrypt once with a random content key; wrap that key for each secret in keys. Returns the published blob."""
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     b64 = lambda b: base64.b64encode(b).decode("ascii")  # noqa: E731
-    return {"salt": b64(salt), "iv": b64(iv), "ct": b64(ct), "iter": ITERATIONS}
+    content_key, salt, iv = secrets.token_bytes(32), secrets.token_bytes(16), secrets.token_bytes(12)
+    ct = AESGCM(content_key).encrypt(iv, plaintext.encode("utf8"), None)
+    wrapped = []
+    for secret in {normalize(k) for k in keys if k and k.strip()}:
+        wiv = secrets.token_bytes(12)
+        wrapped.append({"iv": b64(wiv), "w": b64(AESGCM(_kdf(secret, salt, ITERATIONS)).encrypt(wiv, content_key, None))})
+    random.SystemRandom().shuffle(wrapped)   # nothing in the page says which entry is the master password
+    return {"salt": b64(salt), "iv": b64(iv), "ct": b64(ct), "iter": ITERATIONS, "keys": wrapped}
+
+
+def decrypt(blob, secret):
+    """The guide's HTML if secret opens it, else None (used by the tests; the browser does the same in GATE's script)."""
+    from cryptography.exceptions import InvalidTag
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    d = base64.b64decode
+    wrap_key = AESGCM(_kdf(secret, d(blob["salt"]), blob["iter"]))
+    for k in blob["keys"]:
+        try:
+            content_key = wrap_key.decrypt(d(k["iv"]), d(k["w"]), None)
+        except InvalidTag:
+            continue
+        return AESGCM(content_key).decrypt(d(blob["iv"]), d(blob["ct"]), None).decode("utf8")
+    return None
+
+
+def read_blob(page_html):
+    import json
+    m = re.search(r"var DATA = (.*?), SKEY = ", page_html, re.S)
+    return json.loads(m.group(1)) if m and m.group(1) != "null" else None
+
+
+def active_invites():
+    """Invite codes that may open the guide right now, from the admin database (none if there is no database yet)."""
+    try:
+        import admin_db
+    except ImportError:
+        return []
+    return admin_db.active_codes() if os.path.exists(admin_db.DB_PATH) else []
 
 
 def locked_page(guide_html, title):
     """The published instructor-guide.html: a password prompt and the encrypted guide. Never the plaintext."""
+    import json
+    invites = active_invites()
     try:
-        blob = encrypt(guide_html, password())
+        blob = encrypt(guide_html, [password()] + invites)
     except ImportError:
         blob = None  # no crypto library: publish the prompt with nothing behind it rather than the plaintext
-    data = "null" if blob is None else '{"salt":"%(salt)s","iv":"%(iv)s","ct":"%(ct)s","iter":%(iter)d}' % blob
+    if blob is not None and invites:
+        print(f"Instructor's guide: {len(invites)} active invite code(s) can open it, plus the password")
+    data = "null" if blob is None else json.dumps(blob, separators=(",", ":"))
     return GATE.replace("__TITLE__", html.escape(title)).replace("__DATA__", data)
 
 
@@ -95,9 +152,9 @@ button[disabled]{opacity:.6;cursor:progress}
   <span class="padlock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg></span>
   <span class="brand">CSCI 391</span><span class="tag">Locked content</span>
   <h1>Instructor's guide</h1>
-  <p>This guide holds quiz questions and answer keys, so it's for instructors only. Enter the password to open it.</p>
-  <label for="pw">Password</label>
-  <input id="pw" type="password" autocomplete="current-password" required autofocus>
+  <p>This guide holds quiz questions and answer keys, so it's for instructors only. Enter your invite code or the password to open it.</p>
+  <label for="pw">Invite code or password</label>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" spellcheck="false" required autofocus>
   <button type="submit" id="go">Open the guide</button>
   <p class="err" id="err" role="alert"></p>
   <a class="back" href="csci391.html">← Back to the course site</a>
@@ -117,29 +174,37 @@ button[disabled]{opacity:.6;cursor:progress}
                             : 'This browser cannot open the guide (Web Crypto is unavailable).';
     go.disabled = true; return;
   }
-  // Stay unlocked for this browser tab's session.
+  function contentKey(raw) { return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']); }
+  // Stay unlocked for this browser tab's session (the content key changes with every build, so a stale one just fails).
   try {
     var saved = sessionStorage.getItem(SKEY);
-    if (saved) crypto.subtle.importKey('raw', bytes(saved), 'AES-GCM', true, ['decrypt']).then(open).then(show)
+    if (saved) contentKey(bytes(saved)).then(open).then(show)
       .catch(function () { try { sessionStorage.removeItem(SKEY); } catch (e) {} });
   } catch (e) {}
+  // The typed secret derives one wrapping key; try it on each wrapped copy of the content key (the password, or a code).
+  function unwrap(wrapKey, i) {
+    if (i >= DATA.keys.length) return Promise.reject(new Error('no match'));
+    var k = DATA.keys[i];
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(k.iv) }, wrapKey, bytes(k.w))
+      .catch(function () { return unwrap(wrapKey, i + 1); });
+  }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     err.textContent = ''; go.disabled = true; go.textContent = 'Checking…';
-    var pw = new TextEncoder().encode(document.getElementById('pw').value), key;
-    crypto.subtle.importKey('raw', pw, 'PBKDF2', false, ['deriveKey'])
+    var typed = document.getElementById('pw').value.replace(/[\s_-]+/g, '').toUpperCase(), raw;
+    crypto.subtle.importKey('raw', new TextEncoder().encode(typed), 'PBKDF2', false, ['deriveKey'])
       .then(function (base) {
         return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: bytes(DATA.salt), iterations: DATA.iter, hash: 'SHA-256' },
-                                       base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+                                       base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
       })
-      .then(function (k) { key = k; return open(k); })
+      .then(function (wrapKey) { return unwrap(wrapKey, 0); })
+      .then(function (r) { raw = new Uint8Array(r); return contentKey(raw).then(open); })
       .then(function (text) {
-        crypto.subtle.exportKey('raw', key).then(function (raw) {
-          try { sessionStorage.setItem(SKEY, btoa(String.fromCharCode.apply(null, new Uint8Array(raw)))); } catch (e) {}
-        }).finally(function () { show(text); });
+        try { sessionStorage.setItem(SKEY, btoa(String.fromCharCode.apply(null, raw))); } catch (e) {}
+        show(text);
       })
       .catch(function () {
-        err.textContent = 'That password is not right.'; go.disabled = false; go.textContent = 'Open the guide';
+        err.textContent = 'That code or password is not right, or the code has expired.'; go.disabled = false; go.textContent = 'Open the guide';
         document.getElementById('pw').select();
       });
   });

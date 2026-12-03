@@ -163,13 +163,9 @@ def test_guide_decrypts_with_the_real_password(guide_html):
         pw = open(local, encoding="utf8").read().strip()
     if not pw:
         pytest.skip("no guide password available")
-    from cryptography.hazmat.primitives import hashes
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-    from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
-    blob = dict(re.findall(r'"(salt|iv|ct)":"([^"]+)"', guide_html))
-    iters = int(re.search(r'"iter":(\d+)', guide_html).group(1))
-    key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=base64.b64decode(blob["salt"]), iterations=iters).derive(pw.encode())
-    html = AESGCM(key).decrypt(base64.b64decode(blob["iv"]), base64.b64decode(blob["ct"]), None).decode("utf8")
+    import guide_lock
+    html = guide_lock.decrypt(guide_lock.read_blob(guide_html), pw)
+    assert html, "the password must open the published guide"
     g = parse(html)
     assert html.count('<article class="module"') == 14
     assert not sorted({i for i in g.ids if g.ids.count(i) > 1}), "duplicate ids in the guide"
