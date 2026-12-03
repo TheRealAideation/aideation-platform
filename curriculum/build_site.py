@@ -645,7 +645,10 @@ def main():
     # the guide holds quiz questions and answer keys: publish it encrypted, never as plaintext
     with open(os.path.join(ROOT, "instructor-guide.html"), "w", encoding="utf8", newline="\n") as f:
         f.write(guide_lock.locked_page(page(True), f"{D.COURSE['code']} · Instructor's guide"))
-    print(f"Built index.html (catalog), csci391.html, instructor-guide.html and {len(D.MODULES)} fallback maps in {IMG}")
+    import admin_page
+    with open(os.path.join(ROOT, "admin.html"), "w", encoding="utf8", newline="\n") as f:
+        f.write(admin_page.page(K.ACCESS_API, K.BRAND))
+    print(f"Built index.html (catalog), csci391.html, instructor-guide.html, admin.html and {len(D.MODULES)} fallback maps in {IMG}")
 
 
 if __name__ == "__main__":

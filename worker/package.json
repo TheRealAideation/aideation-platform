@@ -1,0 +1,12 @@
+{
+  "name": "aideation-access",
+  "private": true,
+  "description": "Admin accounts and invite codes for the Aideation site (Cloudflare Worker + D1)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.164.0"
+  }
+}

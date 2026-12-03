@@ -15,6 +15,11 @@ The password is never committed. It comes from, in order:
   * curriculum/private/guide_password.txt (gitignored; created with a random password on first build).
 Change the password by editing that file (or setting the variable) and rebuilding.
 
+With the access service switched on (catalog.ACCESS_API, see worker/README.md), invite codes live in its database
+instead: the page also wraps the content key with ACCESS_KEY, a random key that only the build and the service know
+(curriculum/private/access_key.txt, gitignored). Typing a code asks the service, which returns ACCESS_KEY only for an
+active code - so codes start and stop working at once, without a rebuild, and no code is ever in the page.
+
 Secrets are compared case-insensitively, ignoring spaces, dashes and underscores (normalize()), so an invite code
 reads the same however it's typed.
 """
@@ -28,6 +33,7 @@ import secrets
 HERE = os.path.dirname(os.path.abspath(__file__))
 PRIVATE = os.path.join(HERE, "private")
 PW_FILE = os.path.join(PRIVATE, "guide_password.txt")
+ACCESS_KEY_FILE = os.path.join(PRIVATE, "access_key.txt")
 ITERATIONS = 310_000
 
 
@@ -51,14 +57,32 @@ def password():
     return pw
 
 
+def access_key():
+    """The 32-byte key the access service hands out for an active invite code (created on first use)."""
+    k = os.environ.get("AIDEATION_ACCESS_KEY", "").strip()
+    if not k and os.path.exists(ACCESS_KEY_FILE):
+        k = open(ACCESS_KEY_FILE, encoding="utf8").read().strip()
+    if not k:
+        os.makedirs(PRIVATE, exist_ok=True)
+        k = base64.b64encode(secrets.token_bytes(32)).decode("ascii")
+        with open(ACCESS_KEY_FILE, "w", encoding="utf8") as f:
+            f.write(k + "\n")
+        print(f"Created a new access-service key in {ACCESS_KEY_FILE} (store it in the Worker: see worker/README.md)")
+    raw = base64.b64decode(k)
+    if len(raw) != 32:
+        raise ValueError("The access key must be 32 bytes, base64-encoded.")
+    return raw
+
+
 def _kdf(secret, salt, iterations):
     from cryptography.hazmat.primitives import hashes
     from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
     return PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=iterations).derive(normalize(secret).encode("utf8"))
 
 
-def encrypt(plaintext, keys):
-    """Encrypt once with a random content key; wrap that key for each secret in keys. Returns the published blob."""
+def encrypt(plaintext, keys, raw_keys=()):
+    """Encrypt once with a random content key; wrap that key for each secret in keys (typed: password, codes) and for
+    each 32-byte key in raw_keys (handed out by the access service). Returns the published blob."""
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     b64 = lambda b: base64.b64encode(b).decode("ascii")  # noqa: E731
     content_key, salt, iv = secrets.token_bytes(32), secrets.token_bytes(16), secrets.token_bytes(12)
@@ -67,16 +91,28 @@ def encrypt(plaintext, keys):
     for secret in {normalize(k) for k in keys if k and k.strip()}:
         wiv = secrets.token_bytes(12)
         wrapped.append({"iv": b64(wiv), "w": b64(AESGCM(_kdf(secret, salt, ITERATIONS)).encrypt(wiv, content_key, None))})
+    for raw in raw_keys:
+        wiv = secrets.token_bytes(12)
+        wrapped.append({"iv": b64(wiv), "w": b64(AESGCM(raw).encrypt(wiv, content_key, None))})
     random.SystemRandom().shuffle(wrapped)   # nothing in the page says which entry is the master password
     return {"salt": b64(salt), "iv": b64(iv), "ct": b64(ct), "iter": ITERATIONS, "keys": wrapped}
 
 
 def decrypt(blob, secret):
     """The guide's HTML if secret opens it, else None (used by the tests; the browser does the same in GATE's script)."""
+    return _open(blob, _kdf(secret, base64.b64decode(blob["salt"]), blob["iter"]))
+
+
+def decrypt_with_key(blob, raw):
+    """The guide's HTML if the 32-byte key raw (what the access service returns) opens it, else None."""
+    return _open(blob, raw)
+
+
+def _open(blob, key):
     from cryptography.exceptions import InvalidTag
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     d = base64.b64decode
-    wrap_key = AESGCM(_kdf(secret, d(blob["salt"]), blob["iter"]))
+    wrap_key = AESGCM(key)
     for k in blob["keys"]:
         try:
             content_key = wrap_key.decrypt(d(k["iv"]), d(k["w"]), None)
@@ -88,7 +124,7 @@ def decrypt(blob, secret):
 
 def read_blob(page_html):
     import json
-    m = re.search(r"var DATA = (.*?), SKEY = ", page_html, re.S)
+    m = re.search(r"var DATA = (.*?), (?:API|SKEY) = ", page_html, re.S)
     return json.loads(m.group(1)) if m and m.group(1) != "null" else None
 
 
@@ -101,18 +137,25 @@ def active_invites():
     return admin_db.active_codes() if os.path.exists(admin_db.DB_PATH) else []
 
 
-def locked_page(guide_html, title):
-    """The published instructor-guide.html: a password prompt and the encrypted guide. Never the plaintext."""
+def locked_page(guide_html, title, api=None):
+    """The published instructor-guide.html: a password prompt and the encrypted guide. Never the plaintext.
+    api: the access service's address (default catalog.ACCESS_API); empty means codes come from the local database."""
     import json
+    if api is None:
+        import catalog
+        api = catalog.ACCESS_API
+    api = (api or "").rstrip("/")
     invites = active_invites()
     try:
-        blob = encrypt(guide_html, [password()] + invites)
+        blob = encrypt(guide_html, [password()] + invites, [access_key()] if api else [])
     except ImportError:
         blob = None  # no crypto library: publish the prompt with nothing behind it rather than the plaintext
     if blob is not None and invites:
         print(f"Instructor's guide: {len(invites)} active invite code(s) can open it, plus the password")
     data = "null" if blob is None else json.dumps(blob, separators=(",", ":"))
-    return GATE.replace("__TITLE__", html.escape(title)).replace("__DATA__", data)
+    if api:
+        print(f"Instructor's guide: invite codes are checked by {api}")
+    return GATE.replace("__TITLE__", html.escape(title)).replace("__API__", json.dumps(api)).replace("__DATA__", data)
 
 
 GATE = r"""<!DOCTYPE html>
@@ -161,7 +204,7 @@ button[disabled]{opacity:.6;cursor:progress}
 </form>
 <script>
 (function () {
-  var DATA = __DATA__, SKEY = 'csci391-guide-key';
+  var DATA = __DATA__, API = __API__, SKEY = 'csci391-guide-key';
   var form = document.getElementById('gate'), err = document.getElementById('err'), go = document.getElementById('go');
   function bytes(b64) { var s = atob(b64), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
   function show(text) { document.open(); document.write(text); document.close(); }
@@ -188,6 +231,21 @@ button[disabled]{opacity:.6;cursor:progress}
     return crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(k.iv) }, wrapKey, bytes(k.w))
       .catch(function () { return unwrap(wrapKey, i + 1); });
   }
+  // Not the password (or a code built into the page): if it looks like an invite code, ask the access service.
+  // It returns a key that opens the guide only for an active code. Nothing else typed here is ever sent.
+  function viaService(code) {
+    if (!API || !/^[A-HJ-NP-Z2-9]{12}$/.test(code)) return Promise.reject(new Error('no match'));
+    return fetch(API + '/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code }) })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok || !j.key) { var e = new Error('refused'); if (r.status === 429 || r.status >= 500) e.shown = j.error; throw e; }
+          return crypto.subtle.importKey('raw', bytes(j.key), 'AES-GCM', false, ['decrypt']);
+        });
+      }, function () {
+        var e = new Error('offline'); e.shown = "Couldn't reach the sign-in service to check that code. Check your connection and try again."; throw e;
+      })
+      .then(function (key) { return unwrap(key, 0); });
+  }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     err.textContent = ''; go.disabled = true; go.textContent = 'Checking…';
@@ -197,14 +255,14 @@ button[disabled]{opacity:.6;cursor:progress}
         return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: bytes(DATA.salt), iterations: DATA.iter, hash: 'SHA-256' },
                                        base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
       })
-      .then(function (wrapKey) { return unwrap(wrapKey, 0); })
+      .then(function (wrapKey) { return unwrap(wrapKey, 0).catch(function () { return viaService(typed); }); })
       .then(function (r) { raw = new Uint8Array(r); return contentKey(raw).then(open); })
       .then(function (text) {
         try { sessionStorage.setItem(SKEY, btoa(String.fromCharCode.apply(null, raw))); } catch (e) {}
         show(text);
       })
-      .catch(function () {
-        err.textContent = 'That code or password is not right, or the code has expired.'; go.disabled = false; go.textContent = 'Open the guide';
+      .catch(function (x) {
+        err.textContent = (x && x.shown) || 'That code or password is not right, or the code has expired.'; go.disabled = false; go.textContent = 'Open the guide';
         document.getElementById('pw').select();
       });
   });

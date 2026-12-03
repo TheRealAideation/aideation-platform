@@ -25,6 +25,11 @@ BRAND = {
 # explains that accounts open soon and that everything is open without one.
 API_BASE = ""
 
+# The access service (worker/): admin sign-in and invite codes for locked content. Set by
+# `python curriculum/access_service.py deploy`. Empty: admin.html says it isn't connected yet, and the instructor's
+# guide opens only with the password (or codes made with curriculum/admin.py).
+ACCESS_API = ""
+
 # "Book a conversation": where a partner's note goes. The form uses the first one that is set:
 #   API_BASE (POST {API_BASE}/interest), then booking_url (a scheduling page: Cal.com, Calendly, Microsoft Bookings...),
 #   then email (the visitor's mail app opens with the note drafted). With none set, the form says online booking opens soon.

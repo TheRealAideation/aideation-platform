@@ -29,6 +29,14 @@ jobs:
         run: |
           python -m pip install -r requirements-dev.txt
           python -m playwright install --with-deps chromium
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+      - name: Install the access service's tools (its tests run it locally with wrangler)
+        run: npm ci --no-audit --no-fund
+        working-directory: worker
       - name: Run the test suite
         env:
           GUIDE_PASSWORD: ${{ secrets.GUIDE_PASSWORD }}
@@ -54,7 +62,7 @@ jobs:
       - name: Assemble the published site
         run: |
           mkdir _site
-          git ls-files -z | grep -zv -E '^(\.github/|tests/|curriculum/private/|requirements-dev\.txt|pytest\.ini|\.gitignore)' \
+          git ls-files -z | grep -zv -E '^(\.github/|tests/|worker/|curriculum/private/|requirements-dev\.txt|pytest\.ini|\.gitignore)' \
             | xargs -0 cp --parents -t _site
           touch _site/.nojekyll
           du -sh _site

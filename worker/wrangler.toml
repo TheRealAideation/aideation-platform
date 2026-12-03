@@ -1,0 +1,15 @@
+# Aideation access service. Setup and deploy steps: README.md
+name = "aideation-access"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+# Sites allowed to call this from a browser (local http://localhost and 127.0.0.1 are always allowed, for testing)
+ALLOWED_ORIGINS = "https://therealaideation.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "aideation-access"
+# filled in from `npx wrangler d1 create aideation-access` (local development works with any id)
+database_id = "00000000-0000-0000-0000-000000000000"

@@ -426,7 +426,7 @@ def test_an_invite_code_opens_the_gate_in_a_browser(open_page, tmp_path):
     db = A.connect(str(tmp_path / "admin-test.db"))
     A.create_admin("ada", "test-" + os.urandom(8).hex(), db=db)
     code = A.create_invites("ada", "browser test", 1, db=db)[0]
-    page_html = GL.GATE.replace("__TITLE__", "Invite test").replace(
+    page_html = GL.GATE.replace("__TITLE__", "Invite test").replace("__API__", '""').replace(
         "__DATA__", json.dumps(GL.encrypt("<html><body><h1 id='inside'>Guide</h1></body></html>", ["test-master-" + os.urandom(4).hex(), code])))
     page = open_page("index.html")
     page.route("**/invite-gate-test.html", lambda r: r.fulfill(status=200, content_type="text/html", body=page_html))
@@ -437,3 +437,97 @@ def test_an_invite_code_opens_the_gate_in_a_browser(open_page, tmp_path):
     page.fill("#pw", code.lower().replace("-", " "))
     page.click("#go")
     page.wait_for_selector("#inside", timeout=20000)
+
+
+def _gate_page(api, raw_key, password):
+    """A guide gate wired to the access service at api, whose key raw_key opens it."""
+    import json
+    import guide_lock as GL
+    blob = GL.encrypt("<html><body><h1 id='inside'>Guide</h1></body></html>", [password], [raw_key])
+    return GL.GATE.replace("__TITLE__", "Gate test").replace("__API__", json.dumps(api)).replace("__DATA__", json.dumps(blob))
+
+
+def _serve(page, name, body):
+    page.route(f"**/{name}", lambda r: r.fulfill(status=200, content_type="text/html", body=body))
+    page.goto(page.url.rsplit("/", 1)[0] + "/" + name)
+
+
+def test_the_gate_asks_the_service_only_for_code_shaped_input(open_page):
+    """Codes go to the service; its key opens the guide. Anything else typed is never sent, and its errors show."""
+    pytest.importorskip("cryptography")
+    import base64
+    raw = os.urandom(32)
+    page = open_page("index.html")
+    import json
+    sent, answer = [], {"status": 401, "body": {"error": "nope"}}
+
+    def unlock(route):
+        sent.append(route.request.post_data_json)
+        route.fulfill(status=answer["status"], content_type="application/json", body=json.dumps(answer["body"]),
+                      headers={"Access-Control-Allow-Origin": "*"})
+    page.route("https://access.test/unlock", unlock)
+    _serve(page, "gate-service-test.html", _gate_page("https://access.test", raw, "test-master-" + os.urandom(4).hex()))
+
+    page.fill("#pw", "my secret password")
+    page.click("#go")
+    page.wait_for_function("document.getElementById('err').textContent.length > 0", timeout=20000)
+    assert sent == []                                       # not code-shaped: never leaves the page
+
+    page.fill("#pw", "abcd efgh jkmn")
+    page.click("#go")
+    page.wait_for_function("document.getElementById('go').disabled === false", timeout=20000)
+    assert sent == [{"code": "ABCDEFGHJKMN"}] and "not right" in page.inner_text("#err")
+
+    answer.update(status=429, body={"error": "Too many wrong codes. Try again in 15 minutes."})
+    page.click("#go")
+    page.wait_for_function("document.getElementById('err').textContent.indexOf('Too many') >= 0", timeout=20000)
+
+    answer.update(status=200, body={"key": base64.b64encode(raw).decode()})
+    page.click("#go")
+    page.wait_for_selector("#inside", timeout=20000)
+
+
+def test_an_admin_makes_a_code_on_the_admin_page_and_it_opens_the_guide(open_page, access_service, service_admin):
+    """End to end with the real Worker: sign in on admin.html, make a code, open the guide with it, revoke it."""
+    pytest.importorskip("cryptography")
+    import base64
+    import admin_page
+    import catalog
+    user, pw, _ = service_admin
+    lna = {"permissions": ["local-network-access"]}   # test pages are routed, so Chrome treats them as public sites
+    page = open_page("index.html", **lna)
+    _serve(page, "admin-test.html", admin_page.page(access_service.url, catalog.BRAND))
+    page.wait_for_selector("#v-login:not([hidden])", timeout=20000)
+    page.fill("#l-user", user)
+    page.fill("#l-pw", "wrong-" + pw)
+    page.click("#v-login button[type=submit]")
+    page.wait_for_function("document.querySelector('#v-login .err').textContent.length > 0", timeout=20000)
+    page.fill("#l-pw", pw)
+    page.click("#v-login button[type=submit]")
+    page.wait_for_selector("#v-app:not([hidden])", timeout=20000)
+    assert user in page.inner_text("#who")
+
+    page.fill("#m-label", "Browser test")
+    page.fill("#m-count", "2")
+    page.click("#f-make button[type=submit]")
+    page.wait_for_selector("#made:not([hidden])", timeout=20000)
+    codes = page.eval_on_selector_all("#made-list li", "els => els.map(e => e.textContent)")
+    assert len(codes) == 2
+    page.wait_for_function(f"document.getElementById('codes').textContent.indexOf('{codes[0]}') >= 0", timeout=20000)
+    assert "create invites" in page.inner_text("#log")
+
+    gate = open_page("index.html", **lna)
+    _serve(gate, "gate-e2e-test.html", _gate_page(access_service.url, base64.b64decode(access_service.access_key), "test-master-" + os.urandom(4).hex()))
+    gate.fill("#pw", codes[0])
+    gate.click("#go")
+    gate.wait_for_selector("#inside", timeout=20000)
+
+    page.once("dialog", lambda d: d.accept())
+    page.click(f"#codes tr:has-text('{codes[0]}') button.danger")
+    page.wait_for_function(f"!document.getElementById('codes').textContent.includes('{codes[0]}')", timeout=20000)
+    page.uncheck("#only-active")
+    assert "revoked" in page.inner_text(f"#codes tr:has-text('{codes[0]}')")
+    assert page.errors == [] or all("401" in e or "Failed to load" in e for e in page.errors)
+
+    page.click("#out")
+    page.wait_for_selector("#v-login:not([hidden])", timeout=20000)
