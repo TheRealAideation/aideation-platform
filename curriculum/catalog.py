@@ -28,7 +28,7 @@ API_BASE = ""
 # The access service (worker/): admin sign-in and invite codes for locked content. Set by
 # `python curriculum/access_service.py deploy`. Empty: admin.html says it isn't connected yet, and the instructor's
 # guide opens only with the password (or codes made with curriculum/admin.py).
-ACCESS_API = ""
+ACCESS_API = "https://aideation-access.aideation-access.workers.dev"
 
 # "Book a conversation": where a partner's note goes. The form uses the first one that is set:
 #   API_BASE (POST {API_BASE}/interest), then booking_url (a scheduling page: Cal.com, Calendly, Microsoft Bookings...),

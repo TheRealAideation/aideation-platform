@@ -12,4 +12,4 @@ ALLOWED_ORIGINS = "https://therealaideation.github.io"
 binding = "DB"
 database_name = "aideation-access"
 # filled in from `npx wrangler d1 create aideation-access` (local development works with any id)
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "49012e03-c6f3-4ae2-b89f-cc2379d50f61"
