@@ -126,6 +126,22 @@ body{top:0!important}
 .vp-locked svg.lock{color:#8592a5;margin:0}
 .vp-soon{margin-top:4px;padding:9px 10px;border-top:1px dashed #e1e7ef;color:#8592a5;font-size:13px;font-style:italic;cursor:default}
 
+/* signed in: who, and a menu to log out */
+.acct{position:relative}
+.acct[hidden],.acct-menu[hidden]{display:none}
+.acct-btn{display:inline-flex;align-items:center;gap:8px;border:1.5px solid #e1e7ef;background:#fff;border-radius:999px;padding:3px 12px 3px 3px;font:inherit;font-size:14px;font-weight:700;color:#1b2533;cursor:pointer;max-width:200px}
+.acct-btn:hover{border-color:var(--a-blue)}
+.acct-btn img,.acct-btn .ini{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
+.acct-btn .ini{display:grid;place-items:center;background:var(--a-blue);color:#fff;font-size:13px}
+.acct-btn .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;background:#fff;border:1px solid #e1e7ef;border-radius:12px;box-shadow:0 14px 40px rgba(13,27,51,.16);padding:14px;min-width:230px}
+.acct-menu p{margin:0 0 4px;font-size:13px;color:#566173;overflow-wrap:anywhere}
+.acct-menu b{display:block;font-size:15px;color:#1b2533}
+.acct-menu .note{margin:10px 0 12px;font-size:12.5px}
+.acct-menu .abtn{width:100%}
+@media (max-width:420px){.acct-btn .nm{display:none}.acct-btn{padding:3px}}
+.join .soon.err{background:#fbe9e7;color:#8c1d18;border-color:#f0c9c5}
+
 /* join / log in */
 dialog.join{border:0;border-radius:18px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 32px);box-shadow:0 30px 80px rgba(13,27,51,.35);color:#1b2533}
 dialog.join::backdrop{background:rgba(13,27,51,.55)}
@@ -261,6 +277,14 @@ def topbar(home, here=""):
       {lang_picker()}
       <button type="button" class="abtn" data-join="login">Log in</button>
       <button type="button" class="abtn warm" data-join="join">Join for free</button>
+      <span class="acct" id="acct" hidden>
+        <button type="button" class="acct-btn" id="acct-btn" aria-haspopup="true" aria-expanded="false" aria-controls="acct-menu"><span class="ini" id="acct-ini" aria-hidden="true"></span><img id="acct-img" alt="" hidden referrerpolicy="no-referrer"><span class="nm" id="acct-name"></span></button>
+        <span class="acct-menu" id="acct-menu" role="menu" hidden>
+          <p><b id="acct-full"></b><span id="acct-email"></span></p>
+          <p class="note">Your progress is saved to your account and follows you to any device.</p>
+          <button type="button" class="abtn" id="acct-out" role="menuitem">Log out</button>
+        </span>
+      </span>
     </nav>
   </div>
 </header>'''
@@ -275,7 +299,7 @@ def footer():
     <div><h4>Learn</h4><a href="index.html#paths">How it works</a><a href="index.html#courses">Explore courses</a><button type="button" class="linklike" data-join="join" style="all:unset;cursor:pointer;display:block;margin:6px 0">Join for free</button></div>
     <div><h4>Teach</h4><a href="index.html#instructors">For instructors</a><a href="index.html#partners">Partner with us</a><button type="button" data-talk style="all:unset;cursor:pointer;display:block;margin:6px 0">Book a conversation</button><a class="locked" href="instructor-guide.html" title="Locked: for approved instructors">{locked("Instructor's guide")}</a><a href="https://github.com/addiboyer24/CSCI391_ST_AgenticAI_Autumn2026" target="_blank" rel="noopener">Course repository</a></div>
   </div>
-  <div class="fine">© {K.BRAND["year"]} {E(K.BRAND["legal"])}. All rights reserved. {K.BRAND["name"]}™ and the {K.BRAND["name"]} logo are trademarks of {E(K.BRAND["legal"])}; {K.BRAND["name"]} is {E(K.BRAND["parent"].replace("A ", "a "))}. Course content is free and open. Other logos and course names belong to their owners; no university endorsement is implied.</div>
+  <div class="fine">© {K.BRAND["year"]} {E(K.BRAND["legal"])}. All rights reserved. {K.BRAND["name"]}™ and the {K.BRAND["name"]} logo are trademarks of {E(K.BRAND["legal"])}; {K.BRAND["name"]} is {E(K.BRAND["parent"].replace("A ", "a "))}. Course content is free and open. Other logos and course names belong to their owners; no university endorsement is implied. Visits are counted without cookies or anything that identifies you, and not at all if your browser asks not to be tracked.</div>
 </footer>'''
 
 
@@ -323,7 +347,8 @@ def join_dialog():
         <button type="button" class="prov" data-provider="github">{ICON_GITHUB}Continue with GitHub</button>
         <button type="button" class="prov" data-provider="google">{ICON_GOOGLE}Continue with Google</button>
       </div>
-      <p class="fine">We only receive your name, email, and profile picture. Instructors then add a passkey or an authenticator app before the guide unlocks.</p>
+      <p class="fine">We only receive your name, email, and profile picture, and use them only for your account. Instructor accounts are approved by hand; until then, an invite code opens the instructor's guide.</p>
+      <div class="soon err" id="join-err" hidden role="alert"></div>
       <div class="soon" id="join-soon" hidden role="status"><b>Accounts open soon.</b> Sign-in arrives with the {K.BRAND["name"]} accounts service. Until then, everything here is open — no account needed. <a href="{K.COURSES[0]["page"]}">Start {E(K.COURSES[0]["code"])} now →</a></div>
       <div class="row-btns" style="margin-top:12px"><button type="button" class="back" data-back>← Back</button></div>
     </div>
@@ -481,6 +506,8 @@ SHELL_JS = r"""
     opts = opts || {};
     mode = how;
     document.getElementById('join-soon').hidden = true;
+    var err = document.getElementById('join-err');
+    err.hidden = !opts.error; err.textContent = opts.error || '';
     if (opts.course && course) course.value = opts.course;
     if (opts.role) { var r = dlg.querySelector('input[name=role][value="' + opts.role + '"]'); if (r) r.checked = true; }
     document.getElementById('join-kicker').textContent = how === 'login' ? 'Welcome back' : 'Join for free';
@@ -512,6 +539,34 @@ SHELL_JS = r"""
     step('sign');
   };
   dlg.querySelector('[data-back]').onclick = function () { open('join'); };
+  // Signed in: the account button replaces "Log in" and "Join"; a failed sign-in reopens Log in with the reason.
+  var A = (window.Aideation || {}).auth, acct = document.getElementById('acct');
+  function showAccount() {
+    if (!A || !acct) return;
+    var a = A.account(), joins = document.querySelectorAll('.anav [data-join]');
+    Array.prototype.forEach.call(joins, function (b) { b.hidden = !!a; });
+    acct.hidden = !a;
+    if (a) {
+      var name = a.name || a.email || 'Your account', first = name.split(/\s+/)[0];
+      document.getElementById('acct-name').textContent = first;
+      document.getElementById('acct-full').textContent = name;
+      document.getElementById('acct-email').textContent = a.email || '';
+      document.getElementById('acct-ini').textContent = first.charAt(0).toUpperCase();
+      var img = document.getElementById('acct-img');
+      if (a.avatar && /^https:\/\//.test(a.avatar)) { img.src = a.avatar; img.hidden = false; document.getElementById('acct-ini').hidden = true; }
+      if (dlg.open) dlg.close();
+    }
+    var e = A.error();
+    if (e) { A.clearError(); open('login', { error: e }); }
+  }
+  if (A) {
+    A.on(showAccount);
+    showAccount();
+    var btn = document.getElementById('acct-btn'), menu = document.getElementById('acct-menu');
+    btn.onclick = function () { menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden)); };
+    document.addEventListener('click', function (e) { if (!acct.contains(e.target)) { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); } });
+    document.getElementById('acct-out').onclick = function () { menu.hidden = true; A.signOut(); };
+  }
   dlg.querySelector('[data-close]').onclick = function () { dlg.close(); };
   dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
   Array.prototype.forEach.call(dlg.querySelectorAll('[data-provider]'), function (b) {
@@ -522,6 +577,12 @@ SHELL_JS = r"""
       location.href = api.replace(/\/$/, '') + '/auth/' + b.dataset.provider + '/start?' + q.toString();
     };
   });
+})();
+(function () {
+  // count this visit (no cookies, nothing that identifies the visitor: see worker/src/stats.js); skipped for Do Not Track
+  var api = (document.querySelector('meta[name="aideation-api"]') || {}).content || '';
+  if (!api || navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl) return;
+  try { navigator.sendBeacon(api.replace(/\/$/, '') + '/hit', JSON.stringify({ path: location.pathname })); } catch (e) {}
 })();
 (function () {
   // "Book a conversation": the API if deployed, else the booking page, else a drafted email, else "opens soon"

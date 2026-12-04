@@ -1,4 +1,5 @@
-// Aideation access service: admin accounts, invite codes, and unlocking the instructor's guide.
+// Aideation access service: admin accounts, invite codes, unlocking the instructor's guide, and learner accounts
+// (sign in with GitHub or Google, saved progress, contact notes: see accounts.js).
 // A Cloudflare Worker with a D1 (SQLite) database. See ../README.md for setup.
 //
 // The guide on GitHub Pages is encrypted. Its page holds the guide's key wrapped several ways: once for the master
@@ -8,32 +9,20 @@
 //
 // Bindings: DB (D1). Secrets: ACCESS_KEY (base64, 32 bytes), SETUP_CODE (needed once, to create the first admin).
 // Vars: ALLOWED_ORIGINS (comma-separated sites allowed to call this), PBKDF2_ITERATIONS (optional).
+// Learner sign-in adds GITHUB_/GOOGLE_CLIENT_ID and _SECRET (accounts.js).
+
+import { HttpError, one, all, run, log, now, inMinutes, today, normalize, same, sha256, newToken, bearer, b64, unb64,
+         enc, allowedOrigin, visitor } from "./util.js";
+import * as accounts from "./accounts.js";
+import * as usage from "./stats.js";
+
+export { normalize, HttpError };
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O or 1/I
 const SESSION_HOURS = 8;
 const MAX_MISSES = 5, LOCK_MINUTES = 15, MIN_PASSWORD = 12;
 const UNLOCK_TRIES = 10, UNLOCK_WINDOW_MINUTES = 15;
 const MAX_CODES = 50;
-
-const enc = new TextEncoder();
-const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
-const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-const iso = (ms) => new Date(ms).toISOString().replace(/\.\d+Z$/, "Z");
-const now = () => iso(Date.now());
-const inMinutes = (m) => iso(Date.now() + m * 60000);
-const today = () => now().slice(0, 10);
-export const normalize = (s) => String(s ?? "").replace(/[\s_-]+/g, "").toUpperCase();
-
-export class HttpError extends Error {
-  constructor(status, message) { super(message); this.status = status; }
-}
-
-// ── small helpers ──
-const one = (env, sql, ...p) => env.DB.prepare(sql).bind(...p).first();
-const all = async (env, sql, ...p) => (await env.DB.prepare(sql).bind(...p).all()).results;
-const run = (env, sql, ...p) => env.DB.prepare(sql).bind(...p).run();
-const log = (env, who, action, detail = "") =>
-  run(env, "INSERT INTO audit (at, who, action, detail) VALUES (?, ?, ?, ?)", now(), who, action, detail);
 
 function iterations(env) {
   const n = Number(env.PBKDF2_ITERATIONS || 100000);   // 100,000 is the most Workers allows
@@ -45,24 +34,11 @@ async function hashPassword(password, salt, iter) {
   return b64(await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: iter, hash: "SHA-256" }, base, 256));
 }
 
-function same(a, b) { // compare without leaking where they differ
-  a = String(a); b = String(b);
-  let d = a.length ^ b.length;
-  for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
-  return d === 0;
-}
-
-const sha256 = async (s) => b64(await crypto.subtle.digest("SHA-256", enc.encode(s)));
-
 export function newCode() {
   const r = crypto.getRandomValues(new Uint8Array(12));
   let s = "";
   for (let i = 0; i < 12; i++) s += (i && i % 4 === 0 ? "-" : "") + ALPHABET[r[i] & 31];   // 32 letters: no bias
   return s;
-}
-
-function newToken() {
-  return b64(crypto.getRandomValues(new Uint8Array(32))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
 function status(row, day) {
@@ -131,18 +107,18 @@ async function signIn(env, body) {
 }
 
 async function signedIn(env, req) {
-  const m = /^Bearer\s+(\S+)$/.exec(req.headers.get("Authorization") || "");
-  if (!m) throw new HttpError(401, "Sign in as an admin first.");
+  const t = bearer(req);
+  if (!t) throw new HttpError(401, "Sign in as an admin first.");
   const row = await one(env,
     "SELECT s.username FROM sessions s JOIN admins a ON a.username = s.username WHERE s.token_hash = ? AND s.expires_at > ?",
-    await sha256(m[1]), now());
+    await sha256(t), now());
   if (!row) throw new HttpError(401, "Your sign-in has expired. Sign in again.");
   return row.username;
 }
 
 async function signOut(env, req) {
-  const m = /^Bearer\s+(\S+)$/.exec(req.headers.get("Authorization") || "");
-  if (m) await run(env, "DELETE FROM sessions WHERE token_hash = ?", await sha256(m[1]));
+  const t = bearer(req);
+  if (t) await run(env, "DELETE FROM sessions WHERE token_hash = ?", await sha256(t));
   return { ok: true };
 }
 
@@ -182,7 +158,7 @@ async function revokeInvite(env, by, body) {
 
 async function unlock(env, req, body) {
   if (!env.ACCESS_KEY) throw new HttpError(503, "The guide can't be unlocked with codes right now.");
-  const ipHash = await sha256("aideation:" + (req.headers.get("CF-Connecting-IP") || "local"));
+  const ipHash = await visitor(req);
   const tries = await one(env, "SELECT COUNT(*) AS n FROM attempts WHERE ip_hash = ? AND at > ?", ipHash, inMinutes(-UNLOCK_WINDOW_MINUTES));
   if (tries.n >= UNLOCK_TRIES) throw new HttpError(429, `Too many wrong codes. Try again in ${UNLOCK_WINDOW_MINUTES} minutes.`);
   const want = normalize(body.code);
@@ -193,20 +169,30 @@ async function unlock(env, req, body) {
     throw new HttpError(401, "That code is not right, or it has expired.");
   }
   await run(env, "UPDATE invites SET uses = uses + 1, last_used_at = ? WHERE code = ?", now(), row.code);
+  await usage.guideUnlocked(env);
   return { key: env.ACCESS_KEY };
 }
 
 // ── HTTP ──
 function corsHeaders(env, origin) {
-  const allowed = String(env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
-  const ok = origin && (allowed.includes(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin));
   return {
-    ...(ok ? { "Access-Control-Allow-Origin": origin } : {}),
+    ...(allowedOrigin(env, origin) ? { "Access-Control-Allow-Origin": origin } : {}),
     "Vary": "Origin",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Access-Control-Max-Age": "86400",
   };
+}
+
+// Sign-in pages are opened by the browser, not called by a script: explain problems in a page.
+function page(err, raw) {
+  if (!err) console.error(raw && raw.stack || raw);
+  const msg = (err ? err.message : "Something went wrong while signing in.").replace(/[<>&"]/g, "");
+  return new Response(`<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign-in problem</title><body style="font-family:system-ui,sans-serif;max-width:520px;margin:15vh auto;padding:0 16px;color:#1b2533">
+<h1 style="font-size:22px">Sign-in didn't work</h1><p>${msg}</p>
+<p><a href="https://therealaideation.github.io/aideation-platform/">Back to Aideation</a></p></body>`,
+    { status: err ? err.status : 500, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
 
 const json = (data, statusCode, headers) => new Response(JSON.stringify(data), {
@@ -220,11 +206,32 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     try {
       const path = new URL(req.url).pathname.replace(/\/+$/, "") || "/";
+      const auth = /^\/auth\/([a-z]+)\/(start|callback)$/.exec(path);
+      if (req.method === "GET" && auth) {
+        try {
+          return await (auth[2] === "start" ? accounts.start(env, req, auth[1]) : accounts.callback(env, req, auth[1]));
+        } catch (e) {
+          return page(e instanceof HttpError ? e : null, e);
+        }
+      }
+      const progressKey = /^\/progress\/([^/]+)$/.exec(path);
+      if (req.method === "PUT" && progressKey) return json(await accounts.putProgress(env, req, decodeURIComponent(progressKey[1])), 200, cors);
       const body = req.method === "POST" ? await req.json().catch(() => ({})) : {};
       const route = `${req.method} ${path}`;
       let out;
       switch (route) {
-        case "GET /status": out = { ok: true, hasAdmins: await hasAdmins(env), codes: !!env.ACCESS_KEY }; break;
+        case "GET /status":
+          out = { ok: true, hasAdmins: await hasAdmins(env), codes: !!env.ACCESS_KEY, signIn: accounts.providerStatus(env) };
+          break;
+        case "POST /auth/exchange": out = await accounts.exchange(env, body); break;
+        case "GET /account": out = await accounts.me(env, req); break;
+        case "POST /account/logout": out = await accounts.signOut(env, req); break;
+        case "GET /progress": out = await accounts.getProgress(env, req); break;
+        case "POST /interest": out = await accounts.interest(env, req, body); break;
+        case "POST /hit": await usage.hit(env, req, body); return new Response(null, { status: 204, headers: cors });
+        case "GET /stats": await signedIn(env, req); out = await usage.stats(env, new URL(req.url)); break;
+        case "GET /users": await signedIn(env, req); out = await accounts.listUsers(env); break;
+        case "GET /messages": await signedIn(env, req); out = await accounts.listInterest(env); break;
         case "POST /setup": out = await setup(env, body); break;
         case "POST /login": out = await signIn(env, body); break;
         case "POST /logout": out = await signOut(env, req); break;

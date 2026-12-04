@@ -47,3 +47,65 @@ CREATE TABLE IF NOT EXISTS attempts (
   at      TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS attempts_by_ip ON attempts (ip_hash, at);
+
+-- ── learner accounts (accounts.js) ──
+CREATE TABLE IF NOT EXISTS users (
+  id            TEXT PRIMARY KEY,          -- random UUID
+  email         TEXT UNIQUE,               -- verified by GitHub or Google; links the two
+  name          TEXT,
+  avatar        TEXT,
+  role          TEXT NOT NULL DEFAULT 'explorer',   -- student, explorer or instructor (as they joined)
+  status        TEXT NOT NULL DEFAULT 'active',     -- instructors start 'pending' (approved by hand)
+  course        TEXT,
+  created_at    TEXT NOT NULL,
+  last_login_at TEXT
+);
+
+-- Which GitHub or Google account signs in as which user.
+CREATE TABLE IF NOT EXISTS identities (
+  provider   TEXT NOT NULL,
+  subject    TEXT NOT NULL,               -- the provider's id for them
+  user_id    TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (provider, subject)
+);
+
+CREATE TABLE IF NOT EXISTS user_sessions (
+  token_hash TEXT PRIMARY KEY,            -- SHA-256 of the token
+  user_id    TEXT NOT NULL,
+  expires_at TEXT NOT NULL
+);
+
+-- A sign-in in progress (10 minutes), and the one-time code that hands the finished sign-in to the page (2 minutes).
+CREATE TABLE IF NOT EXISTS oauth_states (
+  state TEXT PRIMARY KEY, provider TEXT NOT NULL, verifier TEXT, return_to TEXT NOT NULL,
+  intent TEXT, role TEXT, course TEXT, created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS handoffs (
+  code_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, expires_at TEXT NOT NULL
+);
+
+-- Saved progress: the same keys the site keeps in the browser (see curriculum/progress_store.py).
+CREATE TABLE IF NOT EXISTS progress (
+  user_id    TEXT NOT NULL,
+  key        TEXT NOT NULL,
+  value      TEXT NOT NULL,               -- JSON
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, key)
+);
+
+-- "Book a conversation" notes.
+CREATE TABLE IF NOT EXISTS interest (
+  id       INTEGER PRIMARY KEY AUTOINCREMENT,
+  at       TEXT NOT NULL,
+  visitor  TEXT NOT NULL,                 -- hash of the sender's address, for the hourly limit
+  audience TEXT, about TEXT, name TEXT NOT NULL, email TEXT NOT NULL, org TEXT, message TEXT
+);
+
+-- ── usage numbers for the admin dashboard (stats.js) ──
+CREATE TABLE IF NOT EXISTS visit_days (day TEXT PRIMARY KEY, visitors INTEGER NOT NULL DEFAULT 0, views INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS visit_pages (day TEXT NOT NULL, page TEXT NOT NULL, views INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, page));
+-- today's visitor fingerprints only (daily-salted hashes; yesterday's are deleted)
+CREATE TABLE IF NOT EXISTS visitors_today (day TEXT NOT NULL, hash TEXT NOT NULL, PRIMARY KEY (day, hash));
+CREATE TABLE IF NOT EXISTS member_days (user_id TEXT NOT NULL, day TEXT NOT NULL, PRIMARY KEY (user_id, day));
+CREATE TABLE IF NOT EXISTS unlock_days (day TEXT PRIMARY KEY, unlocks INTEGER NOT NULL DEFAULT 0);

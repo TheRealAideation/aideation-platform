@@ -116,6 +116,32 @@ class Service:
     def __init__(self, url, access_key, setup_code):
         self.url, self.access_key, self.setup_code = url, access_key, setup_code
 
+    def follow(self, url):
+        """GET without following redirects: (status, Location or page text)."""
+        import urllib.error
+        import urllib.request
+
+        class Stop(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, *a, **k):
+                return None
+        try:
+            with urllib.request.build_opener(Stop).open(url, timeout=30) as r:
+                return r.status, r.read().decode()
+        except urllib.error.HTTPError as e:
+            return e.code, e.headers.get("Location") or e.read().decode()
+
+    def sign_in(self, provider, return_to="http://127.0.0.1:9/csci391.html", **params):
+        """The whole browser dance, by hand: start -> provider -> callback -> page. Returns the page address."""
+        import urllib.parse
+        q = urllib.parse.urlencode({"return_to": return_to, **params})
+        status, to_provider = self.follow(f"{self.url}/auth/{provider}/start?{q}")
+        assert status == 302, to_provider
+        status, to_callback = self.follow(to_provider)
+        assert status == 302, to_callback
+        status, to_page = self.follow(to_callback)
+        assert status == 302, to_page
+        return to_page
+
     def call(self, method, path, body=None, token=None, origin=None, ip=None):
         import json
         import urllib.error
@@ -127,17 +153,97 @@ class Service:
             headers["Origin"] = origin
         if ip:
             headers["CF-Connecting-IP"] = ip
-        req = urllib.request.Request(self.url + path, method=method, headers=headers,
-                                     data=json.dumps(body).encode() if body is not None else None)
+        data = body if isinstance(body, bytes) else (json.dumps(body).encode() if body is not None else None)
+        req = urllib.request.Request(self.url + path, method=method, headers=headers, data=data)
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
-                return r.status, json.loads(r.read() or b"{}"), dict(r.headers)
+                raw = r.read()
+                return r.status, json.loads(raw) if raw else {}, dict(r.headers)
         except urllib.error.HTTPError as e:
             return e.code, json.loads(e.read() or b"{}"), dict(e.headers)
 
 
+class FakeOAuth:
+    """Stands in for GitHub and Google: approves at once, checks the client secret (and Google's PKCE), and returns
+    one person - the same verified email on both, so the two sign-ins should land in one account."""
+    SECRET = {"github": "gh-test-secret", "google": "g-test-secret"}
+    PEOPLE = {"github": {"id": 4242, "login": "octo", "name": "Octo Cat", "avatar_url": "https://avatars.example/octo.png",
+                         "email": "octo@example.edu"},
+              "google": {"sub": "g-777", "name": "Octo Cat", "picture": "https://avatars.example/octo-g.png",
+                         "email": "Octo@Example.edu", "email_verified": True}}
+
+    def __init__(self):
+        self.codes = {}   # code -> (provider, code_challenge)
+        self.seen = []    # token requests, for the tests to look at
+
+
 @pytest.fixture(scope="session")
-def access_service(tmp_path_factory):
+def fake_oauth():
+    import base64
+    import hashlib
+    import json
+    import urllib.parse
+    fake = FakeOAuth()
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def send(self, status, body=None, headers=()):
+            self.send_response(status)
+            for k, v in headers:
+                self.send_header(k, v)
+            data = json.dumps(body).encode() if body is not None else b""
+            if body is not None:
+                self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def do_GET(self):
+            u = urllib.parse.urlparse(self.path)
+            q = dict(urllib.parse.parse_qsl(u.query))
+            name, what = u.path.strip("/").split("/", 1)
+            if what == "authorize":
+                code = "code-" + os.urandom(6).hex()
+                fake.codes[code] = (name, q.get("code_challenge"))
+                back = q["redirect_uri"] + "?" + urllib.parse.urlencode({"code": code, "state": q["state"]})
+                return self.send(302, headers=[("Location", back)])
+            if self.headers.get("Authorization") != f"Bearer token-{name}":
+                return self.send(401, {"error": "bad token"})
+            person = FakeOAuth.PEOPLE[name]
+            if what == "user":
+                return self.send(200, {k: person[k] for k in ("id", "login", "name", "avatar_url")})
+            if what == "emails":
+                return self.send(200, [{"email": "old@example.edu", "primary": False, "verified": False},
+                                       {"email": person["email"], "primary": True, "verified": True}])
+            if what == "userinfo":
+                return self.send(200, person)
+            self.send(404, {"error": "unknown"})
+
+        def do_POST(self):
+            name = self.path.strip("/").split("/")[0]
+            form = dict(urllib.parse.parse_qsl(self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode()))
+            fake.seen.append((name, form))
+            provider, challenge = fake.codes.pop(form.get("code"), (None, None))
+            ok = provider == name and form.get("client_secret") == FakeOAuth.SECRET[name]
+            if name == "google":
+                v = form.get("code_verifier", "")
+                ok = ok and challenge == base64.urlsafe_b64encode(hashlib.sha256(v.encode()).digest()).decode().rstrip("=")
+            self.send(200, {"access_token": f"token-{name}"} if ok else {"error": "bad_verification_code"})
+
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    fake.url = f"http://127.0.0.1:{port}"
+    yield fake
+    httpd.shutdown()
+
+
+@pytest.fixture(scope="session")
+def access_service(tmp_path_factory, fake_oauth):
     """The Worker under `wrangler dev`, with a fresh local D1 database and throwaway secrets.
     Skipped when wrangler isn't installed (cd worker; npm install)."""
     import base64
@@ -157,7 +263,11 @@ def access_service(tmp_path_factory):
     key = base64.b64encode(os.urandom(32)).decode()
     setup = "TEST-" + os.urandom(6).hex().upper()
     proc = subprocess.Popen([npx, "wrangler", "dev", "--ip", "127.0.0.1", "--port", str(port), "--persist-to", state,
-                             "--var", f"ACCESS_KEY:{key}", "--var", f"SETUP_CODE:{setup}"],
+                             "--var", f"ACCESS_KEY:{key}", "--var", f"SETUP_CODE:{setup}",
+                             "--var", f"OAUTH_TEST_BASE:{fake_oauth.url}",
+                             "--var", "ALLOWED_ORIGINS:https://therealaideation.github.io,http://127.0.0.1:8000",
+                             "--var", "GITHUB_CLIENT_ID:gh-test-id", "--var", f"GITHUB_CLIENT_SECRET:{FakeOAuth.SECRET['github']}",
+                             "--var", "GOOGLE_CLIENT_ID:g-test-id", "--var", f"GOOGLE_CLIENT_SECRET:{FakeOAuth.SECRET['google']}"],
                             cwd=WORKER, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                             creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0), start_new_session=os.name != "nt")
     url = f"http://127.0.0.1:{port}"
@@ -190,3 +300,36 @@ def service_admin(access_service):
                                                              "username": "Ada", "password": pw})
     assert status == 200, body
     return "ada", pw, body["token"]
+
+
+@pytest.fixture(scope="session")
+def site_with_service(access_service):
+    """The site served like the real one, but with every page pointed at the local access service (its
+    <meta name="aideation-api">). Pages are rewritten as they're served, so redirects back from sign-in get them too."""
+    import re
+    api = access_service.url.encode()
+
+    class Pointed(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def send_head(self):
+            path = self.translate_path(self.path)
+            if not path.endswith(".html") or not os.path.isfile(path):
+                return super().send_head()
+            with open(path, "rb") as f:
+                body = re.sub(rb'<meta name="aideation-api" content="[^"]*">', b'<meta name="aideation-api" content="' + api + b'">', f.read())
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            import io
+            return io.BytesIO(body)
+
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", port), functools.partial(Pointed, directory=ROOT))
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{port}"
+    httpd.shutdown()

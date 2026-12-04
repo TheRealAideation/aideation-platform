@@ -647,7 +647,7 @@ def main():
         f.write(guide_lock.locked_page(page(True), f"{D.COURSE['code']} · Instructor's guide"))
     import admin_page
     with open(os.path.join(ROOT, "admin.html"), "w", encoding="utf8", newline="\n") as f:
-        f.write(admin_page.page(K.ACCESS_API, K.BRAND))
+        f.write(admin_page.page(K.ACCESS_API, K.BRAND, K.COURSES[0]))
     print(f"Built index.html (catalog), csci391.html, instructor-guide.html, admin.html and {len(D.MODULES)} fallback maps in {IMG}")
 
 

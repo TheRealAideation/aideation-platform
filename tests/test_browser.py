@@ -34,12 +34,18 @@ def browser():
 def open_page(browser, server):
     pages = []
 
+    import catalog
+    live = (catalog.API_BASE or "").rstrip("/")
+
     def go(path="csci391.html", **ctx):
         context = browser.new_context(**ctx)
+        if live:   # tests never reach the live service (no visits counted, no notes sent, no sign-ins started)
+            context.route(live + "/**", lambda r: r.fulfill(status=204, headers={"Access-Control-Allow-Origin": "*"}))
         page = context.new_page()
         page.errors = []
         page.on("pageerror", lambda e: page.errors.append(str(e)))
         page.on("console", lambda m: m.type == "error" and page.errors.append(m.text))
+        page.on("requestfailed", lambda r: "ERR_ABORTED" not in (r.failure or "") and page.errors.append(f"request failed: {r.url} ({r.failure})"))
         page.goto(f"{server}/{path}")
         pages.append(context)
         return page
@@ -511,10 +517,14 @@ def test_an_admin_makes_a_code_on_the_admin_page_and_it_opens_the_guide(open_pag
     page.fill("#m-count", "2")
     page.click("#f-make button[type=submit]")
     page.wait_for_selector("#made:not([hidden])", timeout=20000)
-    codes = page.eval_on_selector_all("#made-list li", "els => els.map(e => e.textContent)")
+    codes = page.eval_on_selector_all("#made-list li", "els => els.map(e => e.firstChild.textContent)")
     assert len(codes) == 2
     page.wait_for_function(f"document.getElementById('codes').textContent.indexOf('{codes[0]}') >= 0", timeout=20000)
     assert "create invites" in page.inner_text("#log")
+    mail = page.get_attribute("#made-list li:first-child a.mail", "href")
+    assert mail.startswith("mailto:?subject=") and codes[0] in mail and "instructor-guide.html" in mail
+    assert page.locator("#tiles .tile").count() == 6 and "MAU" in page.inner_text("#tiles")
+    assert page.locator("#c-visitors svg rect.hit").count() == 30
 
     gate = open_page("index.html", **lna)
     _serve(gate, "gate-e2e-test.html", _gate_page(access_service.url, base64.b64decode(access_service.access_key), "test-master-" + os.urandom(4).hex()))
@@ -531,3 +541,38 @@ def test_an_admin_makes_a_code_on_the_admin_page_and_it_opens_the_guide(open_pag
 
     page.click("#out")
     page.wait_for_selector("#v-login:not([hidden])", timeout=20000)
+
+
+def test_a_learner_signs_in_with_github_and_their_progress_follows(browser, access_service, site_with_service):
+    """On the real course page, pointed at the local service: Log in -> GitHub -> back signed in, progress merged up."""
+    context = browser.new_context()
+    try:
+        page = context.new_page()
+        page.set_default_timeout(20000)
+        page.goto(f"{site_with_service}/csci391.html")
+        page.evaluate("localStorage.setItem('csci391-checks', JSON.stringify({m1: 1, m2: 5}))")
+        page.click(".anav [data-join=login]")
+        page.click("#join [data-provider=github]")
+        page.wait_for_selector("#acct:not([hidden])")
+        assert page.inner_text("#acct-name") == "Octo"
+        assert "#" not in page.url                                   # the one-time code is gone from the address
+        assert page.is_hidden(".anav [data-join=login]")
+        token = page.evaluate("JSON.parse(localStorage.getItem('aideation-session')).token")
+        for _ in range(40):
+            saved = access_service.call("GET", "/progress", token=token)[1].get("csci391-checks", {})
+            if saved.get("m2") == 5:
+                break
+            page.wait_for_timeout(250)
+        assert saved.get("m2") == 5 and saved.get("m1") >= 1          # what was done before signing in isn't lost
+
+        page.click("#acct-btn")
+        page.click("#acct-out")
+        page.wait_for_selector(".anav [data-join=login]:not([hidden])")
+        assert page.evaluate("localStorage.getItem('aideation-session')") is None
+        for _ in range(40):                                          # the log-out call is sent in the background
+            if access_service.call("GET", "/account", token=token)[0] == 401:
+                break
+            page.wait_for_timeout(250)
+        assert access_service.call("GET", "/account", token=token)[0] == 401
+    finally:
+        context.close()

@@ -2,6 +2,8 @@
 
     python curriculum/access_service.py deploy    first time, and after any change to worker/
     python curriculum/access_service.py dev       run it on this machine (http://127.0.0.1:8787) with a local database
+    python curriculum/access_service.py oauth github   store a GitHub sign-in app's id and secret (you type them)
+    python curriculum/access_service.py oauth google   the same for Google
 
 Before the first deploy, sign in to Cloudflare once:  cd worker; npx wrangler login
 
@@ -12,7 +14,7 @@ deploy does, in order (each step is safe to repeat):
   4. deploys the Worker
   5. stores two secrets in it: ACCESS_KEY (curriculum/private/access_key.txt, also built into the guide page) and
      SETUP_CODE (curriculum/private/access_setup_code.txt, typed once on admin.html to create the first admin)
-  6. writes the Worker's address into catalog.ACCESS_API and rebuilds the site
+  6. writes the Worker's address into catalog.ACCESS_API and API_BASE, and rebuilds the site
 Then commit and push, and open admin.html on the live site.
 
 Secrets are passed to wrangler on standard input, never on the command line, and are never printed.
@@ -105,10 +107,11 @@ def database_id():
 def set_access_api(url):
     s = open(CATALOG, encoding="utf8").read()
     new = re.sub(r'^ACCESS_API = ".*"$', f'ACCESS_API = "{url}"', s, count=1, flags=re.M)
+    new = re.sub(r'^API_BASE = ".*"$', f'API_BASE = "{url}"', new, count=1, flags=re.M)
     if new != s:
         with open(CATALOG, "w", encoding="utf8", newline="\n") as f:
             f.write(new)
-        print(f"catalog.ACCESS_API = {url}")
+        print(f"catalog.ACCESS_API and API_BASE = {url}")
 
 
 def deploy():
@@ -135,6 +138,33 @@ def deploy():
           "admin.html on the live site and create the first admin with the setup code in " + SETUP_FILE)
 
 
+PROVIDERS = {
+    "github": ("GitHub", "https://github.com/settings/applications/new"),
+    "google": ("Google", "https://console.cloud.google.com/apis/credentials"),
+}
+
+
+def oauth(name):
+    """Store a GitHub or Google sign-in app's client id and secret in the Worker. You type them; they're not shown."""
+    import getpass
+    if name not in PROVIDERS:
+        sys.exit("Say which: github or google")
+    label, where = PROVIDERS[name]
+    ensure_installed()
+    url = re.search(r'^ACCESS_API = "(.*)"$', open(CATALOG, encoding="utf8").read(), re.M).group(1)
+    if not url:
+        sys.exit("Deploy the service first:  python curriculum/access_service.py deploy")
+    print(f"{label} sign-in app ({where})")
+    print(f"  callback / redirect URL:  {url}/auth/{name}/callback")
+    cid = input(f"{label} client ID: ").strip()
+    secret = getpass.getpass(f"{label} client secret (hidden): ").strip()
+    if not cid or not secret:
+        sys.exit("Both are needed; nothing was changed.")
+    wrangler("secret", "put", f"{name.upper()}_CLIENT_ID", stdin=cid)
+    wrangler("secret", "put", f"{name.upper()}_CLIENT_SECRET", stdin=secret)
+    print(f"Stored. Signing in with {label} works now (no rebuild needed).")
+
+
 def dev(port=8787):
     ensure_installed()
     wrangler("d1", "execute", DB_NAME, "--local", "--file", "schema.sql")
@@ -150,5 +180,7 @@ if __name__ == "__main__":
         deploy()
     elif cmd == "dev":
         dev()
+    elif cmd == "oauth":
+        oauth(sys.argv[2] if len(sys.argv) > 2 else "")
     else:
         sys.exit(__doc__)

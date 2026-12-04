@@ -21,9 +21,10 @@ BRAND = {
     "about": "Courses built around great books, piloted in real classrooms, and shared with professors everywhere.",
 }
 
-# Where sign-up and log-in go. Empty until the Aideation API is deployed (Render); the site then
-# explains that accounts open soon and that everything is open without one.
-API_BASE = ""
+# Where sign-up and log-in go: the access service (worker/), which signs learners in with GitHub or Google, keeps
+# their progress, and takes "Book a conversation" notes. Set by `python curriculum/access_service.py deploy`.
+# Empty: the site says accounts open soon, and everything stays in the visitor's browser.
+API_BASE = "https://aideation-access.aideation-access.workers.dev"
 
 # The access service (worker/): admin sign-in and invite codes for locked content. Set by
 # `python curriculum/access_service.py deploy`. Empty: admin.html says it isn't connected yet, and the instructor's

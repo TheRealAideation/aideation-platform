@@ -6,49 +6,130 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Aideation · Great books, turned into courses</title>
 <meta name="description" content="Courses built around great books, piloted in real classrooms, and shared with professors everywhere. Free to learn, from Aideation, a Boyer, LLC company."><meta property="og:type" content="website"><meta property="og:site_name" content="Aideation"><meta property="og:title" content="Aideation · Great books, turned into courses"><meta property="og:description" content="Courses built around great books, piloted in real classrooms, and shared with professors everywhere. Free to learn, from Aideation, a Boyer, LLC company."><meta property="og:url" content="https://therealaideation.github.io/aideation-platform/"><meta property="og:image" content="https://therealaideation.github.io/aideation-platform/brand/social-card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aideation: Great books, turned into courses"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Aideation · Great books, turned into courses"><meta name="twitter:description" content="Courses built around great books, piloted in real classrooms, and shared with professors everywhere. Free to learn, from Aideation, a Boyer, LLC company."><meta name="twitter:image" content="https://therealaideation.github.io/aideation-platform/brand/social-card.jpg"><link rel="canonical" href="https://therealaideation.github.io/aideation-platform/">
-<link rel="icon" type="image/png" href="brand/favicon.png"><meta name="aideation-api" content=""><meta name="aideation-booking" content=""><meta name="aideation-contact" content=""><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet"><script>
+<link rel="icon" type="image/png" href="brand/favicon.png"><meta name="aideation-api" content="https://aideation-access.aideation-access.workers.dev"><meta name="aideation-booking" content=""><meta name="aideation-contact" content=""><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet"><script>
 (function () {
   var meta = function (n) { var m = document.querySelector('meta[name="' + n + '"]'); return m ? m.content : ''; };
+  var api = meta('aideation-api').replace(/\/$/, ''), SKEY = 'aideation-session';
+  var SYNC = ["csci391-checks", "csci391-watched", "csci391-last", "aideation-liked", "aideation-favorites", "aideation-liked-courses"];
   function LocalAdapter() {
     return {
       load: function (k) { try { var v = localStorage.getItem(k); return v == null ? null : JSON.parse(v); } catch (e) { return null; } },
       save: function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
     };
   }
-  function RemoteAdapter(base, cache) {
+  var local = LocalAdapter(), adapter = local, subs = [], authSubs = [], session = null, signinError = '';
+  function emit(k) { subs.forEach(function (f) { try { f(k); } catch (e) {} }); }
+  function announce() {
+    authSubs.forEach(function (f) { try { f(); } catch (e) {} });
+    try { document.dispatchEvent(new CustomEvent('aideation-auth')); } catch (e) {}
+  }
+  function call(method, path, body) {
+    var h = { 'Content-Type': 'application/json' };
+    if (session) h.Authorization = 'Bearer ' + session.token;
+    return fetch(api + path, { method: method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) })
+      .then(function (r) {
+        if (r.status === 401 && session && path.indexOf('/auth/') !== 0) { dropSession(); throw new Error('signed out'); }
+        return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'failed'); return j; });
+      });
+  }
+
+  // Merge what's in this browser with what's in the account: best scores, furthest/latest positions, every like.
+  function merge(a, b) {
+    if (a == null) return b;
+    if (b == null) return a;
+    if (typeof a === 'number' && typeof b === 'number') return Math.max(a, b);
+    if (typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) || Array.isArray(b)) return b;
+    if ('at' in a && 'at' in b) return (a.at || 0) > (b.at || 0) ? a : b;
+    var out = {};
+    Object.keys(a).forEach(function (k) { out[k] = a[k]; });
+    Object.keys(b).forEach(function (k) { out[k] = k in a ? merge(a[k], b[k]) : b[k]; });
+    return out;
+  }
+  var same = function (x, y) { return JSON.stringify(x) === JSON.stringify(y); };
+
+  function RemoteAdapter(cache) {
     var timers = {};
+    function push(k, v) { return call('PUT', '/progress/' + encodeURIComponent(k), v == null ? null : v).catch(function () {}); }
     return {
       load: cache.load,
       save: function (k, v) {
         cache.save(k, v);
+        if (SYNC.indexOf(k) < 0) return;
         clearTimeout(timers[k]);
-        timers[k] = setTimeout(function () {
-          fetch(base + '/progress/' + encodeURIComponent(k), { method: 'PUT', credentials: 'include',
-            headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(v) }).catch(function () {});
-        }, 800);
+        timers[k] = setTimeout(function () { push(k, v); }, 800);
       },
-      pull: function (emit) {
-        fetch(base + '/progress', { credentials: 'include' })
-          .then(function (r) { return r.ok ? r.json() : {}; })
-          .then(function (all) { Object.keys(all || {}).forEach(function (k) { cache.save(k, all[k]); emit(k); }); })
-          .catch(function () {});
+      pull: function () {
+        return call('GET', '/progress').then(function (server) {
+          SYNC.forEach(function (k) {
+            var l = cache.load(k), s = server[k], m = merge(l, s);
+            if (m == null) return;
+            if (!same(m, s)) push(k, m);
+            if (!same(m, l)) { cache.save(k, m); emit(k); }
+          });
+        }).catch(function () {});
       }
     };
   }
-  var api = meta('aideation-api').replace(/\/$/, '');
-  var adapter = api ? RemoteAdapter(api, LocalAdapter()) : LocalAdapter(), subs = [];
-  function emit(k) { subs.forEach(function (f) { try { f(k); } catch (e) {} }); }
+
+  function useAccount() { adapter = RemoteAdapter(local); return adapter.pull(); }
+  function dropSession() {
+    session = null; adapter = local;
+    try { localStorage.removeItem(SKEY); } catch (e) {}
+    announce();
+  }
+  function keep(s) { session = s; try { localStorage.setItem(SKEY, JSON.stringify(s)); } catch (e) {} }
+
+  if (api) {
+    try {
+      var saved = JSON.parse(localStorage.getItem(SKEY) || 'null');
+      if (saved && saved.token && saved.expires > new Date().toISOString()) session = saved;
+    } catch (e) {}
+    // Coming back from GitHub or Google: take the one-time code (or the problem) out of the address.
+    var frag = new URLSearchParams(location.hash.replace(/^#/, ''));
+    var handoff = frag.get('aideation_signin');
+    if (handoff || frag.has('aideation_error')) {
+      signinError = frag.get('aideation_error') || '';
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+    if (handoff) {
+      fetch(api + '/auth/exchange', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: handoff }) })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'failed'); return j; }); })
+        .then(function (j) { keep(j); return useAccount(); })
+        .catch(function (e) { signinError = (e && e.message && e.message !== 'failed' && e.message !== 'Failed to fetch') ? e.message : "Signing in didn't work. Please try again."; })
+        .then(announce);
+    } else if (session) {
+      useAccount();
+      call('GET', '/account').then(function (j) { session.account = j.account; keep(session); announce(); }).catch(function () {});
+    }
+    if (signinError) setTimeout(announce, 0);
+  }
+
   var store = {
-    source: api ? 'account' : 'browser',
+    get source() { return session ? 'account' : 'browser'; },
     get: function (k, fallback) { var v = adapter.load(k); return v == null ? fallback : v; },
     set: function (k, v) { adapter.save(k, v); emit(k); },
     update: function (k, fn, fallback) { var v = fn(store.get(k, fallback)); store.set(k, v); return v; },
     on: function (fn) { subs.push(fn); }
   };
-  window.addEventListener('storage', function (e) { if (e.key) emit(e.key); });   // another tab changed something
-  if (adapter.pull) adapter.pull(emit);
+  var auth = {
+    available: !!api,
+    account: function () { return session ? (session.account || {}) : null; },
+    error: function () { return signinError; },
+    clearError: function () { signinError = ''; },
+    signOut: function () {
+      var t = session && session.token;
+      dropSession();
+      if (t) fetch(api + '/account/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + t } }).catch(function () {});
+    },
+    on: function (fn) { authSubs.push(fn); }
+  };
+  window.addEventListener('storage', function (e) {
+    if (e.key === SKEY) { location.reload(); return; }            // signed in or out in another tab
+    if (e.key) emit(e.key);                                       // another tab changed something
+  });
   window.Aideation = window.Aideation || {};
   window.Aideation.progress = store;
+  window.Aideation.auth = auth;
 })();
 </script>
 <style>
@@ -158,6 +239,22 @@ body{top:0!important}
 .vp-locked > span{flex:1}
 .vp-locked svg.lock{color:#8592a5;margin:0}
 .vp-soon{margin-top:4px;padding:9px 10px;border-top:1px dashed #e1e7ef;color:#8592a5;font-size:13px;font-style:italic;cursor:default}
+
+/* signed in: who, and a menu to log out */
+.acct{position:relative}
+.acct[hidden],.acct-menu[hidden]{display:none}
+.acct-btn{display:inline-flex;align-items:center;gap:8px;border:1.5px solid #e1e7ef;background:#fff;border-radius:999px;padding:3px 12px 3px 3px;font:inherit;font-size:14px;font-weight:700;color:#1b2533;cursor:pointer;max-width:200px}
+.acct-btn:hover{border-color:var(--a-blue)}
+.acct-btn img,.acct-btn .ini{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
+.acct-btn .ini{display:grid;place-items:center;background:var(--a-blue);color:#fff;font-size:13px}
+.acct-btn .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;background:#fff;border:1px solid #e1e7ef;border-radius:12px;box-shadow:0 14px 40px rgba(13,27,51,.16);padding:14px;min-width:230px}
+.acct-menu p{margin:0 0 4px;font-size:13px;color:#566173;overflow-wrap:anywhere}
+.acct-menu b{display:block;font-size:15px;color:#1b2533}
+.acct-menu .note{margin:10px 0 12px;font-size:12.5px}
+.acct-menu .abtn{width:100%}
+@media (max-width:420px){.acct-btn .nm{display:none}.acct-btn{padding:3px}}
+.join .soon.err{background:#fbe9e7;color:#8c1d18;border-color:#f0c9c5}
 
 /* join / log in */
 dialog.join{border:0;border-radius:18px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100vh - 32px);box-shadow:0 30px 80px rgba(13,27,51,.35);color:#1b2533}
@@ -445,6 +542,14 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
       <span class="lpick notranslate" translate="no"><button type="button" class="lp-btn" aria-haspopup="true" aria-expanded="false" aria-label="Language" title="Language"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3Z"/></svg><span class="lp-code">EN</span></button><span class="lp-menu" hidden><span class="lp-head">Language</span><span class="lp-list" role="group" aria-label="Language"><button type="button" data-lang="en" lang="en" aria-pressed="true" translate="no">English</button><button type="button" data-lang="es" lang="es" aria-pressed="false" translate="no">Español</button><button type="button" data-lang="fr" lang="fr" aria-pressed="false" translate="no">Français</button><button type="button" data-lang="de" lang="de" aria-pressed="false" translate="no">Deutsch</button><button type="button" data-lang="pt" lang="pt" aria-pressed="false" translate="no">Português</button><button type="button" data-lang="it" lang="it" aria-pressed="false" translate="no">Italiano</button><button type="button" data-lang="zh-CN" lang="zh-CN" aria-pressed="false" translate="no">中文 (简体)</button><button type="button" data-lang="ja" lang="ja" aria-pressed="false" translate="no">日本語</button><button type="button" data-lang="ko" lang="ko" aria-pressed="false" translate="no">한국어</button><button type="button" data-lang="vi" lang="vi" aria-pressed="false" translate="no">Tiếng Việt</button><button type="button" data-lang="hi" lang="hi" aria-pressed="false" translate="no">हिन्दी</button><button type="button" data-lang="ar" lang="ar" aria-pressed="false" translate="no">العربية</button><button type="button" data-lang="ru" lang="ru" aria-pressed="false" translate="no">Русский</button><button type="button" data-lang="tl" lang="tl" aria-pressed="false" translate="no">Tagalog</button></span><span class="lp-note">Machine translation by Google Translate, loaded only when you pick a language. Lesson videos and captions stay in English.</span></span></span>
       <button type="button" class="abtn" data-join="login">Log in</button>
       <button type="button" class="abtn warm" data-join="join">Join for free</button>
+      <span class="acct" id="acct" hidden>
+        <button type="button" class="acct-btn" id="acct-btn" aria-haspopup="true" aria-expanded="false" aria-controls="acct-menu"><span class="ini" id="acct-ini" aria-hidden="true"></span><img id="acct-img" alt="" hidden referrerpolicy="no-referrer"><span class="nm" id="acct-name"></span></button>
+        <span class="acct-menu" id="acct-menu" role="menu" hidden>
+          <p><b id="acct-full"></b><span id="acct-email"></span></p>
+          <p class="note">Your progress is saved to your account and follows you to any device.</p>
+          <button type="button" class="abtn" id="acct-out" role="menuitem">Log out</button>
+        </span>
+      </span>
     </nav>
   </div>
 </header>
@@ -594,7 +699,7 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
     <div><h4>Learn</h4><a href="index.html#paths">How it works</a><a href="index.html#courses">Explore courses</a><button type="button" class="linklike" data-join="join" style="all:unset;cursor:pointer;display:block;margin:6px 0">Join for free</button></div>
     <div><h4>Teach</h4><a href="index.html#instructors">For instructors</a><a href="index.html#partners">Partner with us</a><button type="button" data-talk style="all:unset;cursor:pointer;display:block;margin:6px 0">Book a conversation</button><a class="locked" href="instructor-guide.html" title="Locked: for approved instructors"><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg>Instructor&#x27;s guide<span class="sr"> (locked)</span></a><a href="https://github.com/addiboyer24/CSCI391_ST_AgenticAI_Autumn2026" target="_blank" rel="noopener">Course repository</a></div>
   </div>
-  <div class="fine">© 2026 Boyer, LLC. All rights reserved. Aideation™ and the Aideation logo are trademarks of Boyer, LLC; Aideation is a Boyer, LLC company. Course content is free and open. Other logos and course names belong to their owners; no university endorsement is implied.</div>
+  <div class="fine">© 2026 Boyer, LLC. All rights reserved. Aideation™ and the Aideation logo are trademarks of Boyer, LLC; Aideation is a Boyer, LLC company. Course content is free and open. Other logos and course names belong to their owners; no university endorsement is implied. Visits are counted without cookies or anything that identifies you, and not at all if your browser asks not to be tracked.</div>
 </footer>
 <dialog class="cmodal course" style="--ca:#1d4f9c;--cb:#ff8a1f;--ci:#143a75" id="course-csci391" aria-labelledby="cm-csci391-t">
   <div class="cm-top"><div><small>Aideation · Piloted at the University of Montana</small><h2 id="cm-csci391-t">CSCI 391 · Agentic Artificial Intelligence</h2></div>
@@ -679,7 +784,8 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
         <button type="button" class="prov" data-provider="github"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1b2533" d="M12 .5a11.5 11.5 0 0 0-3.64 22.42c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>Continue with GitHub</button>
         <button type="button" class="prov" data-provider="google"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.45a5.5 5.5 0 0 1-2.39 3.62v3h3.87c2.26-2.09 3.57-5.17 3.57-8.81Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.13 0-5.78-2.11-6.72-4.95h-4v3.1A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.8.14-1.57.38-2.29V6.6h-4A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.4l4-3.11Z"/><path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.43-3.43A11.5 11.5 0 0 0 12 0 12 12 0 0 0 1.28 6.6l4 3.11C6.22 6.88 8.87 4.77 12 4.77Z"/></svg>Continue with Google</button>
       </div>
-      <p class="fine">We only receive your name, email, and profile picture. Instructors then add a passkey or an authenticator app before the guide unlocks.</p>
+      <p class="fine">We only receive your name, email, and profile picture, and use them only for your account. Instructor accounts are approved by hand; until then, an invite code opens the instructor's guide.</p>
+      <div class="soon err" id="join-err" hidden role="alert"></div>
       <div class="soon" id="join-soon" hidden role="status"><b>Accounts open soon.</b> Sign-in arrives with the Aideation accounts service. Until then, everything here is open — no account needed. <a href="csci391.html">Start CSCI 391 now →</a></div>
       <div class="row-btns" style="margin-top:12px"><button type="button" class="back" data-back>← Back</button></div>
     </div>
@@ -915,6 +1021,8 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
     opts = opts || {};
     mode = how;
     document.getElementById('join-soon').hidden = true;
+    var err = document.getElementById('join-err');
+    err.hidden = !opts.error; err.textContent = opts.error || '';
     if (opts.course && course) course.value = opts.course;
     if (opts.role) { var r = dlg.querySelector('input[name=role][value="' + opts.role + '"]'); if (r) r.checked = true; }
     document.getElementById('join-kicker').textContent = how === 'login' ? 'Welcome back' : 'Join for free';
@@ -946,6 +1054,34 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
     step('sign');
   };
   dlg.querySelector('[data-back]').onclick = function () { open('join'); };
+  // Signed in: the account button replaces "Log in" and "Join"; a failed sign-in reopens Log in with the reason.
+  var A = (window.Aideation || {}).auth, acct = document.getElementById('acct');
+  function showAccount() {
+    if (!A || !acct) return;
+    var a = A.account(), joins = document.querySelectorAll('.anav [data-join]');
+    Array.prototype.forEach.call(joins, function (b) { b.hidden = !!a; });
+    acct.hidden = !a;
+    if (a) {
+      var name = a.name || a.email || 'Your account', first = name.split(/\s+/)[0];
+      document.getElementById('acct-name').textContent = first;
+      document.getElementById('acct-full').textContent = name;
+      document.getElementById('acct-email').textContent = a.email || '';
+      document.getElementById('acct-ini').textContent = first.charAt(0).toUpperCase();
+      var img = document.getElementById('acct-img');
+      if (a.avatar && /^https:\/\//.test(a.avatar)) { img.src = a.avatar; img.hidden = false; document.getElementById('acct-ini').hidden = true; }
+      if (dlg.open) dlg.close();
+    }
+    var e = A.error();
+    if (e) { A.clearError(); open('login', { error: e }); }
+  }
+  if (A) {
+    A.on(showAccount);
+    showAccount();
+    var btn = document.getElementById('acct-btn'), menu = document.getElementById('acct-menu');
+    btn.onclick = function () { menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden)); };
+    document.addEventListener('click', function (e) { if (!acct.contains(e.target)) { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); } });
+    document.getElementById('acct-out').onclick = function () { menu.hidden = true; A.signOut(); };
+  }
   dlg.querySelector('[data-close]').onclick = function () { dlg.close(); };
   dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
   Array.prototype.forEach.call(dlg.querySelectorAll('[data-provider]'), function (b) {
@@ -956,6 +1092,12 @@ dialog.cmodal::backdrop{background:rgba(13,27,51,.6)}
       location.href = api.replace(/\/$/, '') + '/auth/' + b.dataset.provider + '/start?' + q.toString();
     };
   });
+})();
+(function () {
+  // count this visit (no cookies, nothing that identifies the visitor: see worker/src/stats.js); skipped for Do Not Track
+  var api = (document.querySelector('meta[name="aideation-api"]') || {}).content || '';
+  if (!api || navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl) return;
+  try { navigator.sendBeacon(api.replace(/\/$/, '') + '/hit', JSON.stringify({ path: location.pathname })); } catch (e) {}
 })();
 (function () {
   // "Book a conversation": the API if deployed, else the booking page, else a drafted email, else "opens soon"

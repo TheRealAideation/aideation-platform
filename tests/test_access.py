@@ -141,3 +141,91 @@ def test_too_many_wrong_codes_are_refused_for_a_while(access_service):
     statuses = [s.call("POST", "/unlock", {"code": "ZZZZ-ZZZZ-ZZZ" + str(i % 8 + 2)}, ip=ip)[0] for i in range(11)]
     assert statuses[:10] == [401] * 10 and statuses[10] == 429
     assert s.call("POST", "/unlock", {"code": "ZZZZ-ZZZZ-ZZZZ"}, ip="10.9.9.10")[0] == 401   # someone else isn't blocked
+
+
+# ── learner accounts: GitHub and Google sign-in, progress, contact notes, usage numbers ──
+def _code(page_address):
+    import urllib.parse
+    frag = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(page_address).fragment))
+    return frag
+
+
+def test_sign_in_with_github_then_google_is_one_account_with_progress(access_service, fake_oauth):
+    s = access_service
+    assert s.call("GET", "/status")[1]["signIn"] == {"github": True, "google": True}
+
+    page = s.sign_in("github", intent="signup", role="student", course="csci391")
+    assert page.startswith("http://127.0.0.1:9/csci391.html#aideation_signin=")
+    code = _code(page)["aideation_signin"]
+    status, j, _ = s.call("POST", "/auth/exchange", {"code": code})
+    assert status == 200 and j["account"]["email"] == "octo@example.edu"     # the verified primary, not the old one
+    assert j["account"]["role"] == "student" and j["account"]["name"] == "Octo Cat"
+    assert s.call("POST", "/auth/exchange", {"code": code})[0] == 401          # the hand-off code works once
+    token = j["token"]
+
+    assert s.call("PUT", "/progress/csci391-checks", {"m1": 3}, token=token)[0] == 200
+    assert s.call("PUT", "/progress/Bad%20Key", {"x": 1}, token=token)[0] == 400
+    assert s.call("PUT", "/progress/csci391-last", b"not json", token=token)[0] == 400
+    assert s.call("PUT", "/progress/csci391-last", "a" * (70 * 1024), token=token)[0] == 413
+    assert s.call("GET", "/progress", token=token)[1] == {"csci391-checks": {"m1": 3}}
+    assert s.call("GET", "/progress")[0] == 401
+
+    # Google with the same verified email (different case) signs in to the same account, and PKCE was checked
+    g = s.call("POST", "/auth/exchange", {"code": _code(s.sign_in("google"))["aideation_signin"]})[1]
+    assert g["account"]["id"] == j["account"]["id"]
+    assert s.call("GET", "/account", token=g["token"])[1]["account"]["providers"] == ["github", "google"]
+    assert s.call("GET", "/progress", token=g["token"])[1] == {"csci391-checks": {"m1": 3}}
+    assert any(n == "google" and f.get("code_verifier") for n, f in fake_oauth.seen)
+
+    assert s.call("POST", "/account/logout", {}, token=token)[0] == 200
+    assert s.call("GET", "/account", token=token)[0] == 401
+
+
+def test_sign_in_refuses_strange_return_pages_and_explains_problems(access_service):
+    s = access_service
+    status, page = s.follow(f"{s.url}/auth/github/start?return_to=https%3A%2F%2Fevil.example%2Fsteal")
+    assert status == 400 and "has to start from the Aideation site" in page
+    assert s.follow(f"{s.url}/auth/gitlab/start?return_to=http%3A%2F%2F127.0.0.1%3A9%2F")[0] == 404
+    status, page = s.follow(f"{s.url}/auth/github/callback?code=x&state=made-up")
+    assert status == 400 and "expired" in page
+    # cancelling at the provider comes back to the page with a reason
+    import urllib.parse
+    status, to_provider = s.follow(f"{s.url}/auth/github/start?return_to=http%3A%2F%2F127.0.0.1%3A9%2Fx.html")
+    state = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(to_provider).query))["state"]
+    status, back = s.follow(f"{s.url}/auth/github/callback?error=access_denied&state={state}")
+    assert status == 302 and _code(back)["aideation_error"] == "Signing in with GitHub was cancelled."
+
+
+def test_contact_notes_reach_the_admins(access_service, service_admin):
+    s, token = access_service, service_admin[2]
+    note = {"audience": "university", "about": "Piloting a course", "name": "Dr. Test", "email": "test@example.edu",
+            "org": "Example U", "message": "Hello " + os.urandom(3).hex()}
+    assert s.call("POST", "/interest", {**note, "email": "nope"}, ip="10.1.1.1")[0] == 400
+    assert s.call("POST", "/interest", note, ip="10.1.1.1")[1] == {"ok": True}
+    assert s.call("GET", "/messages")[0] == 401
+    assert s.call("GET", "/messages", token=token)[1]["messages"][0]["message"] == note["message"]
+    for _ in range(4):
+        s.call("POST", "/interest", note, ip="10.1.1.2")
+    assert s.call("POST", "/interest", note, ip="10.1.1.2")[0] == 200
+    assert s.call("POST", "/interest", note, ip="10.1.1.2")[0] == 429      # five an hour from one place
+
+
+def test_usage_numbers_count_visits_without_cookies_and_active_members(access_service, service_admin):
+    s, token = access_service, service_admin[2]
+    before = s.call("GET", "/stats?days=7", token=token)[1]
+    site = "http://127.0.0.1:8000"
+    for path in ("/aideation-platform/index.html", "/aideation-platform/csci391.html", "/aideation-platform/csci391.html"):
+        assert s.call("POST", "/hit", {"path": path}, origin=site, ip="10.2.2.2")[0] == 204
+    s.call("POST", "/hit", {"path": "/index.html"}, origin=site, ip="10.2.2.3")
+    s.call("POST", "/hit", {"path": "/index.html"}, origin="https://evil.example", ip="10.2.2.4")   # not our site: ignored
+    after = s.call("GET", "/stats?days=7", token=token)[1]
+    assert after["visits"]["today"] - before["visits"]["today"] == 2
+    assert after["visits"]["viewsToday"] - before["visits"]["viewsToday"] == 4
+    pages = {p["page"]: p["views"] for p in after["topPages"]}
+    assert pages["csci391.html"] >= 2 and pages["index.html"] >= 2
+    assert len(after["series"]) == 7 and after["series"][-1]["day"] == after["today"]
+    assert after["members"]["mau"] >= 1 and after["members"]["total"] >= 1        # Octo used their account today
+    assert after["guide"]["unlocks"] >= 2
+    assert s.call("GET", "/stats")[0] == 401
+    users = s.call("GET", "/users", token=token)[1]["users"]
+    assert any(u["email"] == "octo@example.edu" and u["providers"] == "github, google" for u in users)
