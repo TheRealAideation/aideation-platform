@@ -268,6 +268,7 @@ def hero_html(guide):
     dl = "".join(f"<div><dt>{E(k)}</dt><dd>{E(v)}</dd></div>" for k, v in facts)
     return (f'<div class="handbook"><div class="hb-text"><small>{E(C["code"])} · Curriculum handover</small><h1>{E(C["title"])}</h1>'
             f'<p>{E(C["subtitle"])}</p><div class="hb-btns no-print">{download_doc()}'
+            f'<a class="btn ghost" href="{CD.SYLLABUS}" download>{icon("download")}Syllabus template (Word)</a>'
             '<button type="button" class="btn ghost" onclick="window.print()">Print or save as PDF</button>'
             '<a class="btn ghost" href="csci391.html">Open the student site</a></div></div>'
             f'<dl class="hb-facts">{dl}</dl></div>')
@@ -628,7 +629,7 @@ def handover_html():
         <ul class="hb-proj">{projects}</ul>
         <h4>Development environment</h4>
         <div class="chips">{tech}</div>
-        <p style="margin-top:20px" class="no-print"><a class="btn ghost sm" href="{E(C["syllabus"])}">Pilot syllabus (.docx)</a> &nbsp; <a class="btn ghost sm" href="{E(C["repo"])}" target="_blank" rel="noopener">Course repository</a></p>
+        <p style="margin-top:20px" class="no-print"><a class="btn ghost sm" href="{CD.SYLLABUS}" download>Syllabus template (.docx)</a> &nbsp; <a class="btn ghost sm" href="{E(C["syllabus"])}">Pilot syllabus, Autumn 2026</a> &nbsp; <a class="btn ghost sm" href="{E(C["repo"])}" target="_blank" rel="noopener">Course repository</a></p>
       </div>
       <div>
         <h4 style="margin-top:0">Policies from the pilot</h4>
@@ -669,7 +670,7 @@ def page(guide=False):
         title=E(C["title"]), code=E(C["code"]), subtitle=E(C["subtitle"]), author=E(C["author"]),
         book_title=E(B["title"]), book_sub=E(B["subtitle"]), book_author=E(B["author"]), book_ed=E(B["edition"]), book_url=E(B["url"]),
         pilot=E(C["pilot"]), credits=C["credits"], length=E(C["length"]), level=E(C["level"]), prereq=E(C["prereq"]),
-        repo=E(C["repo"]), syllabus=E(C["syllabus"]),
+        repo=E(C["repo"]), syllabus=CD.SYLLABUS,
         n_vid=len(setlist(False)), course_id=CATALOG_ID, start_here=start_here(guide),
         start_href="#overview-script" if guide else "#overview-video", start_verb="Read the overview script" if guide else "Watch the overview", n_check=sum(1 for m in D.MODULES if m["id"] in CHECKS), n_mod=len(D.MODULES), n_labs=n_labs, n_quiz=n_quiz, n_ch=len(D.CHAPTERS),
         outcomes=outcomes, skills=skills, modules="\n".join(mods), chapters="".join(chap_rows),
@@ -736,6 +737,8 @@ def main():
         f.write(catalog_page.page())
     with open(os.path.join(ROOT, "csci391.html"), "w", encoding="utf8", newline="\n") as f:
         f.write(page(False))
+    with open(os.path.join(ROOT, CD.SYLLABUS), "wb") as f:  # no answers in it, so it's public
+        f.write(CD.syllabus())
     # the guide holds quiz questions and answer keys: publish it encrypted, never as plaintext
     with open(os.path.join(ROOT, "instructor-guide.html"), "w", encoding="utf8", newline="\n") as f:
         f.write(guide_lock.locked_page(page(True), f"{D.COURSE['code']} · Instructor's guide"))

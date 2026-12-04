@@ -432,3 +432,22 @@ def test_home_numbers_come_from_platform_stats(catalog_html):
         assert label in sec
     assert f'<b>{s["tracks"]}</b><small>tracks</small>' in sec
     assert sum(n for _, n in s["mix"]) == s["tracks"]
+
+
+def test_syllabus_template_is_up_to_date_and_current():
+    """The public syllabus is built from the course data: it must match a fresh build and carry today's schedule and outcomes."""
+    import io
+    import zipfile
+    from xml.dom import minidom
+    import course_data as D
+    import curriculum_doc as CD
+    data = CD.syllabus()
+    with open(os.path.join(ROOT, CD.SYLLABUS), "rb") as f:
+        assert f.read() == data, f"{CD.SYLLABUS} is stale: rebuild with python curriculum/build_site.py"
+    z = zipfile.ZipFile(io.BytesIO(data))
+    for name in z.namelist():
+        minidom.parseString(z.read(name))
+    doc = re.sub(r"<[^>]+>", "", z.read("word/document.xml").decode("utf8"))
+    for text in [m["title"] for m in D.MODULES] + list(D.OUTCOMES) + [n for n, _ in D.GRADING] + ["93–100", "[Name]", "[Email address]"]:
+        assert text.replace("&", "&amp;") in doc, text
+    assert "answer" not in doc.lower(), "the public syllabus must not hold quiz answers"

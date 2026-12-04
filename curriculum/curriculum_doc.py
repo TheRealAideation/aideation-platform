@@ -11,6 +11,46 @@ from xml.sax.saxutils import escape
 import course_data as D
 
 FILENAME = "CSCI391_Agentic_AI_Curriculum.docx"
+SYLLABUS = "CSCI391_Agentic_AI_Syllabus_Template.docx"  # committed at the repository root: it holds no answers
+
+DESCRIPTION = [
+    "This course introduces the emerging field of agentic artificial intelligence: AI systems that reason, plan, use tools, "
+    "retrieve information, remember, and complete tasks on their own, and know when to stop. Students learn how modern agents are "
+    "built from large language models, tool interfaces, memory and retrieval, planning and orchestration patterns, and the "
+    "observability, evaluation and safety practices that keep them reliable.",
+    "The course emphasizes practical engineering over mathematical theory. Through weekly implementation labs and two projects, "
+    "students design, evaluate, and defend agent systems that interact with users, tools, documents, and external services.",
+]
+
+FORMAT = [
+    ("Session 1 · Concepts & architecture", "Agent architecture, the week's framework, design patterns, evaluation, ethics, and "
+     "industry case studies. Each module also has a narrated video track and a printable module map on the course site."),
+    ("Session 2 · Guided implementation lab", "Hands-on coding: the week's lab, project workshops, debugging, and collaborative engineering."),
+]
+
+GRADE_SCALE = [("A", "93–100"), ("A-", "90–93"), ("B+", "87–90"), ("B", "83–87"), ("B-", "80–83"), ("C+", "77–80"),
+               ("C", "73–77"), ("C-", "70–73"), ("D+", "67–70"), ("D", "63–67"), ("D-", "60–63"), ("F", "below 60")]
+
+# the syllabus words the policies for students
+SYLLABUS_POLICIES = [
+    ("Attendance & quizzes", [
+        "Attendance is strongly encouraged for both sessions each week. It is not strictly required; however, quizzes are given "
+        "in class, unannounced, throughout the term.",
+        "If you are absent on a quiz day, you receive a 0 for that quiz. Makeups are given only for documented extenuating circumstances."]),
+    ("Late assignments", [
+        "You may use one late pass during the term to submit one assignment late without penalty, by the due date of the next "
+        "assignment. The late pass does not apply to projects. Tell the instructor when you use it."]),
+    ("Time commitment", ["Expect to spend about 6–9 hours per week outside class on readings, labs, projects, and study."]),
+    ("Use of AI tools", [
+        "Unless an assignment explicitly says otherwise, assume that public AI tools are prohibited.",
+        "When an assignment authorizes AI use, it names the permitted tools, the acceptable uses, and any restrictions. Approved tools "
+        "may include models available through OpenRouter and the libraries in the course labs and code examples. A tool being "
+        "available does not make it permitted for every assignment."]),
+    ("Accessibility & inclusion", [
+        "This course is committed to an inclusive, respectful, and accessible learning environment. If you need accommodations, "
+        "contact the instructor early in the term and work with the institution's disability services office."]),
+    ("Academic integrity & conduct", ["All work is subject to the institution's student conduct code."]),
+]
 
 # What a new instructor needs to know, in the order they need it.
 INCLUDED = [
@@ -21,8 +61,10 @@ INCLUDED = [
                                 "print, or file with the department. Download it from the top of this page."),
     ("The student site", "csci391.html: the narrated, captioned video tracks, printable module maps, practice quizzes, "
                          "and the assignment briefs. It's free and open, so students need no account."),
-    ("The course repository", "Lab and project briefs, starter code, and the pilot syllabus (.docx). Fork it, or ask for "
-                              "access to the source that builds this site."),
+    ("The syllabus", "A ready-to-fill student syllabus built from this curriculum, with the current schedule, outcomes, "
+                     "grading and policies. Add your name, contact details, meeting times and dates where it's highlighted."),
+    ("The course repository", "Lab and project briefs, starter code, and the Autumn 2026 pilot syllabus for reference. Fork it, "
+                              "or ask for access to the source that builds this site."),
     ("The textbook", "Caldwell, The Agentic AI Bible. Every module names its chapters; the course paraphrases and synthesizes "
                      "it and never reproduces it."),
 ]
@@ -40,7 +82,7 @@ EACH_TERM = [
     "Write fresh graded quizzes: the pilot's are in this guide to show level and coverage. Retire them once given.",
     "Get students model access: the labs call models through OpenRouter, so set up keys or a class budget.",
     "Copy the briefs into your learning management system, or link to the student site.",
-    "Update the syllabus template (.docx) with your name, office hours and institutional policies.",
+    "Fill in the syllabus template (.docx): your name, office hours, meeting times, dates, and institutional policies.",
 ]
 
 POLICIES = [
@@ -82,8 +124,8 @@ W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmln
 BLUE, MUTED, GREEN = "1D4F9C", "566173", "2E7D32"
 
 
-def _run(text, b=False, i=False, color=None, size=None):
-    props = ("<w:b/>" if b else "") + ("<w:i/>" if i else "") + (f'<w:color w:val="{color}"/>' if color else "") + (f'<w:sz w:val="{size}"/>' if size else "")
+def _run(text, b=False, i=False, color=None, size=None, hl=False):
+    props = ("<w:b/>" if b else "") + ('<w:highlight w:val="yellow"/>' if hl else "") + ("<w:i/>" if i else "") + (f'<w:color w:val="{color}"/>' if color else "") + (f'<w:sz w:val="{size}"/>' if size else "")
     parts = str(text).split("\n")
     body = "<w:br/>".join(f'<w:t xml:space="preserve">{escape(p)}</w:t>' for p in parts)
     return f"<w:r>{f'<w:rPr>{props}</w:rPr>' if props else ''}{body}</w:r>"
@@ -111,6 +153,10 @@ class Doc:
     def label(self, name, text):
         self.p(_run(name + ": ", b=True), _run(text))
 
+    def blank(self, name, hint):
+        """A field the instructor fills in, highlighted so none is missed."""
+        self.p(_run(name + ": ", b=True), _run(f"[{hint}]", hl=True), space_after=40)
+
     def _list(self, items, kind, level=0):
         self.nums.append(kind)
         nid = len(self.nums)
@@ -135,15 +181,17 @@ class Doc:
     def letters(self, items):
         self._list(items, "upperLetter")
 
-    def table(self, head, rows, widths):
-        def cell(v, w, hdr=False):
+    def table(self, head, rows, widths, keep=False):
+        def cell(v, w, hdr=False, last=False):
             shade = '<w:shd w:val="clear" w:color="auto" w:fill="E3EDF9"/>' if hdr else ""
             lines = v if isinstance(v, list) else [v]
-            ps = "".join(f'<w:p><w:pPr><w:spacing w:after="0"/></w:pPr>{_run(x, b=hdr, size=19)}</w:p>' for x in lines) or "<w:p/>"
+            kn = "<w:keepNext/>" if keep and not last else ""
+            ps = "".join(f'<w:p><w:pPr>{kn}<w:spacing w:after="0"/></w:pPr>{_run(x, b=hdr, size=19)}</w:p>' for x in lines) or "<w:p/>"
             return f'<w:tc><w:tcPr><w:tcW w:w="{w}" w:type="dxa"/>{shade}</w:tcPr>{ps}</w:tc>'
         grid = "".join(f'<w:gridCol w:w="{w}"/>' for w in widths)
         trs = [f'<w:tr><w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>{"".join(cell(v, w, True) for v, w in zip(head, widths))}</w:tr>'] if head else []
-        trs += [f'<w:tr><w:trPr><w:cantSplit/></w:trPr>{"".join(cell(v, w) for v, w in zip(r, widths))}</w:tr>' for r in rows]
+        trs += [f'<w:tr><w:trPr><w:cantSplit/></w:trPr>{"".join(cell(v, w, last=k == len(rows) - 1) for v, w in zip(r, widths))}</w:tr>'
+                for k, r in enumerate(rows)]
         self.body.append(f'<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="{sum(widths)}" w:type="dxa"/>'
                          f'<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>{grid}</w:tblGrid>{"".join(trs)}</w:tbl>')
         self.p("", space_after=60)
@@ -262,6 +310,9 @@ def build(checks=None, graded=None):
 
     d.h(1, "Assessment & grading")
     d.table(["Component", "Weight"], [[k, f"{w}%"] for k, w in D.GRADING], [7880, 2200])
+    d.label("Grading scale (pilot)", "; ".join(f"{g} {r}" for g, r in GRADE_SCALE))
+    d.label("Syllabus", f"{SYLLABUS} in the course repository is a ready-to-fill syllabus built from this curriculum: "
+                        "add your name, contact details, meeting times, and dates.")
     for name, when, title, desc, brief in PROJECTS:
         d.h(3, f"{name} · {when}")
         d.p(_run(title + ". ", b=True), _run(desc))
@@ -343,6 +394,81 @@ def build(checks=None, graded=None):
     return d.save(f'{C["code"]} {C["title"]}: curriculum', f'{C["code"]} · {C["title"]} · curriculum handover')
 
 
+def syllabus():
+    """A semester-neutral student syllabus, built from the same course data. Highlighted brackets are for the instructor."""
+    C, B = D.COURSE, D.COURSE["book"]
+    d = Doc()
+    d.p(_run("[Institution]", b=True, hl=True))
+    d.p(_run(f'{C["code"]} · {C["title"]}'), style="Title")
+    d.p(_run("Syllabus · "), _run("[Term and year]", hl=True), style="Subtitle")
+    d.para("Highlighted brackets are for the instructor to fill in; delete this line when done.", i=True, color="9A3412")
+
+    d.h(1, "Course information")
+    d.label("Course", f'{C["code"]}, {C["title"]}')
+    d.label("Credits", str(C["credits"]))
+    d.label("Prerequisite", C["prereq"])
+    d.blank("CRN / section", "CRN and section number")
+    d.h(1, "Instructor")
+    for name, hint in [("Instructor", "Name"), ("Email", "Email address"), ("Office", "Building and room"),
+                       ("Office hours", "Days and times, or by appointment")]:
+        d.blank(name, hint)
+    d.h(1, "Meeting times & place")
+    for name, hint in [("Session 1 · Concepts", "Day and time"), ("Session 2 · Lab", "Day and time"), ("Location", "Building and room"),
+                       ("Term dates", "First and last day of class"), ("Online classroom", "Learning management system or Teams")]:
+        d.blank(name, hint)
+
+    d.h(1, "Course description")
+    for t in DESCRIPTION:
+        d.para(t)
+    d.h(1, "Required textbook")
+    d.para(f'{B["author"]}. {B["title"]}: {B["subtitle"]}. {B["edition"]}.')
+    d.para("The textbook is the course's foundation; each module assigns its chapters. Additional readings may be provided to cover "
+           "new developments in the field.")
+    d.label("Textbook link", B["url"])
+
+    d.h(1, "Learning outcomes")
+    d.para("By the end of the course, students will be able to:")
+    d.numbered(D.OUTCOMES)
+
+    d.h(1, "Course format")
+    d.bullets(FORMAT)
+
+    d.h(1, "Course schedule (tentative)")
+    d.para("Modules are numbered by week. Graded quizzes are given in class, unannounced, in the weeks shown.", i=True, color=MUTED)
+    rows = []
+    for w, part, n, t, r, work_ in schedule():
+        rows.append([w, f"{n:02d} · {t}", r, work_ or ["—"], [""]])
+    d.table(["Weeks", "Module", "Reading", "Assigned work", "Dates"], rows, [1350, 3350, 1000, 3280, 1100])
+    d.blank("Important dates", "Holidays, the last day to drop, and the final exam slot")
+
+    d.h(1, "Assessment")
+    d.table(["Component", "Weight"], [[k, f"{w}%"] for k, w in D.GRADING], [7880, 2200])
+    for name, when, title, desc, _ in PROJECTS:
+        d.p(_run(f"{name} ({when}). ", b=True), _run(f"{title}. {desc}"))
+    d.p(_run("Grading scale"), style="Heading2", keep=True)
+    half = (len(GRADE_SCALE) + 1) // 2
+    left, right = GRADE_SCALE[:half], GRADE_SCALE[half:]
+    d.table(["Grade", "Percent", "Grade", "Percent"],
+            [[a[0], a[1], *(right[k] if k < len(right) else ("", ""))] for k, a in enumerate(left)], [2520, 2520, 2520, 2520], keep=True)
+
+    d.h(1, "Policies & expectations")
+    for name, paras in SYLLABUS_POLICIES:
+        d.h(2, name)
+        for t in paras:
+            d.para(t)
+    d.blank("Institutional policies", "Required statements: disability services, conduct code, Title IX, and others")
+
+    d.h(1, "Course resources")
+    import catalog as K
+    d.bullets([("Course site", K.BRAND["site"] + next(c["page"] for c in K.COURSES if c["code"] == C["code"])
+                + ": narrated video tracks, module maps, practice quizzes, and assignment briefs"),
+               ("Course repository", f'{C["repo"]}: lab and project briefs, starter code, and examples'),
+               ("Development environment", ", ".join(D.TECH)),
+               ("Model access", "OpenRouter, for assignments that authorize AI use")])
+    d.blank("Other resources", "Virtual TA, tutoring, or department lab hours")
+    return d.save(f'{C["code"]} {C["title"]}: syllabus', f'{C["code"]} · {C["title"]} · syllabus')
+
+
 if __name__ == "__main__":
     import os
     import sys
@@ -358,5 +484,5 @@ if __name__ == "__main__":
         QUIZZES = {}
     out = sys.argv[1] if len(sys.argv) > 1 else FILENAME
     with open(out, "wb") as f:
-        f.write(build(CHECKS, QUIZZES))
+        f.write(syllabus() if "--syllabus" in sys.argv else build(CHECKS, QUIZZES))
     print("Wrote", out)
