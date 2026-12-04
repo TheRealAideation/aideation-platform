@@ -442,9 +442,9 @@ def test_syllabus_template_is_up_to_date_and_current():
     import course_data as D
     import curriculum_doc as CD
     data = CD.syllabus()
-    with open(os.path.join(ROOT, CD.SYLLABUS), "rb") as f:
-        assert f.read() == data, f"{CD.SYLLABUS} is stale: rebuild with python curriculum/build_site.py"
+    parts = lambda z: {n: z.read(n) for n in z.namelist()}  # noqa: E731  (compressed bytes vary with the zlib build: compare contents)
     z = zipfile.ZipFile(io.BytesIO(data))
+    assert parts(zipfile.ZipFile(os.path.join(ROOT, CD.SYLLABUS))) == parts(z), f"{CD.SYLLABUS} is stale: rebuild with python curriculum/build_site.py"
     for name in z.namelist():
         minidom.parseString(z.read(name))
     doc = re.sub(r"<[^>]+>", "", z.read("word/document.xml").decode("utf8"))
