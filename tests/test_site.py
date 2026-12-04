@@ -173,6 +173,42 @@ def test_guide_decrypts_with_the_real_password(guide_html):
     assert not sorted({h[1:] for _, k, h in g.links if k == "href" and h.startswith("#") and len(h) > 1 and h[1:] not in ids})
     for block in re.findall(r'<ol class="bank graded">(.*?)</ol>\s*</div>', html, re.S):
         assert 'class="key"' not in block, "a graded quiz shows its answer key"
+    for sec in ("handover", "outcomes", "schedule", "grading"):
+        assert f'<section id="{sec}">' in html, f"the guide has no {sec} section"
+    assert "Enroll for free" not in html and 'id="faq"' not in html and "SITEONLY" not in html, "student-site blocks leaked into the guide"
+    assert re.search(r'href="data:application/vnd\.openxmlformats[^"]+" download="CSCI391_Agentic_AI_Curriculum\.docx"', html)
+
+
+# ───────────── the curriculum handover document ─────────────
+def test_curriculum_document_is_a_valid_word_file():
+    """The .docx is hand-built XML: every part must parse, and it must cover every module, the schedule and the grading."""
+    import io
+    import zipfile
+    from xml.dom import minidom
+    import course_data as D
+    import curriculum_doc as CD
+    q = {"q": "Which part stops the loop?", "options": [("The model", "no"), ("The termination policy", "yes")], "answer": 1}
+    g = {"title": "Quiz X", "questions": [{"q": "Name two memory types.", "items": ["a", "b"]}, {"q": "Pick one", "options": ["A", "B"]}]}
+    data = CD.build({D.MODULES[0]["id"]: [q]}, {D.MODULES[1]["id"]: g})
+    assert CD.build({D.MODULES[0]["id"]: [q]}, {D.MODULES[1]["id"]: g}) == data, "the document must build the same way twice"
+    z = zipfile.ZipFile(io.BytesIO(data))
+    assert z.testzip() is None
+    for name in z.namelist():
+        minidom.parseString(z.read(name))
+    doc = re.sub(r"<[^>]+>", "", z.read("word/document.xml").decode("utf8"))
+    for m in D.MODULES:
+        assert m["title"].replace("&", "&amp;") in doc, m["title"]
+    for name, _ in D.GRADING:
+        assert name.replace("&", "&amp;") in doc
+    for text in ("Taking over this course", "Schedule at a glance", "Course policies", "The termination policy", "Quiz X", "Name two memory types."):
+        assert text in doc, text
+
+
+def test_student_site_keeps_its_own_sections(course_html):
+    for sec in ('id="about"', 'id="author"', 'id="adopt"', 'id="faq"', "Enroll for free"):
+        assert sec in course_html, sec
+    assert "SITEONLY" not in course_html and 'id="handover"' not in course_html
+    assert "openxmlformats" not in course_html, "the curriculum document must only exist inside the encrypted guide"
 
 
 # ───────────── the Aideation catalog ─────────────

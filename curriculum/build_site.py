@@ -10,6 +10,7 @@ Reads curriculum/course_data.py and writes:
   * curriculum/img/<id>-board.pdf/.jpg   (the illustrated board from the video = the module mind map; made by build_explainer.py)
 Optional inputs: video_scripts.py (Encore lectures) and checks.py (practice quizzes).
 """
+import functools
 import html
 import re
 import string
@@ -23,6 +24,7 @@ sys.path.insert(0, HERE)
 import course_data as D  # noqa: E402
 import catalog as K  # noqa: E402
 import shell as SH  # noqa: E402
+import curriculum_doc as CD  # noqa: E402
 
 try:
     import video_scripts as VS  # noqa: E402
@@ -243,14 +245,32 @@ def crumbs(guide):
     return f'<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">{K.BRAND["name"]}</a> › <a href="index.html#courses">Courses</a> › {tail}</nav>'
 
 
+@functools.lru_cache(maxsize=None)
+def doc_uri():
+    """The curriculum as a Word file, inlined: like the quiz keys in it, it only exists inside the encrypted guide."""
+    import base64
+    data = CD.build(CHECKS, GRADED)
+    return "data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64," + base64.b64encode(data).decode("ascii"), len(data)
+
+
+def download_doc(cls="btn", label="Download the curriculum (Word)"):
+    uri, size = doc_uri()
+    return f'<a class="{cls}" href="{uri}" download="{CD.FILENAME}" data-download="curriculum">{icon("download")}{E(label)} <small>· {round(size / 1024)} KB</small></a>'
+
+
 def hero_html(guide):
-    """The site opens on the course as a playlist; the guide keeps the title card and the setlist stage of scripts."""
+    """The site opens on the course as a playlist; the guide opens as the curriculum handbook, with its downloads."""
     if not guide:
         return playlist_parts()[0]
-    screen, sets = stage_html(guide)
-    return (f'<div class="stage"><div class="titlecard"><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'
-            f'<small>{E(D.COURSE["code"])} · Live in {len(setlist(guide))} tracks</small><h1>{E(D.COURSE["title"])}</h1><p>{E(D.COURSE["subtitle"])}</p>'
-            f'<a class="btn" href="#overview-script">Start here: Track 00 →</a></div>{screen}</div>{sets}')
+    C, B = D.COURSE, D.COURSE["book"]
+    facts = [("Credits", C["credits"]), ("Length", C["length"]), ("Level", C["level"]), ("Prerequisite", C["prereq"]),
+             ("Textbook", f'{B["author"]}, {B["title"]}'), ("Pilot", C["pilot"])]
+    dl = "".join(f"<div><dt>{E(k)}</dt><dd>{E(v)}</dd></div>" for k, v in facts)
+    return (f'<div class="handbook"><div class="hb-text"><small>{E(C["code"])} · Curriculum handover</small><h1>{E(C["title"])}</h1>'
+            f'<p>{E(C["subtitle"])}</p><div class="hb-btns no-print">{download_doc()}'
+            '<button type="button" class="btn ghost" onclick="window.print()">Print or save as PDF</button>'
+            '<a class="btn ghost" href="csci391.html">Open the student site</a></div></div>'
+            f'<dl class="hb-facts">{dl}</dl></div>')
 
 
 def playlist_parts():
@@ -261,11 +281,13 @@ def playlist_parts():
     return PL.html_block(setlist(False), SETS, D.COURSE, HERE, getattr(VS, "VOICES", []), VS.media_stem, cover, module_of, dict(SETS).get)
 
 
-def contents_html():
+def contents_html(guide=False):
     """Sticky table of contents. Modules is a collapsible group; each part inside it collapses too."""
-    out = ['<nav class="contents" aria-label="Contents"><h2>Contents</h2>', '<a href="#intro">Introduction</a>', '<a href="#start">Start here</a>',
-           '<a href="#about">What you\'ll learn</a>',
-           '<details class="lvl" open><summary>Modules</summary>', '<a class="sub" href="#modules">Overview</a>']
+    out = ['<nav class="contents" aria-label="Contents"><h2>Contents</h2>', '<a href="#intro">Introduction</a>']
+    out += (['<a href="#handover">Taking over this course</a>', '<a href="#outcomes">Learning outcomes</a>', '<a href="#schedule">Schedule</a>',
+             '<a href="#grading">Grading &amp; policies</a>', '<a href="#start">Start here</a>'] if guide
+            else ['<a href="#start">Start here</a>', '<a href="#about">What you\'ll learn</a>'])
+    out += ['<details class="lvl" open><summary>Modules</summary>', '<a class="sub" href="#modules">Overview</a>']
     current = None
     for n, m in enumerate(D.MODULES, 1):
         if m["part"] != current:
@@ -274,8 +296,9 @@ def contents_html():
             current = m["part"]
             out.append(f'<details class="grp"><summary>{E(D.PARTS[current][0])} · {E(D.PARTS[current][1])}</summary>')
         out.append(f'<a class="sub" href="#{m["id"]}"><span>{n:02d}</span>{E(m["title"])}</a>')
-    out += ["</details>", "</details>", '<a href="#projects">Projects</a>', '<a href="#textbook">Textbook</a>', '<a href="#author">Author</a>',
-            '<a href="#adopt">Adopt this course</a>', '<a href="#faq">FAQ</a>', "</nav>"]
+    out += ["</details>", "</details>", '<a href="#projects">Projects</a>', '<a href="#textbook">Textbook</a>']
+    out += [] if guide else ['<a href="#author">Author</a>', '<a href="#adopt">Adopt this course</a>', '<a href="#faq">FAQ</a>']
+    out.append("</nav>")
     return "\n".join(out)
 
 
@@ -548,8 +571,73 @@ SITE_INTRO = ("Fourteen modules on building AI agents that act — and on keepin
               "Every module works the same way: watch the track, do the reading, check yourself with a quiz, then apply it in that week's lab or project.")
 SITE_MODS = ("Each module has a track (an illustrated, narrated video lecture, plus its finished board as a printable module map), "
              "the required reading, a quiz, and the application: the lab or project assigned that week, if there is one.")
-GUIDE_INTRO = ("The whole course, arranged for teaching. In place of the videos, each module shows its module map and the full narration "
-               "script of its track, scene by scene, followed by the reading, quizzes, assignments, and teaching notes.")
+GUIDE_INTRO = ("Everything another instructor needs to take over this course: the schedule, grading and policies, and every module "
+               "arranged for teaching, with its module map, the full narration script of its track, the reading, quizzes with answer keys, "
+               "assignments, and teaching notes. Download the whole curriculum as a Word file from the top of the page.")
+
+
+def handover_html():
+    """The guide's opening sections: taking over the course, outcomes, the schedule, and grading and policies."""
+    inc = "".join(f'<div class="detail"><b>{E(k)}</b><span>{E(v)}</span></div>' for k, v in CD.INCLUDED)
+    rhythm = "".join(f'<div class="detail"><b>{E(k)}</b><span>{E(v)}</span></div>' for k, v in CD.RHYTHM)
+    term = "".join(f"<li>{E(x)}</li>" for x in CD.EACH_TERM)
+    outcomes = "".join(f"<li>{icon('check')}<span>{E(o)}</span></li>" for o in D.OUTCOMES)
+    skills = "".join(f"<span class='chip'>{E(s)}</span>" for s in D.SKILLS)
+    rows = "".join(f'<tr><td>{E(w)}</td><td><a href="#{D.MODULES[n - 1]["id"]}">{n:02d} · {E(t)}</a><small>{E(part)}</small></td>'
+                   f'<td>{E(r)}</td><td>{"<br>".join(E(a) for a in work) or "—"}</td></tr>' for w, part, n, t, r, work in CD.schedule())
+    grading = "".join(f'<div class="grade"><b>{w}%</b><span>{E(name)}</span><i style="width:{w*2.6}%"></i></div>' for name, w in D.GRADING)
+    projects = "".join(f'<li><b>{E(n)}</b> · {E(when)}: {E(t)}. <a href="{E(b)}">Brief</a></li>' for n, when, t, _, b in CD.PROJECTS)
+    policies = "".join(f"<details class='policy' open><summary>{E(k)}{icon('chev','chev')}</summary><p>{E(v)}</p></details>" for k, v in CD.POLICIES)
+    tech = "".join(f"<span class='chip ghost'>{E(t)}</span>" for t in D.TECH)
+    C = D.COURSE
+    return f'''
+<section id="handover">
+  <div>
+    <h2>Taking over this course</h2>
+    <p class="mod-intro">The course is semester- and instructor-neutral: modules are numbered by week, never dated, and every piece is here or linked from here.</p>
+    <h4>What's included</h4>
+    <div class="details hb-grid">{inc}</div>
+    <h4>The weekly rhythm</h4>
+    <div class="details hb-grid three">{rhythm}</div>
+    <h4>Before each term</h4>
+    <ol class="hb-term">{term}</ol>
+  </div>
+</section>
+<section id="outcomes">
+  <div>
+    <h2>Learning outcomes</h2>
+    <div class="learn"><ul>{outcomes}</ul></div>
+    <h4 style="margin-top:28px">Skills</h4>
+    <div class="chips">{skills}</div>
+  </div>
+</section>
+<section id="schedule">
+  <div>
+    <h2>Schedule at a glance</h2>
+    <p class="mod-intro">{len(D.MODULES)} modules over {E(C["length"])}. Each module below has the full teaching materials.</p>
+    <table class="sched"><thead><tr><th>Weeks</th><th>Module</th><th>Reading</th><th>Assigned work</th></tr></thead><tbody>{rows}</tbody></table>
+  </div>
+</section>
+<section id="grading">
+  <div>
+    <h2>Grading &amp; policies</h2>
+    <div class="adopt-grid">
+      <div>
+        <h4 style="margin-top:0">Grading</h4>
+        {grading}
+        <ul class="hb-proj">{projects}</ul>
+        <h4>Development environment</h4>
+        <div class="chips">{tech}</div>
+        <p style="margin-top:20px" class="no-print"><a class="btn ghost sm" href="{E(C["syllabus"])}">Pilot syllabus (.docx)</a> &nbsp; <a class="btn ghost sm" href="{E(C["repo"])}" target="_blank" rel="noopener">Course repository</a></p>
+      </div>
+      <div>
+        <h4 style="margin-top:0">Policies from the pilot</h4>
+        {policies}
+      </div>
+    </div>
+  </div>
+</section>'''
+
 GUIDE_MODS = ("Each module: the module map and the track script, the required reading with an outline, a quiz question bank with its answer key, "
               "the lab or project assigned that week with its walkthrough script, and teaching notes (objectives, key framework, opening case, "
               "textbook foundation, enterprise lens, discussion prompts). Quiz questions are starting points: write tailored ones each semester.")
@@ -585,16 +673,22 @@ def page(guide=False):
         n_vid=len(setlist(False)), course_id=CATALOG_ID, start_here=start_here(guide),
         start_href="#overview-script" if guide else "#overview-video", start_verb="Read the overview script" if guide else "Watch the overview", n_check=sum(1 for m in D.MODULES if m["id"] in CHECKS), n_mod=len(D.MODULES), n_labs=n_labs, n_quiz=n_quiz, n_ch=len(D.CHAPTERS),
         outcomes=outcomes, skills=skills, modules="\n".join(mods), chapters="".join(chap_rows),
-        grading=grading, tech=tech, faq=faq, hero=hero_html(guide), n_tracks=len(setlist(guide)), contents=contents_html(),
+        grading=grading, tech=tech, faq=faq, hero=hero_html(guide), n_tracks=len(setlist(guide)), contents=contents_html(guide),
+        handover=handover_html() if guide else "",
+        nav=("".join(f'<a href="#{h}">{t}</a>' for h, t in [("handover", "Overview"), ("schedule", "Schedule"), ("modules", "Modules"),
+                                                              ("projects", "Projects"), ("grading", "Policies")]) + '<a href="csci391.html">Student site</a>') if guide
+        else '<a href="#modules">Modules</a><a href="#projects">Projects</a><a href="#textbook">Textbook</a><a href="#adopt">Adopt</a>'
+             f'<a class="locked" href="instructor-guide.html" title="Locked: for approved instructors">{SH.locked(GUIDE_LABEL)}</a>',
+        top_cta=download_doc("btn primary sm no-print", "Download (Word)") if guide else '<a class="btn primary sm" href="#m01">Start Module 1</a>',
         encore_video=track_block(track_video("encore"), "Project walkthrough", guide, "encore-proj") if track_video("encore") else "",
         ensemble_video=track_block(track_video("ensemble"), "Project walkthrough", guide, "ensemble-proj") if track_video("ensemble") else "",
         kind="Instructor's guide" if guide else "Agentic AI Curriculum",
         label="Instructor's guide" if guide else "Course collection",
-        switch='<a href="csci391.html">Student site</a>' if guide else f'<a class="locked" href="instructor-guide.html" title="Locked: for approved instructors">{SH.locked(GUIDE_LABEL)}</a>',
         cta2='<a class="btn ghost" href="csci391.html">Open the student site</a>' if guide else f'<a class="btn ghost locked" href="instructor-guide.html" title="Locked: for approved instructors">{SH.locked(GUIDE_LABEL)}</a>',
         crumbs=crumbs(guide),
         intro=E(GUIDE_INTRO if guide else SITE_INTRO), mod_intro=E(GUIDE_MODS if guide else SITE_MODS),
     )
+    out = re.sub(r"<!--SITEONLY-->.*?<!--/SITEONLY-->", "", out, flags=re.S) if guide else out.replace("<!--SITEONLY-->", "").replace("<!--/SITEONLY-->", "")
     for k, v in {"$ICON_PERSON": icon("person"), "$ICON_BOOK": icon("book"), "$ICON_CHEV": icon("chev", "chev")}.items():
         out = out.replace(k, v)
     return shell(out, CATALOG_ID, guide)

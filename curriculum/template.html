@@ -283,8 +283,8 @@ td:first-child{font-weight:700;color:var(--brand);width:40px}
 .steps b{display:block;margin-bottom:4px}
 .adopt-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px}
 .grade{position:relative;display:flex;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;overflow:hidden}
-.grade b{font-size:20px;width:56px;color:var(--brand);position:relative}
-.grade span{position:relative}
+.grade b{font-size:20px;width:56px;color:var(--brand);position:relative;z-index:1}
+.grade span{position:relative;z-index:1}
 .grade i{position:absolute;left:0;top:0;bottom:0;background:var(--hero)}
 .policy{border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
 .policy summary,.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;font-weight:600}
@@ -372,7 +372,34 @@ dialog img{width:100%;height:auto}
   .go.dl{padding:8px}
   footer .wrap{grid-template-columns:1fr}
 }
-@media print{.top,.contents,.cta,.hero,.progress,.go{display:none}.page{display:block}.module{break-inside:auto}.row{break-inside:avoid}}
+/* the instructor's guide: a curriculum handbook */
+.handbook{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px;background:linear-gradient(140deg,#143a75,#1d4f9c 55%,#1e8fd6);color:#fff;border-radius:22px;padding:34px 38px;margin-bottom:8px}
+.handbook small{font-size:15px;font-weight:700;color:#f4c56e}
+.handbook h1{font-size:clamp(30px,3.4vw,44px);font-weight:800;letter-spacing:-.02em;line-height:1.06;margin:8px 0 12px;color:#fff}
+.handbook p{margin:0;font-size:16.5px;line-height:1.55;color:#dde9f8;max-width:520px}
+.hb-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.hb-btns .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+.hb-btns .btn:hover{background:rgba(255,255,255,.12)}
+.hb-btns .btn:first-child{background:#f4c56e;border-color:#f4c56e;color:#143a75}
+.hb-btns .btn:first-child:hover{background:#ffd88d;border-color:#ffd88d}
+.btn small{font-weight:500;opacity:.75}
+.handbook .btn small{font-size:13px;color:inherit}
+.btn .ic{width:18px;height:18px}
+.hb-facts{margin:0;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:6px 20px;align-self:center}
+.hb-facts div{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.15)}
+.hb-facts div:last-child{border-bottom:0}
+.hb-facts dt{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#f4c56e;font-weight:700}
+.hb-facts dd{margin:2px 0 0;font-size:15px;color:#fff}
+.hb-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.hb-grid.three{grid-template-columns:repeat(3,1fr)}
+.hb-term{margin:0;padding-left:22px;display:grid;gap:8px;font-size:15.5px;max-width:860px}
+.hb-proj{margin:16px 0 0;padding-left:20px;font-size:14.5px;display:grid;gap:6px}
+.sched td small{display:block;color:var(--muted);font-size:12.5px}
+.sched td:first-child{white-space:nowrap}
+@media(max-width:860px){.handbook{grid-template-columns:1fr;padding:26px 24px}.hb-grid.three{grid-template-columns:1fr}}
+@media print{.handbook{background:#fff;color:var(--ink);border:1px solid var(--line)}.handbook h1,.handbook dd{color:var(--ink)}.handbook p{color:var(--muted)}
+  .hero:has(.handbook){display:block}.hero .crumbs{display:none}section{break-inside:auto}.sched tr{break-inside:avoid}}
+@media print{.top,.contents,.cta,.hero,.progress,.go,.atop,.afoot,.no-print{display:none}.page{display:block}.module{break-inside:auto}.row{break-inside:avoid}}
 /*PLAYLIST:css*/
 /*DASH:css*/
 /*SHELL:css*/
@@ -385,9 +412,9 @@ dialog img{width:100%;height:auto}
   <div class="wrap">
     <a class="brand" href="#"><b>$code</b><span>$kind</span></a>
     <nav aria-label="Primary">
-      <a href="#modules">Modules</a><a href="#projects">Projects</a><a href="#textbook">Textbook</a><a href="#adopt">Adopt</a>$switch
+      $nav
     </nav>
-    <a class="btn primary sm" href="#m01">Start Module 1</a>
+    $top_cta
   </div>
 </header>
 
@@ -410,7 +437,7 @@ $contents
     <div>$$ICON_BOOK<span>Inspired by <em>$book_title</em> by <strong>$book_author</strong></span></div>
   </div>
 </div>
-<div class="enroll">
+<!--SITEONLY--><div class="enroll">
   <button type="button" class="abtn warm lg" data-join="join" data-course="$course_id">Enroll for free</button>
   <a class="btn ghost" href="$start_href">$start_verb</a>
   $cta2
@@ -421,10 +448,10 @@ $contents
   <div><b>$n_vid illustrated tracks</b><span>Narrated and captioned · two voices</span></div>
   <div><b>Intermediate level</b><span>$prereq</span></div>
   <div><b>$length</b><span>$credits credits · $n_labs labs · $n_quiz quizzes · 2 projects</span></div>
-</div>
+</div><!--/SITEONLY-->
+$handover
 
-
-<section id="about">
+<!--SITEONLY--><section id="about">
   <div>
     <h2>What you'll learn</h2>
     <div class="learn"><ul>$outcomes</ul></div>
@@ -438,14 +465,14 @@ $contents
       <div class="detail"><b>Time commitment</b><span>About 6–9 hours per week outside class</span></div>
     </div>
   </div>
-</section>
+</section><!--/SITEONLY-->
 
 <section id="modules">
   <div>
     <h2>There are $n_mod modules in this course</h2>
     <p class="mod-intro">$mod_intro</p>
     <div class="start" id="start"><h3>Start here</h3><p class="mod-intro">The whole course in one track, and the course map to keep beside you.</p>$start_here</div>
-    <div class="progress" id="progress"><span>Your progress</span><span class="bar" aria-hidden="true"><i></i></span><span><b id="prog-n">0</b> of $n_check checks passed</span><button type="button" id="prog-reset" hidden>Reset</button></div>
+    <!--SITEONLY--><div class="progress" id="progress"><span>Your progress</span><span class="bar" aria-hidden="true"><i></i></span><span><b id="prog-n">0</b> of $n_check checks passed</span><button type="button" id="prog-reset" hidden>Reset</button></div><!--/SITEONLY-->
     $modules
   </div>
 </section>
@@ -500,7 +527,7 @@ $contents
   </div>
 </section>
 
-<section id="author">
+<!--SITEONLY--><section id="author">
   <div class="two">
     <div>
       <div class="avatar">AB</div>
@@ -555,7 +582,7 @@ $contents
     <h2>Frequently asked questions</h2>
     $faq
   </div>
-</section>
+</section><!--/SITEONLY-->
 </main>
 </div>
 
