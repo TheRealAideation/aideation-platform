@@ -294,7 +294,7 @@ def footer():
     links = "".join(f'<a href="{c["page"]}">{E(c["code"])} · {E(c["title"])}</a>' for c in K.COURSES)
     return f'''<footer class="afoot">
   <div class="in">
-    <div class="who"><img src="{K.BRAND["mark"]}" alt=""><div><b style="color:#fff;font-size:16px">{K.BRAND["name"]}</b><br>{E(K.BRAND["parent"])}<br><span style="color:#93a3bb">{E(K.BRAND["tagline"])}</span></div></div>
+    <div class="who"><img src="{K.BRAND["mark"]}" alt=""><div><b style="color:#fff;font-size:16px">{K.BRAND["name"]}</b><br>{E(K.BRAND["parent"])}<br><span style="color:#93a3bb">{E(K.BRAND["tagline"])}</span><br><span style="color:#93a3bb">Also from Boyer, LLC: <a href="https://therealaideation.github.io/abt-airlines/" target="_blank" rel="noopener" style="display:inline;text-decoration:underline">AB&amp;T Airlines</a> (demo project)</span></div></div>
     <div><h4>Courses</h4>{links}</div>
     <div><h4>Learn</h4><a href="index.html#paths">How it works</a><a href="index.html#courses">Explore courses</a><button type="button" class="linklike" data-join="join" style="all:unset;cursor:pointer;display:block;margin:6px 0">Join for free</button></div>
     <div><h4>Teach</h4><a href="index.html#instructors">For instructors</a><a href="index.html#partners">Partner with us</a><button type="button" data-talk style="all:unset;cursor:pointer;display:block;margin:6px 0">Book a conversation</button><a class="locked" href="instructor-guide.html" title="Locked: for approved instructors">{locked("Instructor's guide")}</a><a href="https://github.com/addiboyer24/CSCI391_ST_AgenticAI_Autumn2026" target="_blank" rel="noopener">Course repository</a></div>
